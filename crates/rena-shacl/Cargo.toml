@@ -1,0 +1,17 @@
+[package]
+name = "rena-shacl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+thiserror = "2"
+regex = "1"
+serde_json = "1"
+
+# 批 N（ADR-N1）：SHACL-SPARQL 委托通路的测试/runner 桥接——dev-dep 不污染
+# lib 依赖图（红线合规：rena 同先例；cargo tree --edges normal 实证面）
+[dev-dependencies]
+rena-sparql = { path = "../rena-sparql" }

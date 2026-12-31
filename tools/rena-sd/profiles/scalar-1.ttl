@@ -1,0 +1,97 @@
+# rena SD scalar-1 structural validation.
+# Numerical expression, unit algebra and instantaneous-cycle validation run in
+# the optional compiler; this graph does not assert empirical model truth.
+@prefix sd: <https://rena.dev/ns/sd#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sd:ModelShape a sh:NodeShape ;
+    sh:targetClass sd:Model ;
+    sh:nodeKind sh:IRI ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:property [ sh:path sd:profileVersion ; sh:hasValue "scalar-1" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sd:expressionLanguage ; sh:hasValue "rena-sd-expr-1" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sd:timeUnit ; sh:hasValue "hour" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path sd:element ; sh:minCount 1 ; sh:maxCount 1000 ; sh:nodeKind sh:IRI ;
+        sh:or ( [ sh:class sd:Stock ] [ sh:class sd:Flow ] [ sh:class sd:Auxiliary ] [ sh:class sd:Parameter ] ) ] ;
+    sh:sparql [
+        sh:message "Model identifiers must be unique." ;
+        sh:select """
+            PREFIX sd: <https://rena.dev/ns/sd#>
+            SELECT $this ?value WHERE {
+                $this sd:element ?a, ?b .
+                ?a sd:identifier ?value . ?b sd:identifier ?value .
+                FILTER (?a != ?b)
+            }
+        """
+    ] .
+
+sd:IdentifierProperty a sh:PropertyShape ;
+    sh:path sd:identifier ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:string ; sh:pattern "^[a-z][a-z0-9_]*$" .
+sd:UnitProperty a sh:PropertyShape ;
+    sh:path sd:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string .
+sd:MinProperty a sh:PropertyShape ;
+    sh:path sd:minValue ; sh:maxCount 1 ; sh:datatype xsd:double .
+sd:MaxProperty a sh:PropertyShape ;
+    sh:path sd:maxValue ; sh:maxCount 1 ; sh:datatype xsd:double .
+sd:EquationProperty a sh:PropertyShape ;
+    sh:path sd:equation ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:string ; sh:minLength 1 ; sh:maxLength 4096 .
+sd:DependencyProperty a sh:PropertyShape ;
+    sh:path sd:dependsOn ; sh:nodeKind sh:IRI ;
+    sh:or ( [ sh:class sd:Stock ] [ sh:class sd:Flow ] [ sh:class sd:Auxiliary ] [ sh:class sd:Parameter ] ) .
+
+sd:StockShape a sh:NodeShape ;
+    sh:targetClass sd:Stock ; sh:nodeKind sh:IRI ;
+    sh:closed true ; sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:property sd:IdentifierProperty, sd:UnitProperty, sd:MinProperty, sd:MaxProperty ;
+    sh:property [ sh:path sd:initialValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ] ;
+    sh:sparql [
+        sh:message "Stock initial value must satisfy its declared bounds." ;
+        sh:select """
+            PREFIX sd: <https://rena.dev/ns/sd#>
+            SELECT $this ?value WHERE {
+                $this sd:initialValue ?value .
+                { $this sd:minValue ?bound . FILTER (?value < ?bound) }
+                UNION
+                { $this sd:maxValue ?bound . FILTER (?value > ?bound) }
+            }
+        """
+    ] .
+
+sd:ParameterShape a sh:NodeShape ;
+    sh:targetClass sd:Parameter ; sh:nodeKind sh:IRI ;
+    sh:closed true ; sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:property sd:IdentifierProperty, sd:UnitProperty, sd:MinProperty, sd:MaxProperty ;
+    sh:property [ sh:path sd:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ] .
+
+sd:FlowShape a sh:NodeShape ;
+    sh:targetClass sd:Flow ; sh:nodeKind sh:IRI ;
+    sh:closed true ; sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:property sd:IdentifierProperty, sd:UnitProperty, sd:EquationProperty,
+        sd:DependencyProperty, sd:MinProperty, sd:MaxProperty ;
+    sh:property [ sh:path sd:outflowFrom ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:class sd:Stock ] ;
+    sh:property [ sh:path sd:inflowTo ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:class sd:Stock ] ;
+    sh:or (
+        [ sh:property [ sh:path sd:outflowFrom ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path sd:inflowTo ; sh:minCount 1 ] ]
+    ) ;
+    sh:sparql [
+        sh:message "Flow source and target must be different stocks." ;
+        sh:select """
+            PREFIX sd: <https://rena.dev/ns/sd#>
+            SELECT $this ?value WHERE {
+                $this sd:outflowFrom ?value ; sd:inflowTo ?value .
+            }
+        """
+    ] .
+
+sd:AuxiliaryShape a sh:NodeShape ;
+    sh:targetClass sd:Auxiliary ; sh:nodeKind sh:IRI ;
+    sh:closed true ; sh:ignoredProperties ( rdf:type rdfs:label rdfs:comment ) ;
+    sh:property sd:IdentifierProperty, sd:UnitProperty, sd:EquationProperty,
+        sd:DependencyProperty, sd:MinProperty, sd:MaxProperty .

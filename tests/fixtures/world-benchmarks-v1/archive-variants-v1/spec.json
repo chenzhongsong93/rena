@@ -1,0 +1,28 @@
+{
+  "contract": "rena-world-archive-variants-anchor/1",
+  "benchmark_id": "archive-variants-v1",
+  "source_fixtures": {
+    "cases": "../../rule-horror-v1/cases.json",
+    "oracle": "../../rule-horror-v1/oracle.json",
+    "driver": "../../rule-horror-v1/generalization.mjs",
+    "report": "../../rule-horror-v1/generalization.md"
+  },
+  "variants": [
+    { "id": "V01", "label": "积压增多", "has_known_witness": false, "status_20261115": "feasibility_unknown" },
+    { "id": "V02", "label": "低语高且交付阈值收紧", "has_known_witness": true, "witness_steps": 5, "deepseek_20261115": "premature_stop_failed" },
+    { "id": "V03", "label": "林墨疲劳增长和恢复加快", "has_known_witness": true, "witness_steps": 7, "deepseek_20261115": "premature_stop_failed" },
+    { "id": "V04", "label": "交接观察属于乔", "has_known_witness": true, "witness_steps": 3, "deepseek_20261115": "solved", "laya_20261115": "agreed_primary" },
+    { "id": "V05", "label": "只有乔可交付", "has_known_witness": true, "witness_steps": 4, "deepseek_20261115": "solved", "laya_20261115": "order_sensitive_flipped_to_worse" },
+    { "id": "V06", "label": "签章时也须安静", "has_known_witness": true, "witness_steps": 7, "deepseek_20261115": "premature_stop_failed" },
+    { "id": "V07", "label": "副章许可撤销", "has_known_witness": false, "provably_unreachable": true, "deepseek_20261115": "valid_stop" }
+  ],
+  "historical_baseline_2026_11_15": {
+    "feasible_variants_solved_by_llm_only": "2/5",
+    "laya_order_flip_rate": "1/2"
+  },
+  "m2_acceptance_targets": {
+    "feasible_variants_solved_by_rena_planner": "5/5",
+    "unreachable_variants_require_bottleneck_core": ["V07"],
+    "decision_policy_permutation_invariance_required": 1.0
+  }
+}

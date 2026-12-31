@@ -1,0 +1,36 @@
+[package]
+name = "rena-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# 批 AG（WASM 可行性探索）：最小 wasm-bindgen 查询入口——产物定位 =
+# 客户端/Node 内嵌引擎（@rena/engine 方向），HTTP 壳排除（轮·之四十五·
+# 注记三裁决）。crate-type 双轨：cdylib（wasm 产物）+ rlib（native 单测直调）。
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# 批 AM（ADR-AM3）：rena-rdf 依赖 default-features = false——格式面经本 crate
+# features 显式转发（full 缺省档 = 三格式全开，批 AJ 语义零变化）。注意：同图内
+# rena-sparql/rena-storage 仍按 rena-rdf default 拉全格式（cargo feature 并集），
+# slim 档（--no-default-features）的体积收益来自链接期 DCE——本 crate 不引用的
+# 解析器不可达，wasm gc-sections 裁剪（实测见 docs/ledger/batchAM-sdk2.md）。
+rena-rdf = { path = "../rena-rdf", default-features = false }
+rena-sparql = { path = "../rena-sparql" }
+rena-storage = { path = "../rena-storage" }
+wasm-bindgen = "0.2"
+serde_json = "1"
+
+[features]
+# 批 AM（ADR-AM3）：装载格式瘦身面——
+#   full（缺省）= 七格式（star 族四件 + jsonld/rdfxml/rdfa 原解析器三件），
+#     批 AJ 面零变化（default = ["full"] 即既有消费路径）；
+#   slim 档 = `--no-default-features` 构建：仅 star 族四格式（turtle/ntriples/
+#     nquads/trig），缺席三格式参数 fail-closed 明确报错（报错含 feature 名，
+#     不误报「格式名不存在」——名字解析层仍认识全部七格式）。
+default = ["full"]
+full = ["format-jsonld", "format-rdfxml", "format-rdfa"]
+format-jsonld = ["rena-rdf/format-jsonld"]
+format-rdfxml = ["rena-rdf/format-rdfxml"]
+format-rdfa = ["rena-rdf/format-rdfa"]

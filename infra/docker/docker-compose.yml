@@ -1,0 +1,36 @@
+# docker-compose.yml — rena（本地开发与部署编排）
+#
+# 用法：
+#   cd infra/docker && docker compose up -d
+#   （镜像未构建时先在仓根执行：docker build -t rena:latest -f infra/docker/Dockerfile .）
+#
+# 数据持久化：rena-data 命名卷（/data = disk 存储根）；down 不删卷，down -v 才删。
+
+services:
+  rena:
+    image: rena:latest
+    container_name: rena
+    ports:
+      - "3045:3045"
+    # 参数经 command 覆盖（ENTRYPOINT 固定 rena）；此处为开发态最小生产形态——
+    # 生产参数全集见 docs/user-guide/deployment.md
+    command:
+      - serve
+      - --storage
+      - disk
+      - --dir
+      - /data
+      - --port
+      - "3045"
+    volumes:
+      - rena-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3045/$/ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  rena-data:

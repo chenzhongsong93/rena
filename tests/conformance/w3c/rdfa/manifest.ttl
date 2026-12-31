@@ -1,0 +1,74 @@
+# RDFa 手工最小子集 manifest（w3c/rdfa-tests 仓 404 不存在，手工构造覆盖 rena-rdf RDFa 解析器核心属性）
+# 决策 D2：RDFa 仓 optional+降级；本子集不伪造 SHA，由 rena-rdf RDFa 解析器（批 C T6）覆盖的
+# 核心属性（about/resource/href/property/rel/typeof/vocab/prefix/lang/content）构造正例。
+#
+# 偏差登记（exemptions.tsv）：rena-rdf RDFa 解析器为容错设计（自扫描器，不引 html5ever），
+# 对畸形 HTML 采取跳过/兜底策略不报错——故本子集不含 NegativeSyntax 用例（容错即不报错是
+# 已知设计偏差，非缺陷）。NegativeSyntax 用例待全量 RDFa 套件接入后由 CI 评估。
+
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mf:     <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix rdft:   <http://www.w3.org/ns/rdftest#> .
+
+<>  rdf:type mf:Manifest ;
+    rdfs:label "RDFa 手工最小子集（rena-rdf T6 覆盖）" ;
+    mf:entries
+    (
+    <#rdfa-pos-about-property>
+    <#rdfa-pos-rel-resource>
+    <#rdfa-pos-typeof-bnode>
+    <#rdfa-pos-vocab-prefix>
+    <#rdfa-pos-lang-inherit>
+    <#rdfa-pos-content-datatype>
+    <#rdfa-pos-href-object>
+    <#rdfa-pos-nested-rel>
+    ) .
+
+<#rdfa-pos-about-property> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-about-property" ;
+    rdfs:comment "about + property 文本对象" ;
+    mf:action <rdfa-pos-about-property.html> ;
+    .
+
+<#rdfa-pos-rel-resource> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-rel-resource" ;
+    rdfs:comment "rel + resource IRI 对象" ;
+    mf:action <rdfa-pos-rel-resource.html> ;
+    .
+
+<#rdfa-pos-typeof-bnode> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-typeof-bnode" ;
+    rdfs:comment "typeof 隐式 bnode 主语" ;
+    mf:action <rdfa-pos-typeof-bnode.html> ;
+    .
+
+<#rdfa-pos-vocab-prefix> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-vocab-prefix" ;
+    rdfs:comment "vocab + prefix CURIE" ;
+    mf:action <rdfa-pos-vocab-prefix.html> ;
+    .
+
+<#rdfa-pos-lang-inherit> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-lang-inherit" ;
+    rdfs:comment "xml:lang 继承到 property 字面量" ;
+    mf:action <rdfa-pos-lang-inherit.html> ;
+    .
+
+<#rdfa-pos-content-datatype> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-content-datatype" ;
+    rdfs:comment "content + datatype 覆盖文本" ;
+    mf:action <rdfa-pos-content-datatype.html> ;
+    .
+
+<#rdfa-pos-href-object> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-href-object" ;
+    rdfs:comment "rel + href 作为 IRI 对象" ;
+    mf:action <rdfa-pos-href-object.html> ;
+    .
+
+<#rdfa-pos-nested-rel> rdf:type rdft:TestRDFaPositiveSyntax ;
+    mf:name "rdfa-pos-nested-rel" ;
+    rdfs:comment "嵌套 about + rel 链" ;
+    mf:action <rdfa-pos-nested-rel.html> ;
+    .

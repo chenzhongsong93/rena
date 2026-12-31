@@ -1,0 +1,13 @@
+@prefix : <http://example.org/> .
+
+:peiche a :Character ;
+    :name "裴澈" ;
+    :age 24 ;
+    :mentor :baiyan ;
+    :locatedAt :linyuan .
+
+:baiyan a :Character ;
+    :name "白砚" .
+
+:linyuan a :Location ;
+    :label "临渊城" .

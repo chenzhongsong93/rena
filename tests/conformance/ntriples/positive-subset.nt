@@ -1,0 +1,9 @@
+# W3C N-Triples 正语法子集（P0 conformance 过渡样例）
+# 来源形态对齐 https://github.com/w3c/rdf-tests N-Triples 正语法用例；P0 手工选取代表性样例（钉版本全量套件留 P1，测试设计§5.3）
+<http://example.org/s> <http://example.org/p> <http://example.org/o> .
+<http://example.org/s2> <http://example.org/p2> "literal" .
+<http://example.org/s3> <http://example.org/p3> "with lang"@zh .
+<http://example.org/s4> <http://example.org/p4> "42"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/s5> <http://example.org/p5> _:bnode1 .
+_:bnode2 <http://example.org/p6> <http://example.org/o6> .
+<http://example.org/裴澈> <http://example.org/名字> "裴澈" .

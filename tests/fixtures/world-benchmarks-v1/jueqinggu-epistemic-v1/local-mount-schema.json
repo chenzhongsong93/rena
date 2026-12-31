@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rena Private Literary Slice Mount Contract",
+  "type": "object",
+  "required": ["contract", "work_id", "mount_env_var", "chapters", "expected_entities", "expected_claims"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": { "const": "rena-private-corpus-mount/1" },
+    "work_id": { "type": "string", "minLength": 1 },
+    "mount_env_var": { "const": "RENA_PRIVATE_BENCHMARK_CORPUS_DIR" },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "relative_txt_path", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "relative_txt_path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "expected_entities": { "type": "array", "items": { "type": "string" } },
+    "expected_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "holder", "kind", "truth"],
+        "properties": {
+          "id": { "type": "string" },
+          "holder": { "type": "string" },
+          "kind": { "enum": ["Observed", "Belief", "Knowledge", "Report"] },
+          "truth": { "enum": ["T", "F", "U", "C"] }
+        }
+      }
+    }
+  }
+}

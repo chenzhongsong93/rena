@@ -1,0 +1,65 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sc: <urn:rena:benchmark:supplychain:> .
+@prefix cog: <urn:rena:cognition:> .
+
+# === Multi-Echelon Warehouses ===
+sc:PortHub a sc:Warehouse ;
+    rdfs:label "Coastal Port Warehouse"@en ;
+    sc:inventory "500.0"^^xsd:double ;
+    sc:demand_rate "0.0"^^xsd:double ;
+    sc:air_resupply_active "0.0"^^xsd:double ;
+    sc:status sc:Normal .
+
+sc:EmergencyReserve a sc:Warehouse ;
+    rdfs:label "Inland Emergency Reserve"@en ;
+    sc:inventory "200.0"^^xsd:double ;
+    sc:demand_rate "0.0"^^xsd:double ;
+    sc:air_resupply_active "0.0"^^xsd:double ;
+    sc:status sc:Normal .
+
+sc:RegionalHub a sc:Warehouse ;
+    rdfs:label "Regional Distribution Hub"@en ;
+    sc:inventory "120.0"^^xsd:double ;
+    sc:demand_rate "30.0"^^xsd:double ;
+    sc:air_resupply_active "0.0"^^xsd:double ;
+    sc:status sc:Normal .
+
+# === Dynamic Freight Links ===
+sc:SeaLink a sc:Link ;
+    sc:from sc:PortHub ;
+    sc:to sc:RegionalHub ;
+    sc:status sc:Open ;
+    sc:throughput "25.0"^^xsd:double ;
+    sc:air_clearance "0.0"^^xsd:double .
+
+sc:AirBridge a sc:Link ;
+    sc:from sc:EmergencyReserve ;
+    sc:to sc:RegionalHub ;
+    sc:status sc:Standby ;
+    sc:throughput "24.0"^^xsd:double ;
+    sc:air_clearance "1.0"^^xsd:double .
+
+# === Decision Actors & Asymmetric Epistemic Ledger ===
+sc:PlannerOps a sc:Actor ;
+    sc:stationedAt sc:RegionalHub .
+
+sc:PortAuthority a sc:Actor ;
+    sc:stationedAt sc:PortHub .
+
+sc:Claim_SeaPortClosed a cog:Claim ;
+    cog:about sc:SeaLink ;
+    cog:worldTruth "T" .
+
+sc:Ep_Authority_True a cog:Assertion ;
+    cog:holder sc:PortAuthority ;
+    cog:kind "Knowledge" ;
+    cog:claim sc:Claim_SeaPortClosed ;
+    cog:truth "T" .
+
+sc:Ep_Planner_StaleFalse a cog:Assertion ;
+    cog:holder sc:PlannerOps ;
+    cog:kind "Belief" ;
+    cog:claim sc:Claim_SeaPortClosed ;
+    cog:truth "F" .

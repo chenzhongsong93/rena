@@ -1,0 +1,47 @@
+# 环境与密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 构建产物
+dist/
+build/
+target/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.zcode/
+.sdd
+
+# 测试产物
+test-results/
+coverage/
+
+# CodeGraph index and runtime state are local to this checkout.
+/.codegraph/
+
+# Checkout-local validation products and irreplaceable raw evidence.
+# Ignored does not mean disposable: never clean this directory wholesale.
+/.rena-validation/
+
+# Rena 仓内隔离 git worktree（强制规则：所有独立工作树必须建在本仓库 .gemini/ 目录内）
+/.gemini/
+
+# harness:ignore:start
+# harness local execution materials
+/.artifacts/
+.harness/local/
+specs/*/plan/
+specs/*/tasks/
+specs/*/implement/
+# harness:ignore:end

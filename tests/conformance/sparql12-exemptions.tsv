@@ -1,0 +1,31 @@
+# test_id	category	reason（≥10 字符；不允许静默豁免）
+#
+# SPARQL 1.2 豁免台账（批 J T5 / ADR-J7；披露制登记，不设硬阈值）。
+# 格式同 1.1：三列 + 理由 ≥10 字符；test_id = "{suite}#{frag}" 须命中 manifest。
+# reason 末尾可内嵌 `[[类别:xxx]]` 单类别标记（镜像 1.1 DESIGN_CUT_CATEGORIES 治理模式；
+# 1.2 为披露制，类别不参与停线计算，仅作分类统计）。
+# 首轮（2026-08-12，批 J T5）：1.2 首跑失败清单逐条登记（fail-closed）；
+# 新实现面（eval-triple-terms/syntax-triple-terms 求值面、lang-basedir dir 语言标签）
+# 类别标记 [[类别:SPARQL 1.2 triple term v2]] / [[类别:lang-basedir v2]] 等。
+# 首轮登记 159 条（2026-08-12 实测失败清单，机器生成后人工审阅；逐条 fail-closed 登记，
+# 类别分布：SPARQL 1.2 triple term v2 138 / lang-basedir v2 10 / 1.2 VERSION 子句 v2 6 /
+# 1.2 转义语法校验 v2 3 / 1.2 转义求值 v2 1 / 1.2 语法校验 v2 1）。
+# 批 Q1 处置（2026-08-15，triple term 求值面）：摘除 67 条实测转绿
+#（eval 6 + syntax-positive 61——项位/脱糖求值/trail annotation 族/普通三元组
+# annotation block）；终态 68 条首因族：①普通三元组后 ~ reifier 尾挂（annotation-
+# reifier 系 ~20）；②compound/nested 边缘词法（bnode 空标签/嵌套 tt ~8）；③eval
+# 深水（construct 期望装载/op·order 值比较/basic·pattern 绑定细节 ~30）；
+# ④expression triple-on-* 4——全部归 triple term v2 类（批次 Q 续批处置）。
+# 批 P 处置（2026-08-15，v2 批次 P 语法/求值面落地）：摘除 23 条实测转绿（lang-basedir 10〔dir 函族 T8〕/ version 6〔VERSION 子句 T7〕/ codepoint 4〔转义收严与展开 T7〕/ syntax-triple-terms-positive basic-anonreifier-08/09〔`<< >>` 最小接受 T7〕/ syntax#duplicated-values-variable〔VALUES 重复变量 T7〕）；expression#triple-on-str-literals reason 回刷（dir 缺口清偿，首因移交 TRIPLE()）。终态 135 条，类别分布：triple term v2 137-2=135（全部归批次 Q）。
+# 批 J T5 评审 M-2（2026-08-11）摘 1：expression#not-not 转绿（VALUES BooleanLiteral
+# 解析 + ! 的 EBV 错误传播 + lang 字面量 EBV 类型错误三项修复）——原登记归 triple term
+# 类属 reason 失实（真因 = VALUES true 解析缺口），摘除后自然校正；终态 158 条，
+# 类别分布：triple term v2 137 / lang-basedir v2 10 / VERSION 6 / 转义语法校验 3 /
+# 转义求值 1 / 语法校验 1。triple-on-literals（首因 = TRIPLE()）与
+# triple-on-str-literals（首因 = dir 语言标签语法，双缺口）两行 reason 措辞同步校正。
+# 批 Q1b 处置（2026-08-16，豁免 68 条清偿轮——ADR-Q1b-1~6）：逐条实证转绿后**清零**——
+# BGP `~` 尾挂/annotation 序列语法面（30）+ runner 期望面 rdf12 螺纹·bnode 同态（12）
+# + exec 求值深水（21：VALUES tt/SELECT * 投影过滤/=·Ne 成员递归值等/ORDER BY 规范序
+# /TRIPLE() 收严/显式 reifier 单约束）+ 模板·DATA 位 annotation 展开（5：construct-4/5、
+# update-2/3、annotation-reifier-08——construct-5 持有者键控 fresh 经 Jena 6.1.0 实证）。
+# 1.2 披露转 249/249 raw 100%；台账保持披露制，后续失败按首轮同规程登记。

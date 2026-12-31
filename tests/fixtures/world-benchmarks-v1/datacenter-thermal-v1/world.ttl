@@ -1,0 +1,47 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <urn:rena:benchmark:datacenter:> .
+@prefix cog: <urn:rena:cognition:> .
+
+# === Physical Infrastructure & Continuous Thermal Topology ===
+dc:RackA a dc:Rack ;
+    rdfs:label "AI Compute Rack A"@en ;
+    dc:temperature "45.0"^^xsd:double ;
+    dc:heat_load "20.0"^^xsd:double ;
+    dc:thermal_coeff "0.5"^^xsd:double ;
+    dc:status dc:Normal .
+
+dc:LoopPrimary a dc:Loop ;
+    rdfs:label "Primary Chilled Water Loop"@en ;
+    dc:cools dc:RackA ;
+    dc:status dc:Active ;
+    dc:cooling_rate "8.0"^^xsd:double ;
+    dc:backup_ready "0.0"^^xsd:double .
+
+dc:LoopBackup a dc:Loop ;
+    rdfs:label "Standby Redundant Chiller Loop"@en ;
+    dc:cools dc:RackA ;
+    dc:status dc:Standby ;
+    dc:cooling_rate "9.0"^^xsd:double ;
+    dc:backup_ready "1.0"^^xsd:double .
+
+# === Operator & Contradictory Sensor Evidence (Belnap Truth4::Conflict) ===
+dc:OpsLead a dc:Operator ;
+    dc:stationedAt dc:RackA .
+
+dc:Claim_PrimaryPumpHealthy a cog:Claim ;
+    cog:about dc:LoopPrimary ;
+    cog:worldTruth "F" .
+
+dc:Obs_Ops_TelemetryUp a cog:Assertion ;
+    cog:holder dc:OpsLead ;
+    cog:kind "Observed" ;
+    cog:claim dc:Claim_PrimaryPumpHealthy ;
+    cog:truth "T" .
+
+dc:Rep_Ops_CavitationAlarm a cog:Assertion ;
+    cog:holder dc:OpsLead ;
+    cog:kind "Report" ;
+    cog:claim dc:Claim_PrimaryPumpHealthy ;
+    cog:truth "F" .

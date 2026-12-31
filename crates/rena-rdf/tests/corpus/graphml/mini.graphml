@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <key id="d0" for="node" attr.name="color" attr.type="string"/>
+  <key id="d1" for="node" attr.name="size" attr.type="int"/>
+  <key id="d2" for="node" attr.name="active" attr.type="boolean"/>
+  <key id="d3" for="node" attr.name="ratio" attr.type="double"/>
+  <key id="d4" for="node" attr.name="tag" attr.type="string">
+    <default>untagged</default>
+  </key>
+  <key id="e0" for="edge" attr.name="weight" attr.type="double"/>
+  <key id="e1" for="edge" attr.name="predicate" attr.type="string"/>
+  <graph id="G" edgedefault="directed">
+    <node id="http://example.org/alice">
+      <data key="d0">red</data>
+      <data key="d1">42</data>
+      <data key="d2">true</data>
+      <data key="d3">0.5</data>
+    </node>
+    <node id="bob">
+      <data key="d0">blue</data>
+    </node>
+    <edge id="edge1" source="http://example.org/alice" target="bob">
+      <data key="e0">1.5</data>
+    </edge>
+    <edge source="bob" target="http://example.org/alice">
+      <data key="e1">knows</data>
+      <data key="e0">2.0</data>
+    </edge>
+  </graph>
+</graphml>

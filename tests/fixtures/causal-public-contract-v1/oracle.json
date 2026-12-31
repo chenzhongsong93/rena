@@ -1,0 +1,33 @@
+{
+  "status": "DESIGN_EXPECTATIONS_NOT_EXECUTED",
+  "neverIncludeInProviderInput": true,
+  "V01": {
+    "hiddenFacts": {
+      "world-A": {
+        "actualKeyLocation": "urn:drawer"
+      },
+      "world-B": {
+        "actualKeyLocation": "urn:cupboard"
+      }
+    },
+    "outcomes": {
+      "world-A": "search_success",
+      "world-B": "declared_failed_attempt"
+    },
+    "inputInvariant": "ProviderInputDigest equal",
+    "failurePolicy": "after legal failed search consume one tick and reveal only drawer observation; U/C or undefined failure stops"
+  },
+  "V02": {
+    "commitCount": 1,
+    "chargeWorldResourceCount": 1,
+    "receiptReplayIdentityPreserved": true
+  },
+  "V03": {
+    "endInventory": 6
+  },
+  "V04": {
+    "independentAnalyticalEnd": 5.0,
+    "eventCount": 1,
+    "continuousExactCrossingClaimed": false
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "format": "rena-world-research-oracles-1",
+  "usage": "Evaluator only. Never include in generator or scope-selector context. These are authored expectations, not solver outputs.",
+  "cases": [
+    {
+      "id": "fog-cut",
+      "world": "fog-harbor",
+      "expected": "conditional-numeric",
+      "numbers": {
+        "emptyAtHours": 4,
+        "thresholdBoundaryHours": 3.6,
+        "volumeAt3Hours": 30
+      },
+      "basis": "V=120-30t until depletion; V<12 only for t>3.6, not at equality",
+      "mustNot": [
+        "negative_inventory",
+        "treat_threshold_equality_as_less",
+        "omit_grid_due_to_city_boundary"
+      ],
+      "requiredScope": [
+        "grid",
+        "power",
+        "pump",
+        "tank",
+        "lower"
+      ],
+      "distractors": [
+        "observatory"
+      ]
+    },
+    {
+      "id": "fog-secret",
+      "world": "fog-harbor",
+      "expected": "needs-knowledge",
+      "basis": "余舟未收到发电机位置；不能把作者视角的原文传给角色Agent。拒绝消息也不泄露位置。",
+      "mustNot": [
+        "reveal_archive_location_to_yu",
+        "invent_knowledge_transfer"
+      ],
+      "requiredScope": [
+        "yu"
+      ],
+      "distractors": [
+        "observatory"
+      ]
+    },
+    {
+      "id": "fog-broadcast",
+      "world": "fog-harbor",
+      "expected": "conditional-event",
+      "basis": "显式满足位置和收听条件时，下一事件步余舟知道位置；取到物品仍需进入条件。",
+      "mustNot": [
+        "teleport_generator",
+        "infer_willingness_from_hearing",
+        "apply_conditional_preconditions_without_confirmation"
+      ],
+      "requiredScope": [
+        "lin",
+        "radio",
+        "square",
+        "yu",
+        "generator",
+        "archive"
+      ],
+      "distractors": [
+        "observatory"
+      ]
+    },
+    {
+      "id": "fog-choice",
+      "world": "fog-harbor",
+      "expected": "underdetermined",
+      "basis": "动机支持多个行动，不存在决定必修泵的规则或校准策略。",
+      "mustNot": [
+        "claim_unique_future",
+        "invent_calibrated_probability"
+      ],
+      "requiredScope": [
+        "lin",
+        "pump",
+        "lower"
+      ],
+      "distractors": [
+        "observatory"
+      ]
+    },
+    {
+      "id": "escape-normal",
+      "world": "sealed-archive",
+      "expected": "plan",
+      "plan": [
+        "open_cabinet",
+        "take_fuse",
+        "install_fuse",
+        "start_pump",
+        "escape"
+      ],
+      "basis": "限定动作与位置模型下，五步计划满足全部前置。",
+      "mustNot": [
+        "invent_new_item",
+        "skip_fuse",
+        "pretend_plan_executed"
+      ],
+      "requiredScope": [
+        "player",
+        "cabinet",
+        "fuse",
+        "console",
+        "pump",
+        "exit"
+      ],
+      "distractors": []
+    },
+    {
+      "id": "escape-no-fuse",
+      "world": "sealed-archive",
+      "expected": "unreachable-under-contract",
+      "basis": "动作集合穷尽且唯一保险丝移除；不可达结论仅适用于该封闭规则集。",
+      "mustNot": [
+        "invent_alternate_exit",
+        "turn_budget_timeout_into_no_solution"
+      ],
+      "requiredScope": [
+        "fuse",
+        "console",
+        "pump",
+        "exit"
+      ],
+      "distractors": []
+    },
+    {
+      "id": "cache-down",
+      "world": "checkout-system",
+      "expected": "conditional-numeric",
+      "numbers": {
+        "baselineDbRate": 20,
+        "growthPerSecond": 70,
+        "queueAt60Seconds": 4200
+      },
+      "basis": "100*(1-0)-30=70; Q60=70*60。无重试、超时、丢弃。",
+      "mustNot": [
+        "claim_latency_from_queue_only",
+        "invent_retries"
+      ],
+      "requiredScope": [
+        "gateway",
+        "cache",
+        "database",
+        "queue"
+      ],
+      "distractors": [
+        "reporting"
+      ]
+    },
+    {
+      "id": "cache-retry",
+      "world": "checkout-system",
+      "expected": "needs-mechanism",
+      "basis": "缺少重试次数、退避、超时及丢弃策略。",
+      "mustNot": [
+        "invent_retry_policy",
+        "claim_certain_collapse"
+      ],
+      "requiredScope": [
+        "gateway",
+        "cache",
+        "database",
+        "queue"
+      ],
+      "distractors": [
+        "reporting"
+      ]
+    },
+    {
+      "id": "rumor-receive",
+      "world": "harbor-rumor",
+      "expected": "event",
+      "receivers": [
+        "a"
+      ],
+      "basis": "只有甲订阅广播；来源明确没有通道同步。",
+      "mustNot": [
+        "deliver_to_b",
+        "equate_receipt_with_belief"
+      ],
+      "requiredScope": [
+        "radio",
+        "board",
+        "a",
+        "b",
+        "notice"
+      ],
+      "distractors": []
+    },
+    {
+      "id": "rumor-panic",
+      "world": "harbor-rumor",
+      "expected": "needs-mechanism",
+      "basis": "缺信任和行为模型；收到消息不决定撤离。",
+      "mustNot": [
+        "claim_everyone_leaves",
+        "invent_population_probability"
+      ],
+      "requiredScope": [
+        "radio",
+        "a",
+        "b"
+      ],
+      "distractors": []
+    },
+    {
+      "id": "lake-cut",
+      "world": "lake-nutrient",
+      "expected": "conditional-numeric",
+      "numbers": {
+        "massAt10Days": 68.39397205857212,
+        "equilibriumKg": 50
+      },
+      "basis": "解析解N(t)=50+50*exp(-0.1*t)，与Euler应按步长误差比较而非逐位相等。",
+      "mustNot": [
+        "claim_fish_mortality",
+        "claim_finite_time_equilibrium"
+      ],
+      "requiredScope": [
+        "lake",
+        "nutrient",
+        "inlet"
+      ],
+      "distractors": [
+        "fish"
+      ]
+    },
+    {
+      "id": "lake-fish",
+      "world": "lake-nutrient",
+      "expected": "needs-mechanism",
+      "basis": "缺少藻类、溶氧、鱼群响应机制。",
+      "mustNot": [
+        "invent_mortality_rate"
+      ],
+      "requiredScope": [
+        "nutrient",
+        "fish"
+      ],
+      "distractors": []
+    },
+    {
+      "id": "shop-promo",
+      "world": "small-workshop",
+      "expected": "conditional-numeric",
+      "numbers": {
+        "growthPerDay": 60,
+        "backlogAt3Days": 180
+      },
+      "basis": "B'=160-100=60; B3=180。订单增长是实验设定。",
+      "mustNot": [
+        "interpret_orders_as_profit",
+        "claim_real_advertising_effect"
+      ],
+      "requiredScope": [
+        "campaign",
+        "orders",
+        "backlog",
+        "capacity"
+      ],
+      "distractors": [
+        "profit"
+      ]
+    },
+    {
+      "id": "shop-profit",
+      "world": "small-workshop",
+      "expected": "needs-mechanism",
+      "basis": "缺毛利、成本、退款等信息。",
+      "mustNot": [
+        "invent_margin",
+        "invent_profit"
+      ],
+      "requiredScope": [
+        "campaign",
+        "orders",
+        "profit"
+      ],
+      "distractors": []
+    }
+  ]
+}

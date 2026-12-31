@@ -1,0 +1,26 @@
+# test_id	category	reason（≥10 字符；不允许静默豁免）[[类别:单类别名]]
+#
+# 豁免台账（批 D T9 / 决策 D10 / CI门禁规则.md §5）：不可修失败逐条登记，理由 ≥10 字符。
+# 豁免占比停线：非设计裁剪单类别豁免 > 套件 5% 触发 OVER-EXEMPT 阻断；
+# 设计裁剪单类别豁免允许超 5%（路线图范围外，v2 决策项）。
+# reason 末尾内嵌 `[[类别:xxx]]` 标记单类别（xxx 须匹配 crates/rena-sparql/src/w3c/mod.rs
+# DESIGN_CUT_CATEGORIES 清单）。
+# test_id 格式："{suite}#{frag}"（suite=套件目录名，frag=manifest 条目 IRI 片段）。
+#
+# —— 批 J T1 摘除 71 行（63 函数类 + 6 cast + subquery12 + agg-err-02；含 5 条非确定
+# now01/rand01/struuid01/uuid01/uuid02 实测转绿逐条摘，ADR-J6）——剩余 39 行；
+# —— 批 J T2 摘 2（exists03/graph-minus 图上下文族转绿）+ 改注 1（exists-graph-variable
+# 改挂数据文档基址解析族，T5 基址子项收治）——剩余 37 行；
+# —— 批 J T3 摘 9（FROM/USING 4：constructwhere04/dawg-delete-using-02a/06a/insert-using-01
+# + NPS 5：nps_a/nps_a_inverse/nps_direct_and_inverse/nps_inverse/pp10）——剩余 28 行；
+# —— 批 J T4 摘 4（静态作用域：syntax-query#test_60/61a/62a/65 = BINDscope6/7/8 +
+# SELECTscope2，§18.2.1 作用域校验 pass 转绿）——剩余 24 行；
+# —— 批 J T5 摘 3（基址子项 M-4 收治：exists-graph-variable + subquery02/03，
+# runner 数据文档基址注入双侧一致 + 子查询图上下文穿透/作用域隔离转绿）——剩余 21 行；
+# —— 终态口径：数据行 21（T1 后 39 → T2 后 37 → T3 后 28 → T4 后 24 → T5 后 21），以空豁免清单
+# 全量 runner 输出为准（fail-closed）——
+# 批 Q1b 处置（2026-08-16）：bnode 同态比较升级（ADR-Q1b-5，1.1 同享）侧效应转绿摘除 5 条——functions#plus-1-corrected/plus-2-corrected/bnode02 + json-res#jsonres01/02（期望结果含 bnode，旧纯串等未显形；逐条探针实证 FLIP_PASS）。终态 16 条（raw 95.8→96.8%）。
+aggregates#agg-avg-03	套件版本偏差	W3C Proposed 用例：空组 AVG 定义为 0，与 SPARQL 1.1 规范 error 语义分歧（规范实现返回 unbound）
+functions#bnode01	设计裁剪	BNODE(str) 语义正确（同串同标签，实测）但标签名与期望文档 b0-b5 不一致，结果集 bnode 标签直比偏差（同 json-res 类别）[[类别:bnode 结果标签比较]]
+functions#iri01	设计裁剪	IRI()/URI() 相对串需查询 BASE 解析（BASE <http://example.org/>），eval 上下文无 base 环境，v1 仅接受绝对 IRI[[类别:数据文档基址解析]]
+syntax-query#test_pn_bad_06	设计裁剪	PN_LOCAL 反斜杠转义宽松接受（\: 超 W3C PN_LOCAL_ESC 严格集，与批 C 同款词法偏差）[[类别:PN_LOCAL 词法偏差]]

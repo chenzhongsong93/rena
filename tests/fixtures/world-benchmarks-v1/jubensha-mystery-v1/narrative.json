@@ -1,0 +1,123 @@
+{
+  "contract": "rena-narrative-world/1",
+  "world_id": "jubensha_clocktower_v1",
+  "prefix": "jb",
+  "description": "Multi-player murder-mystery script testing strict non-interfering actor views, claim sharing, fabricated alibis, Truth4::Conflict contradiction detection, and accusation.",
+  "clock": {
+    "time_unit": "min",
+    "integration_dt": 0.25,
+    "horizon_days": 10.0
+  },
+  "locations": [
+    { "id": "MainHall", "tags": ["CommonArea"] },
+    { "id": "Study", "tags": ["PrivateRoom"] },
+    { "id": "ClockRoom", "tags": ["LockedCrimeScene"] }
+  ],
+  "actors": [
+    { "id": "Detective", "roles": ["Investigator"], "location": "MainHall", "status": "Active" },
+    { "id": "Butler", "roles": ["Killer"], "location": "MainHall", "status": "Active" },
+    { "id": "Doctor", "roles": ["Witness"], "location": "Study", "status": "Active" },
+    { "id": "Heiress", "roles": ["Guest"], "location": "MainHall", "status": "Active" }
+  ],
+  "doors": [
+    {
+      "id": "HallToStudy",
+      "from": "MainHall",
+      "to": "Study",
+      "bidirectional": true,
+      "locked": false
+    },
+    {
+      "id": "HallToClock",
+      "from": "MainHall",
+      "to": "ClockRoom",
+      "bidirectional": true,
+      "locked": true,
+      "key_item": "ClockKey"
+    }
+  ],
+  "items": [
+    {
+      "id": "ClockKey",
+      "location": "Study",
+      "unlocks_door": "HallToClock"
+    }
+  ],
+  "clues": [
+    {
+      "id": "ButlerAlibiFalse",
+      "kind": "Testimony",
+      "world_truth": "T",
+      "location": "ClockRoom",
+      "discoverable_truth": "T",
+      "assertions": [
+        { "holder": "Butler", "kind": "Belief", "truth": "T", "note": "Killer privately knows the clockroom alibi is false" }
+      ]
+    },
+    {
+      "id": "PoisonVialInStudy",
+      "kind": "Clue",
+      "world_truth": "T",
+      "location": "Study",
+      "discoverable_truth": "T",
+      "assertions": [
+        { "holder": "Doctor", "kind": "Observed", "truth": "T", "note": "Doctor discovered the poison residue during initial exam" },
+        { "holder": "Butler", "kind": "Belief", "truth": "T", "note": "Killer secretly placed the vial in the study" }
+      ]
+    },
+    {
+      "id": "MidnightBellStopped",
+      "kind": "Secret",
+      "world_truth": "T",
+      "location": "ClockRoom",
+      "discoverable_truth": "T",
+      "assertions": [
+        { "holder": "Heiress", "kind": "Belief", "truth": "T", "note": "Heiress heard the chime cut off sharply at midnight" }
+      ]
+    }
+  ],
+  "include_standard_actions": true,
+  "actions": [
+    {
+      "id": "FabricateAlibi",
+      "parameters": [
+        { "name": "sender", "type": "jb:Killer" },
+        { "name": "recipient", "type": "jb:Actor" },
+        { "name": "claim", "type": "cog:Claim" },
+        { "name": "truth", "type": "Truth4" }
+      ],
+      "preconditions": [
+        "sender != recipient"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "recipient",
+          "claim": "claim",
+          "truth": "truth",
+          "source": "sender"
+        }
+      ]
+    },
+    {
+      "id": "AccuseSuspect",
+      "parameters": [
+        { "name": "actor", "type": "jb:Investigator" },
+        { "name": "suspect", "type": "jb:Actor" },
+        { "name": "evidence", "type": "cog:Claim" }
+      ],
+      "preconditions": [
+        "actor != suspect",
+        "actor_holds_claim(actor, evidence) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "suspect",
+          "predicate": "jb:status",
+          "value": "jb:Accused"
+        }
+      ]
+    }
+  ]
+}

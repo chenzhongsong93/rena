@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="390" viewBox="0 0 920 390" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect width="920" height="390" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="460.0" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Rena 代际跃迁倍率（v0.11.0 → 0.12.0-pre / 52c2c1df，越高越好）</text>
+<text x="460.0" y="50" text-anchor="middle" font-size="11.5" fill="#64748b">Log10 刻度 · 同机 100M 实测（#224 + #226 + #227 叠加收益；蓝=装载，青=Load RSS 压降，绿=查询延迟提速）</text>
+<rect x="303.8" y="65.0" width="11" height="11" rx="2.5" fill="#2563eb"/>
+<text x="318.8" y="74.0" font-size="11" fill="#334155">装载提速</text>
+<rect x="382.5" y="65.0" width="11" height="11" rx="2.5" fill="#0ea5e9"/>
+<text x="397.5" y="74.0" font-size="11" fill="#334155">Load RSS 降低倍数</text>
+<rect x="518.5" y="65.0" width="11" height="11" rx="2.5" fill="#16a34a"/>
+<text x="533.5" y="74.0" font-size="11" fill="#334155">暖查询提速倍数</text>
+<line x1="68.0" y1="326.0" x2="890.0" y2="326.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60.0" y="330.0" text-anchor="end" font-size="10.5" fill="#64748b">1×</text>
+<line x1="68.0" y1="253.3" x2="890.0" y2="253.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60.0" y="257.3" text-anchor="end" font-size="10.5" fill="#64748b">10×</text>
+<line x1="68.0" y1="180.7" x2="890.0" y2="180.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60.0" y="184.7" text-anchor="end" font-size="10.5" fill="#64748b">100×</text>
+<line x1="68.0" y1="108.0" x2="890.0" y2="108.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60.0" y="112.0" text-anchor="end" font-size="10.5" fill="#64748b">1000×</text>
+<line x1="68.0" y1="326.0" x2="890.0" y2="326.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="68.0" y="96.0" font-size="10.5" fill="#64748b">倍速 (Log10)</text>
+<rect x="90.7" y="297.7" width="46.0" height="28.3" rx="3" fill="#2563eb"/>
+<text x="113.7" y="291.7" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">2.45×</text>
+<text x="113.7" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">WD 装载</text>
+<rect x="182.0" y="303.2" width="46.0" height="22.8" rx="3" fill="#2563eb"/>
+<text x="205.0" y="297.2" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">2.06×</text>
+<text x="205.0" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">BSBM 装载</text>
+<rect x="273.3" y="308.3" width="46.0" height="17.7" rx="3" fill="#0ea5e9"/>
+<text x="296.3" y="302.3" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">1.75×</text>
+<text x="296.3" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">WD 内存压降</text>
+<rect x="364.7" y="310.6" width="46.0" height="15.4" rx="3" fill="#0ea5e9"/>
+<text x="387.7" y="304.6" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">1.63×</text>
+<text x="387.7" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">BSBM 内存压降</text>
+<rect x="456.0" y="240.2" width="46.0" height="85.8" rx="3" fill="#16a34a"/>
+<text x="479.0" y="234.2" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">15.2×</text>
+<text x="479.0" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">WD_S2</text>
+<rect x="547.3" y="245.2" width="46.0" height="80.8" rx="3" fill="#16a34a"/>
+<text x="570.3" y="239.2" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">12.9×</text>
+<text x="570.3" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">WD_C1</text>
+<rect x="638.7" y="198.1" width="46.0" height="127.9" rx="3" fill="#16a34a"/>
+<text x="661.7" y="192.1" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">57.6×</text>
+<text x="661.7" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">WD_C2</text>
+<rect x="730.0" y="262.0" width="46.0" height="64.0" rx="3" fill="#16a34a"/>
+<text x="753.0" y="256.0" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">7.59×</text>
+<text x="753.0" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">BSBM_E5</text>
+<rect x="821.3" y="116.3" width="46.0" height="209.7" rx="3" fill="#16a34a"/>
+<text x="844.3" y="110.3" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">768.4×</text>
+<text x="844.3" y="346.0" text-anchor="middle" font-size="10.5" fill="#334155">BSBM_BI1</text>
+<text x="460.0" y="376.0" text-anchor="middle" font-size="10" fill="#64748b">另：1M ST-C03 J1 35.8ms、SRL 4.47ms、90/10 并发 7,682 ok_rps（0 错误，517.8 MiB）</text>
+</svg>

@@ -1,0 +1,13 @@
+# vendored W3C SHACL 1.2 测试套件版本（批 J T5 / ADR-J7；手改 vendored 文件违反流程）
+
+## 全量 vendored 套件（git fetch --depth 1 钉 commit 拷贝）
+repo: https://github.com/w3c/data-shapes.git
+commit: b59a977a336fd7e99a1312318923fc2ceaca7ba8
+subdir: shacl12-test-suite
+fetched: 2026-11-28
+
+## 范围说明
+整棵 shacl12-test-suite/ 子树入库（tests/manifest.ttl 顶层挂载：core + node-expr +
+sparql；rules/ 为独立 manifest-rules.ttl 不挂载主 manifest——归批次 S）；
+sht:Validate 条目结构与 data-shapes-test-suite 1.0 同构，rena-shacl w3c runner 可复用；
+批 R 接入结论见 docs/ledger/conformance-shacl-1.2.md（评估结论 shacl-1.2-rdf12-star-eval.md）。

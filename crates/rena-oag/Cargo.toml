@@ -1,0 +1,18 @@
+[package]
+name = "rena-oag"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-action = { path = "../rena-action" }
+# 批 AO（ADR-AO2/AO3）：Term/Quad 直用（ppr 输出与 bulk-insert 编辑集构造）——
+# rena-rdf 本就是 rena-action/rena-storage 传递依赖，此处升直接依赖仅为具名类型
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+rena-sparql = { path = "../rena-sparql" }
+
+# 批 BW：tests/oag_bw_memory.rs 跨句柄重启用例（DiskDataset + tempdir）——
+# 与 rena-storage dev-deps 同版本钉版
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<!-- rena 图引擎控制台（批 BN 企业级轮；批 I T6 ADR-I2 载体约束不变）
+     离线约束：全页零 http(s) 外链资源；字体/图标/动效库一律 /ui/assets/ 站内 vendored
+     （GSAP 3.13.0 + Inter/JetBrains Mono/IBM Plex Mono + Phosphor regular，SHA256SUMS 留档）。
+     面板锚点（smoke ⑦ 同源断言）：panel-query / panel-explore / panel-shacl / panel-health
+     四锚点保留零退化；批 BN 新增 panel-dashboard / panel-data / panel-datasets。
+     零新增数据 API（ADR-I2 铁律）：全部消费既有 query/update/GSP/shacl/$/action/oag 端点。 -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rena · 图引擎控制台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/ui/assets/style.css">
+<link rel="stylesheet" href="/ui/assets/workbench.css">
+<link rel="modulepreload" href="/ui/assets/js/dom.js">
+<link rel="modulepreload" href="/ui/assets/js/state.js">
+<link rel="modulepreload" href="/ui/assets/js/api.js">
+<link rel="modulepreload" href="/ui/assets/js/motion.js">
+<link rel="modulepreload" href="/ui/assets/js/highlight.js">
+<link rel="modulepreload" href="/ui/assets/js/graph.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-dashboard.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-query.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-explore.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-shacl.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-data.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-datasets.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-health.js">
+<link rel="modulepreload" href="/ui/assets/js/workbench-api.js">
+<link rel="modulepreload" href="/ui/assets/js/workbench-inbox.js">
+<link rel="modulepreload" href="/ui/assets/js/workbench-canvas.js">
+<link rel="modulepreload" href="/ui/assets/js/panel-workbench.js">
+<script src="/ui/assets/vendor/gsap.min.js" defer></script>
+<script src="/ui/assets/vendor/vis-network.min.js" defer></script>
+<script src="/ui/assets/app.js" type="module"></script>
+</head>
+<body>
+
+<div id="app-shell">
+
+  <!-- 侧栏：品牌 + 七面板导航 + 版本脚签 -->
+  <aside id="sidebar" aria-label="主导航">
+    <div class="side-brand">
+      <img class="brand-logo" src="/ui/assets/img/rena-logo.png" alt="" width="26" height="26">
+      <span class="brand-mark">rena</span>
+      <span class="brand-sub">GRAPH ENGINE</span>
+    </div>
+    <nav id="panel-nav" aria-label="面板切换">
+      <div class="nav-group-label">总览</div>
+      <button type="button" class="nav-btn is-active" data-panel="panel-dashboard">
+        <span class="ic ic-squares-four" aria-hidden="true"></span><span class="nav-label">总览</span>
+      </button>
+      <div class="nav-group-label">工作台</div>
+      <button type="button" class="nav-btn" data-panel="panel-workbench"><span class="ic ic-lightning" aria-hidden="true"></span><span class="nav-label">活态本体工作台</span></button>
+      <button type="button" class="nav-btn" data-panel="panel-query">
+        <span class="ic ic-terminal-window" aria-hidden="true"></span><span class="nav-label">查询</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-explore">
+        <span class="ic ic-graph" aria-hidden="true"></span><span class="nav-label">图探索</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-shacl">
+        <span class="ic ic-shield-check" aria-hidden="true"></span><span class="nav-label">SHACL</span>
+      </button>
+      <div class="nav-group-label">数据</div>
+      <button type="button" class="nav-btn" data-panel="panel-data">
+        <span class="ic ic-database" aria-hidden="true"></span><span class="nav-label">数据管理</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-datasets">
+        <span class="ic ic-hard-drives" aria-hidden="true"></span><span class="nav-label">数据集</span>
+      </button>
+      <div class="nav-group-label">系统</div>
+      <button type="button" class="nav-btn" data-panel="panel-health">
+        <span class="ic ic-pulse" aria-hidden="true"></span><span class="nav-label">可观测</span>
+      </button>
+      <span id="nav-indicator" aria-hidden="true"></span>
+    </nav>
+    <div class="side-foot">
+      <span id="side-version" class="mono">—</span>
+      <button type="button" id="btn-shortcuts" class="icon-btn" title="快捷键（?）" aria-label="快捷键">
+        <span class="ic ic-keyboard" aria-hidden="true"></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主区：顶栏 + 面板 + 状态条 -->
+  <div id="main">
+    <header id="topbar">
+      <h1 id="topbar-title">总览</h1>
+      <div class="topbar-right">
+        <span id="ui-identity" title="当前身份"></span>
+        <label class="ds-picker">
+          <span class="ds-picker-label">dataset</span>
+          <select id="ds-select" aria-label="数据集选择"></select>
+        </label>
+        <button type="button" id="btn-palette" class="palette-btn" title="命令面板（Ctrl+K）">
+          <span class="ic ic-magnifying-glass" aria-hidden="true"></span>
+          <span class="palette-btn-text">命令与跳转</span>
+          <kbd class="kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" id="btn-theme" class="icon-btn" title="切换主题" aria-label="切换主题">
+          <span class="ic ic-moon" aria-hidden="true"></span>
+        </button>
+        <span id="live-led" class="led led-probe" title="服务探活"></span>
+      </div>
+    </header>
+
+    <main id="panels">
+      <div id="ui-boot-error" class="error-bar" role="alert" hidden></div>
+      <section id="panel-workbench" class="panel" aria-label="活态本体工作台" hidden></section>
+
+      <!-- ① 总览：KPI + 数据集速览 + 服务态 + 最近查询 -->
+      <section id="panel-dashboard" class="panel is-active" aria-label="总览">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-label">数据集</div>
+            <div class="kpi-value mono" id="kpi-datasets">—</div>
+            <div class="kpi-sub" id="kpi-datasets-sub">已注册</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">三元组总量</div>
+            <div class="kpi-value mono" id="kpi-triples">—</div>
+            <div class="kpi-sub" id="kpi-triples-sub">全库合计</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">请求总量</div>
+            <div class="kpi-value mono" id="kpi-requests">—</div>
+            <div class="kpi-sub">rena_http_requests_total</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">5xx 错误</div>
+            <div class="kpi-value mono" id="kpi-errors">—</div>
+            <div class="kpi-sub">进程期累计</div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">数据集速览</span>
+              <span class="card-actions">
+                <button type="button" id="btn-dash-refresh" class="btn btn-ghost">
+                  <span class="ic ic-arrow-clockwise" aria-hidden="true"></span>刷新
+                </button>
+                <button type="button" id="btn-dash-create" class="btn btn-primary">
+                  <span class="ic ic-plus" aria-hidden="true"></span>新建数据集
+                </button>
+              </span>
+            </div>
+            <div class="table-wrap table-wrap-dash">
+              <table id="dash-datasets-table" class="data-table"></table>
+            </div>
+          </div>
+          <div class="dash-side">
+            <div class="card">
+              <div class="card-head"><span class="card-title">服务</span></div>
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">实例</span><span class="kv-v mono" id="svc-name">—</span></div>
+                <div class="kv-row"><span class="kv-k">版本</span><span class="kv-v mono" id="svc-version">—</span></div>
+                <div class="kv-row"><span class="kv-k">就绪</span><span class="kv-v" id="svc-ready">—</span></div>
+                <div class="kv-row"><span class="kv-k">探活</span><span class="kv-v mono" id="svc-ping">—</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">最近查询</span></div>
+              <ul id="dash-recent" class="recent-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② 查询工作台：高亮编辑器 + 结果四视图 + 历史/收藏 -->
+      <section id="panel-query" class="panel" aria-label="查询工作台" hidden>
+        <div class="wb-grid">
+          <div class="wb-main">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">SPARQL 编辑器</span>
+                <span class="card-actions">
+                  <select id="query-accept" class="select" aria-label="响应格式" title="Accept 协商出口">
+                    <option value="auto">格式：自动</option>
+                    <option value="json">JSON</option>
+                    <option value="xml">XML (srx)</option>
+                    <option value="csv">CSV（下载）</option>
+                    <option value="tsv">TSV（下载）</option>
+                    <option value="turtle">Turtle</option>
+                    <option value="nt">N-Triples</option>
+                    <option value="rdfxml">RDF-XML</option>
+                    <option value="jsonld">JSON-LD</option>
+                    <option value="trig">TriG</option>
+                    <option value="nq">N-Quads</option>
+                  </select>
+                  <button type="button" id="btn-explain" class="btn btn-ghost" title="执行计划（?explain=true，不执行）">计划</button>
+                  <button type="button" id="btn-analyze" class="btn btn-ghost" title="EXPLAIN ANALYZE（执行并收集运行时统计）">剖析</button>
+                  <button type="button" id="btn-insert-prefix" class="btn btn-ghost">插入 PREFIX</button>
+                  <button type="button" id="btn-curl" class="btn btn-ghost" title="复制等价 curl 命令">
+                    <span class="ic ic-copy" aria-hidden="true"></span>curl
+                  </button>
+                  <button type="button" id="btn-save-query" class="btn btn-ghost" title="收藏当前查询">
+                    <span class="ic ic-floppy-disk" aria-hidden="true"></span>收藏
+                  </button>
+                  <button type="button" id="btn-run-query" class="btn btn-primary">
+                    <span class="ic ic-play" aria-hidden="true"></span>执行
+                  </button>
+                </span>
+              </div>
+              <div class="editor-frame" data-editor="query"></div>
+              <div class="status-row">
+                <span id="query-status" class="status-line mono" role="status">就绪 · Ctrl+Enter 执行</span>
+                <span id="query-chips" class="chip-row"></span>
+              </div>
+              <div id="query-error" class="error-bar" hidden></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">结果</span>
+                <span class="card-actions" id="result-tabs">
+                  <button type="button" class="tab-btn is-active" data-view="view-auto">主视图</button>
+                  <button type="button" class="tab-btn" data-view="view-raw">原始</button>
+                  <button type="button" class="tab-btn" data-view="view-plan">计划树</button>
+                  <span class="card-actions-sep"></span>
+                  <button type="button" id="btn-download" class="btn btn-ghost" title="下载最近结果">
+                    <span class="ic ic-download-simple" aria-hidden="true"></span>下载
+                  </button>
+                </span>
+              </div>
+              <div id="view-auto" class="result-view">
+                <div id="result-empty" class="empty-hint">执行查询后此处呈现结果——SELECT 表格 / CONSTRUCT·DESCRIBE 力导图 / ASK 布尔卡</div>
+                <div id="result-table-wrap" class="table-wrap" hidden>
+                  <table id="result-table" class="data-table mono"></table>
+                </div>
+                <div id="result-pager" class="pager" hidden>
+                  <button type="button" id="btn-page-prev" class="btn btn-ghost">上一页</button>
+                  <span id="page-info" class="mono"></span>
+                  <button type="button" id="btn-page-next" class="btn btn-ghost">下一页</button>
+                </div>
+                <div id="result-graph-wrap" hidden>
+                  <div id="query-graph" class="graph-canvas"></div>
+                </div>
+                <div id="result-ask" class="ask-card" hidden></div>
+              </div>
+              <div id="view-raw" class="result-view" hidden>
+                <pre id="result-raw" class="raw-view mono"></pre>
+              </div>
+              <div id="view-plan" class="result-view" hidden>
+                <div id="plan-tree" class="plan-tree"></div>
+              </div>
+            </div>
+          </div>
+          <aside class="card history-card" aria-label="历史与收藏">
+            <div class="card-head">
+              <span class="card-actions" id="rail-tabs">
+                <button type="button" class="tab-btn is-active" data-rail="history">历史</button>
+                <button type="button" class="tab-btn" data-rail="saved">收藏</button>
+              </span>
+              <span class="card-actions">
+                <button type="button" id="btn-clear-history" class="btn btn-ghost">清空</button>
+              </span>
+            </div>
+            <ul id="history-list" class="history-list mono"></ul>
+            <ul id="saved-list" class="history-list mono" hidden></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ③ 图探索：IRI 起步 → 邻居扩展 → rdf:type 着色 → 属性面板 -->
+      <section id="panel-explore" class="panel" aria-label="图探索" hidden>
+        <div class="card">
+          <div class="explore-toolbar">
+            <span class="card-title">起始 IRI</span>
+            <input id="explore-iri" class="text-input mono" type="text" spellcheck="false"
+                   placeholder="https://novelos.dev/ns/…（完整 IRI，不带尖括号）"
+                   aria-label="起始实体 IRI">
+            <button type="button" id="btn-explore-load" class="btn btn-primary">
+              <span class="ic ic-play" aria-hidden="true"></span>加载邻居
+            </button>
+            <span class="card-actions-sep"></span>
+            <button type="button" id="btn-explore-fit" class="btn btn-ghost" title="适配画布">
+              <span class="ic ic-arrows-out-simple" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="btn-explore-physics" class="btn btn-ghost is-on" title="物理布局开关">
+              <span class="ic ic-lightning" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="btn-explore-clear" class="btn btn-ghost" title="清空画布">
+              <span class="ic ic-broom" aria-hidden="true"></span>
+            </button>
+            <span id="explore-status" class="status-line mono" role="status">双击节点扩展一跳</span>
+          </div>
+          <div id="explore-error" class="error-bar" hidden></div>
+          <div id="explore-legend" class="legend-row"></div>
+          <div class="explore-grid">
+            <div id="explore-canvas" class="graph-canvas graph-canvas-tall"></div>
+            <aside id="explore-props" class="props-panel" aria-label="节点属性">
+              <div class="props-empty empty-hint">点击节点查看属性</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ④ SHACL 面板：shapes 来源 + 校验 + 违例表 + 违例节点染红迷你图 -->
+      <section id="panel-shacl" class="panel" aria-label="SHACL 校验" hidden>
+        <div class="shacl-grid">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">SHAPES 图（Turtle）</span>
+              <span class="card-actions">
+                <button type="button" id="btn-load-builtin-shapes" class="btn btn-ghost"
+                        title="注入内置示例 shapes（干净实例可用，非网络加载）">内置示例 shapes</button>
+                <button type="button" id="btn-load-ironcity-shapes" class="btn btn-ghost"
+                        title="GET /data?graph=urn:example:iron-city:shapes">拉取 iron-city shapes</button>
+                <button type="button" id="btn-run-shacl" class="btn btn-primary">
+                  <span class="ic ic-play" aria-hidden="true"></span>执行校验
+                </button>
+              </span>
+            </div>
+            <div class="shacl-target">
+              <label class="shacl-target-label" for="shacl-graph">数据图 ?graph=</label>
+              <input id="shacl-graph" class="text-input mono" type="text" spellcheck="false"
+                     placeholder="留空 = 默认图；或 urn:example:iron-city:data">
+            </div>
+            <div class="editor-frame editor-frame-tall" data-editor="shacl"></div>
+            <div id="shacl-status" class="status-line mono" role="status">就绪</div>
+            <div id="shacl-error" class="error-bar" hidden></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">校验报告</span>
+              <span class="card-actions">
+                <span id="shacl-severity-filters" class="chip-row" hidden></span>
+                <span id="shacl-conforms" class="conforms-badge" hidden></span>
+              </span>
+            </div>
+            <div id="shacl-report-empty" class="empty-hint">执行校验后此处呈现违例表与 focusNode 标红迷你图</div>
+            <div id="shacl-report" hidden>
+              <div class="table-wrap table-wrap-shacl">
+                <table id="shacl-table" class="data-table mono"></table>
+              </div>
+              <div id="shacl-graph-canvas" class="graph-canvas graph-canvas-mini"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑤ 数据管理：GSP 四动词 + SPARQL UPDATE -->
+      <section id="panel-data" class="panel" aria-label="数据管理" hidden>
+        <div class="data-grid">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">图数据（GSP）</span>
+              <span class="card-actions">
+                <select id="gsp-format" class="select" aria-label="内容格式">
+                  <option value="text/turtle">Turtle</option>
+                  <option value="application/n-triples">N-Triples</option>
+                  <option value="application/n-quads">N-Quads</option>
+                  <option value="application/trig">TriG</option>
+                  <option value="application/ld+json">JSON-LD</option>
+                  <option value="application/rdf+xml">RDF-XML</option>
+                  <option value="application/vnd.hdt">RDFa（text/html 装载）</option>
+                </select>
+                <button type="button" id="btn-gsp-get" class="btn btn-ghost">
+                  <span class="ic ic-download-simple" aria-hidden="true"></span>读取
+                </button>
+                <button type="button" id="btn-gsp-post" class="btn btn-ghost" title="POST 追加写入">追加</button>
+                <button type="button" id="btn-gsp-put" class="btn btn-ghost" title="PUT 整体替换">替换</button>
+                <button type="button" id="btn-gsp-delete" class="btn btn-danger" title="DELETE 清空图">
+                  <span class="ic ic-trash" aria-hidden="true"></span>清空
+                </button>
+              </span>
+            </div>
+            <div class="shacl-target">
+              <label class="shacl-target-label" for="gsp-graph">目标图</label>
+              <input id="gsp-graph" class="text-input mono" type="text" spellcheck="false"
+                     placeholder="留空 = 默认图（?default）；或命名图 IRI">
+            </div>
+            <div class="editor-frame editor-frame-tall" data-editor="gsp"></div>
+            <div id="gsp-status" class="status-line mono" role="status">就绪</div>
+            <div id="gsp-error" class="error-bar" hidden></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">SPARQL UPDATE</span>
+              <span class="card-actions">
+                <button type="button" id="btn-update-template" class="btn btn-ghost">插入模板</button>
+                <button type="button" id="btn-run-update" class="btn btn-primary">
+                  <span class="ic ic-play" aria-hidden="true"></span>执行 UPDATE
+                </button>
+              </span>
+            </div>
+            <div class="editor-frame editor-frame-tall" data-editor="update"></div>
+            <div id="update-status" class="status-line mono" role="status">成功口径 = HTTP 204（无响应体）</div>
+            <div id="update-error" class="error-bar" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑥ 数据集管理：列表 + 建库 + 删库 + compact -->
+      <section id="panel-datasets" class="panel" aria-label="数据集管理" hidden>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">已注册数据集</span>
+            <span class="card-actions">
+              <button type="button" id="btn-ds-refresh" class="btn btn-ghost">
+                <span class="ic ic-arrow-clockwise" aria-hidden="true"></span>刷新
+              </button>
+              <button type="button" id="btn-ds-create" class="btn btn-primary">
+                <span class="ic ic-folder-plus" aria-hidden="true"></span>新建数据集
+              </button>
+            </span>
+          </div>
+          <div class="table-wrap">
+            <table id="datasets-table" class="data-table"></table>
+          </div>
+          <div class="hint-line">删除语义：注册表摘除（disk 数据目录保留，同名重建即恢复）；compact 对 disk 引擎执行 checkpoint，内存引擎 no-op。</div>
+        </div>
+        <div id="datasets-error" class="error-bar" hidden></div>
+      </section>
+
+      <!-- ⑦ 可观测：探针矩阵 + ready + metrics + neurosym models -->
+      <section id="panel-health" class="panel" aria-label="可观测" hidden>
+        <div class="health-grid">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">能力自检矩阵</span>
+              <span class="card-actions">
+                <button type="button" id="btn-health-refresh" class="btn btn-ghost">
+                  <span class="ic ic-arrow-clockwise" aria-hidden="true"></span>全部重探
+                </button>
+              </span>
+            </div>
+            <div id="probe-matrix" class="probe-matrix" role="status"></div>
+            <div class="kv-list kv-list-inline">
+              <div class="kv-row"><span class="kv-k">/$/ready</span><span class="kv-v" id="ready-badge">—</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">状态类分布</span>
+              <span class="card-actions">
+                <label class="auto-toggle">
+                  <input type="checkbox" id="metrics-auto">
+                  <span>10s 自动刷新</span>
+                </label>
+              </span>
+            </div>
+            <div id="metrics-bars" class="metrics-bars"></div>
+            <div class="table-wrap table-wrap-metrics">
+              <table id="metrics-table" class="data-table mono"></table>
+            </div>
+          </div>
+          <div class="card health-models-card">
+            <div class="card-head"><span class="card-title">神经-符号模型（/$/neurosym/models）</span></div>
+            <div class="table-wrap">
+              <table id="models-table" class="data-table mono"></table>
+            </div>
+          </div>
+        </div>
+        <div id="health-error" class="error-bar" hidden></div>
+      </section>
+
+    </main>
+
+    <footer id="statusbar" class="mono">
+      <span id="statusbar-endpoint">—</span>
+      <span class="statusbar-hint">Ctrl+Enter 执行 · Ctrl+K 命令面板 · ? 快捷键</span>
+      <span id="statusbar-trace">traceId: —</span>
+    </footer>
+  </div>
+</div>
+
+<!-- 横切浮层根：toast 栈 / 模态 / 命令面板（dom.js 单源构建） -->
+<div id="toast-stack" aria-live="polite"></div>
+<div id="modal-root" hidden></div>
+<div id="palette-root" hidden></div>
+
+</body>
+</html>

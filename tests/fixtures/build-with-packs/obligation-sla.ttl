@@ -1,0 +1,97 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rmeta:  <https://rena.xingdongweitu.com/meta#> .
+@prefix roblig: <https://rena.xingdongweitu.com/packs/obligation-sla#> .
+
+<https://rena.xingdongweitu.com/packs/obligation-sla> a owl:Ontology ;
+    owl:versionInfo "1.0.0" ;
+    rdfs:label "Rena Build-With Standard Pack: Domain-Agnostic Obligation & SLA Lifecycle" .
+
+# 1. 通用履约义务与 SLA 时限类/属性模型
+roblig:Obligation          a owl:Class .
+roblig:obligor             a owl:ObjectProperty ; rdfs:domain roblig:Obligation ; rdfs:range rmeta:Perspective .
+roblig:beneficiary         a owl:ObjectProperty ; rdfs:domain roblig:Obligation ; rdfs:range rmeta:Perspective .
+roblig:triggerAssertion    a owl:ObjectProperty ; rdfs:domain roblig:Obligation .
+roblig:fulfillmentEvidence a owl:ObjectProperty ; rdfs:domain roblig:Obligation .
+roblig:cancelledBy         a owl:ObjectProperty ; rdfs:domain roblig:Obligation .
+roblig:openedAtCursor      a owl:DatatypeProperty ; rdfs:domain roblig:Obligation ; rdfs:range xsd:nonNegativeInteger .
+roblig:dueAtCursor         a owl:DatatypeProperty ; rdfs:domain roblig:Obligation ; rdfs:range xsd:nonNegativeInteger .
+roblig:stalenessWindow     a owl:DatatypeProperty ; rdfs:domain roblig:Obligation ; rdfs:range xsd:nonNegativeInteger .
+
+# 2. 挂载至 rmeta:signal 的通用履约风险信号树（自动接入 OP2 证明链与 OP6 帕累托分面）
+roblig:SlaSignal           a owl:ObjectProperty ; rdfs:subPropertyOf rmeta:signal .
+roblig:PendingObligation   a owl:ObjectProperty ; rdfs:subPropertyOf roblig:SlaSignal ; rmeta:salience 0.45 .
+roblig:StaleObligation     a owl:ObjectProperty ; rdfs:subPropertyOf roblig:SlaSignal ; rmeta:salience 0.75 .
+roblig:BreachedObligation  a owl:ObjectProperty ; rdfs:subPropertyOf roblig:SlaSignal ; rmeta:salience 1.00 .
+
+# 3. 形状约束（显式带 rmeta:validFrom 0，符合 rmeta:RuleWindowShape；fulfillmentEvidence 保持可选零形状税）
+roblig:ObligationShape a sh:NodeShape ;
+    rmeta:validFrom 0 ;
+    sh:targetClass roblig:Obligation ;
+    sh:property [
+        sh:path roblig:triggerAssertion ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "roblig:Obligation must reference at least one roblig:triggerAssertion"
+    ] ;
+    sh:property [
+        sh:path roblig:dueAtCursor ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:or (
+            [ sh:datatype xsd:integer ]
+            [ sh:datatype xsd:nonNegativeInteger ]
+        ) ;
+        sh:severity sh:Violation ;
+        sh:message "roblig:Obligation requires exactly one non-negative integer roblig:dueAtCursor"
+    ] .
+
+# 4. 标准 W3C SPARQL 1.2 RL 规则集（严格分层无环：Stratum 0 判定活跃未履约，Stratum 1 判定呆滞与违约逾期）
+roblig:ObligationRuleSet a rmeta:RuleSet ;
+    rmeta:prologue """
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX rmeta:  <https://rena.xingdongweitu.com/meta#>
+PREFIX roblig: <https://rena.xingdongweitu.com/packs/obligation-sla#>
+"""^^rmeta:SRLText .
+
+roblig:RulePendingObligation a rmeta:Rule ;
+    rmeta:inRuleSet roblig:ObligationRuleSet ;
+    rmeta:validFrom 0 ;
+    rmeta:srl """
+RULE { ?ob roblig:PendingObligation ?trig } WHERE {
+  ?ob a roblig:Obligation ;
+      roblig:triggerAssertion ?trig .
+  NOT { ?ob roblig:fulfillmentEvidence ?ev }
+  NOT { ?ob roblig:cancelledBy ?cancel }
+}
+"""^^rmeta:SRLText .
+
+roblig:RuleStaleObligation a rmeta:Rule ;
+    rmeta:inRuleSet roblig:ObligationRuleSet ;
+    rmeta:validFrom 0 ;
+    rmeta:srl """
+RULE { ?ob roblig:StaleObligation ?trig } WHERE {
+  ?ob roblig:PendingObligation ?trig ;
+      roblig:openedAtCursor ?opened ;
+      roblig:stalenessWindow ?win .
+  <urn:rena:lo:clock> rmeta:cursor ?now .
+  FILTER (?now >= (?opened + ?win))
+}
+"""^^rmeta:SRLText .
+
+roblig:RuleBreachedObligation a rmeta:Rule ;
+    rmeta:inRuleSet roblig:ObligationRuleSet ;
+    rmeta:validFrom 0 ;
+    rmeta:srl """
+RULE { ?ob roblig:BreachedObligation ?trig } WHERE {
+  ?ob roblig:PendingObligation ?trig ;
+      roblig:dueAtCursor ?due .
+  <urn:rena:lo:clock> rmeta:cursor ?now .
+  FILTER (?now > ?due)
+}
+"""^^rmeta:SRLText .

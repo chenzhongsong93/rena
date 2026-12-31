@@ -1,0 +1,34 @@
+"@context":
+  rmeta: https://rena.xingdongweitu.com/meta#
+  rdfs:  http://www.w3.org/2000/01/rdf-schema#
+  owl:   http://www.w3.org/2002/07/owl#
+  sh:    http://www.w3.org/ns/shacl#
+  xsd:   http://www.w3.org/2001/XMLSchema#
+  biz:   https://example.org/ns/enterprise-strategy#
+  subClassOf:    { "@id": rdfs:subClassOf,    "@type": "@id" }
+  subPropertyOf: { "@id": rdfs:subPropertyOf, "@type": "@id" }
+  domain:        { "@id": rdfs:domain,        "@type": "@id" }
+  salience:      { "@id": rmeta:salience,     "@type": xsd:decimal }
+  validFrom:     { "@id": rmeta:validFrom,    "@type": xsd:nonNegativeInteger }
+  inRuleSet:     { "@id": rmeta:inRuleSet,    "@type": "@id" }
+  prologue:      { "@id": rmeta:prologue,     "@type": rmeta:SRLText }
+  srl:           { "@id": rmeta:srl,          "@type": rmeta:SRLText }
+"@graph":
+  - { "@id": biz:Stakeholder, subClassOf: rmeta:Perspective }
+  - { "@id": biz:BoardObserver, subClassOf: rmeta:Perspective }
+  - { "@id": biz:inMeeting, subPropertyOf: rmeta:coPresence, domain: biz:Stakeholder }
+  - { "@id": biz:inDepartment, subPropertyOf: rmeta:membership, domain: biz:Stakeholder }
+  - { "@id": biz:SupplyRisk, subPropertyOf: rmeta:signal, salience: "0.95" }
+  - "@id": biz:EnterpriseRuleSet
+    "@type": rmeta:RuleSet
+    prologue: |-
+      PREFIX biz: <https://example.org/ns/enterprise-strategy#>
+  - "@id": biz:RuleSingleSourceRisk
+    "@type": rmeta:Rule
+    inRuleSet: biz:EnterpriseRuleSet
+    validFrom: 0
+    srl: |-
+      RULE { ?org biz:SupplyRisk ?supplier } WHERE {
+        ?org biz:dependsOn ?supplier .
+        NOT { ?org biz:hasBackupFor ?supplier }
+      }

@@ -1,0 +1,98 @@
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+rmeta:BeliefShape a sh:NodeShape ;
+    rmeta:validFrom 0 ;
+    sh:targetClass rmeta:Belief ;
+    sh:property [
+        sh:path rdf:reifies ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:TripleTerm
+    ] ;
+    sh:property [
+        sh:path rmeta:holder ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class rmeta:Perspective
+    ] ;
+    sh:property [
+        sh:path rmeta:truthValue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( rmeta:True rmeta:False rmeta:Unknown rmeta:Conflict )
+    ] .
+
+rmeta:ExposureDomainShape a sh:NodeShape ;
+    rmeta:validFrom 0 ;
+    sh:targetSubjectsOf rdfs:subPropertyOf ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "曝光属性的 rdfs:domain 必须是 rmeta:Perspective 的子类" ;
+        sh:select """
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rmeta: <https://rena.xingdongweitu.com/meta#>
+SELECT $this WHERE {
+  $this rdfs:subPropertyOf+ rmeta:exposure .
+  FILTER NOT EXISTS {
+    $this rdfs:domain ?d .
+    ?d rdfs:subClassOf* rmeta:Perspective
+  }
+}
+"""
+    ] .
+
+rmeta:RuleWindowShape a sh:NodeShape ;
+    rmeta:validFrom 0 ;
+    sh:targetClass rmeta:Rule , sh:NodeShape ;
+    sh:property [
+        sh:path rmeta:validFrom ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:or (
+            [ sh:datatype xsd:integer ]
+            [ sh:datatype xsd:nonNegativeInteger ]
+        )
+    ] ;
+    sh:property [
+        sh:path rmeta:validUntil ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:or (
+            [ sh:datatype xsd:integer ]
+            [ sh:datatype xsd:nonNegativeInteger ]
+        )
+    ] .
+
+rmeta:OpenShape a sh:NodeShape ;
+    rmeta:validFrom 0 ;
+    sh:targetClass rmeta:Open ;
+    sh:property [
+        sh:path rmeta:about ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path rmeta:onProperty ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI
+    ] ;
+    sh:property [
+        sh:path rmeta:candidate ;
+        sh:minCount 1
+    ] ;
+    sh:property [
+        sh:path rmeta:keepOpen ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0
+    ] ;
+    sh:property [
+        sh:path rmeta:collapseGuard ;
+        sh:maxCount 1
+    ] .

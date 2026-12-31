@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<rect width="980" height="420" rx="10" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="490.0" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">1M 实时装载、高并发 OLTP 与嵌入式 Wasm（四独立环境面板，绝不混轴）</text>
+<text x="490.0" y="50" text-anchor="middle" font-size="11.5" fill="#64748b">每面板拥有独立坐标系、单位与测试批次注脚，严禁跨架构/跨负载混轴对比</text>
+<rect x="16" y="72" width="290" height="314" rx="8" fill="#f8fafc" stroke="#e5e7eb"/>
+<text x="161" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">A · 1M 装载耗时 (s，越低越好)</text>
+<text x="161" y="110" text-anchor="middle" font-size="9.2" fill="#64748b">CPU_DQcdN aarch64 · smoke-1m</text>
+<line x1="48.0" y1="318.0" x2="294.0" y2="318.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="40.0" y="322.0" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
+<line x1="48.0" y1="274.0" x2="294.0" y2="274.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="40.0" y="278.0" text-anchor="end" font-size="10.5" fill="#64748b">5</text>
+<line x1="48.0" y1="230.0" x2="294.0" y2="230.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="40.0" y="234.0" text-anchor="end" font-size="10.5" fill="#64748b">10</text>
+<line x1="48.0" y1="186.0" x2="294.0" y2="186.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="40.0" y="190.0" text-anchor="end" font-size="10.5" fill="#64748b">15</text>
+<line x1="48.0" y1="142.0" x2="294.0" y2="142.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="40.0" y="146.0" text-anchor="end" font-size="10.5" fill="#64748b">20</text>
+<line x1="48.0" y1="318.0" x2="294.0" y2="318.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="48.0" y="130.0" font-size="10.5" fill="#64748b">s</text>
+<rect x="58.6" y="304.6" width="28.0" height="13.4" rx="2.5" fill="#2563eb"/>
+<text x="72.6" y="300.6" text-anchor="middle" font-size="8.8" font-weight="600" fill="#111827">1.52</text>
+<text x="72.6" y="336.0" text-anchor="middle" font-size="9.2" fill="#334155">Rena</text>
+<rect x="107.8" y="309.5" width="28.0" height="8.5" rx="2.5" fill="#64748b"/>
+<text x="121.8" y="305.5" text-anchor="middle" font-size="8.8" font-weight="600" fill="#111827">0.97</text>
+<text x="121.8" y="336.0" text-anchor="middle" font-size="9.2" fill="#334155">QL*</text>
+<rect x="157.0" y="294.4" width="28.0" height="23.6" rx="2.5" fill="#f59e0b"/>
+<text x="171.0" y="290.4" text-anchor="middle" font-size="8.8" font-weight="600" fill="#111827">2.68</text>
+<text x="171.0" y="336.0" text-anchor="middle" font-size="9.2" fill="#334155">Oxi</text>
+<rect x="206.2" y="251.6" width="28.0" height="66.4" rx="2.5" fill="#0ea5e9"/>
+<text x="220.2" y="247.6" text-anchor="middle" font-size="8.8" font-weight="600" fill="#111827">7.55</text>
+<text x="220.2" y="336.0" text-anchor="middle" font-size="9.2" fill="#334155">Virt</text>
+<rect x="255.4" y="183.5" width="28.0" height="134.5" rx="2.5" fill="#94a3b8"/>
+<text x="269.4" y="179.5" text-anchor="middle" font-size="8.8" font-weight="600" fill="#111827">15.29</text>
+<text x="269.4" y="336.0" text-anchor="middle" font-size="9.2" fill="#334155">Fuseki</text>
+<text x="161" y="372" text-anchor="middle" font-size="8.6" fill="#64748b">*QLever 只读；Rena 1.52s 领跑 RW 组</text>
+<rect x="318" y="72" width="194" height="314" rx="8" fill="#f8fafc" stroke="#e5e7eb"/>
+<text x="415" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">B · 1M 并发 (ST-C03)</text>
+<text x="415" y="110" text-anchor="middle" font-size="9.2" fill="#64748b">52c2c1df aarch64 · 90/10 L=100</text>
+<line x1="362.0" y1="318.0" x2="496.0" y2="318.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="354.0" y="322.0" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
+<line x1="362.0" y1="274.0" x2="496.0" y2="274.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="354.0" y="278.0" text-anchor="end" font-size="10.5" fill="#64748b">2.5k</text>
+<line x1="362.0" y1="230.0" x2="496.0" y2="230.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="354.0" y="234.0" text-anchor="end" font-size="10.5" fill="#64748b">5k</text>
+<line x1="362.0" y1="186.0" x2="496.0" y2="186.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="354.0" y="190.0" text-anchor="end" font-size="10.5" fill="#64748b">7.5k</text>
+<line x1="362.0" y1="142.0" x2="496.0" y2="142.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="354.0" y="146.0" text-anchor="end" font-size="10.5" fill="#64748b">10k</text>
+<line x1="362.0" y1="318.0" x2="496.0" y2="318.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="362.0" y="130.0" font-size="10.5" fill="#64748b">ok_rps</text>
+<rect x="371.3" y="182.8" width="26.0" height="135.2" rx="2.5" fill="#2563eb"/>
+<text x="384.3" y="178.8" text-anchor="middle" font-size="8.6" font-weight="600" fill="#111827">7.68k</text>
+<text x="384.3" y="336.0" text-anchor="middle" font-size="8.8" fill="#334155">总吞吐</text>
+<rect x="416.0" y="196.3" width="26.0" height="121.7" rx="2.5" fill="#3b82f6"/>
+<text x="429.0" y="192.3" text-anchor="middle" font-size="8.6" font-weight="600" fill="#111827">6.91k</text>
+<text x="429.0" y="336.0" text-anchor="middle" font-size="8.8" fill="#334155">读吞吐</text>
+<rect x="460.7" y="304.5" width="26.0" height="13.5" rx="2.5" fill="#0ea5e9"/>
+<text x="473.7" y="300.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#111827">769</text>
+<text x="473.7" y="336.0" text-anchor="middle" font-size="8.8" fill="#334155">写吞吐</text>
+<text x="415" y="372" text-anchor="middle" font-size="8.6" fill="#64748b">0 错误 · 内存 517.8 MiB</text>
+<rect x="524" y="72" width="222" height="314" rx="8" fill="#f8fafc" stroke="#e5e7eb"/>
+<text x="635" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">C · 2026-09 历史并发倍率</text>
+<text x="635" y="110" text-anchor="middle" font-size="9.2" fill="#64748b">x86 同机不同批次 · 相对加速比 (×)</text>
+<line x1="562.0" y1="318.0" x2="730.0" y2="318.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554.0" y="322.0" text-anchor="end" font-size="10.5" fill="#64748b">0×</text>
+<line x1="562.0" y1="274.0" x2="730.0" y2="274.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554.0" y="278.0" text-anchor="end" font-size="10.5" fill="#64748b">2×</text>
+<line x1="562.0" y1="230.0" x2="730.0" y2="230.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554.0" y="234.0" text-anchor="end" font-size="10.5" fill="#64748b">4×</text>
+<line x1="562.0" y1="186.0" x2="730.0" y2="186.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554.0" y="190.0" text-anchor="end" font-size="10.5" fill="#64748b">6×</text>
+<line x1="562.0" y1="142.0" x2="730.0" y2="142.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="554.0" y="146.0" text-anchor="end" font-size="10.5" fill="#64748b">8×</text>
+<line x1="562.0" y1="318.0" x2="730.0" y2="318.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="562.0" y="130.0" font-size="10.5" fill="#64748b">倍速 (×)</text>
+<rect x="584.0" y="182.3" width="40.0" height="135.7" rx="3" fill="#10b981"/>
+<text x="604.0" y="177.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">6.17×</text>
+<text x="604.0" y="334.0" text-anchor="middle" font-size="9.2" fill="#334155">vs Neo4j</text>
+<text x="604.0" y="347.0" text-anchor="middle" font-size="7.9" fill="#64748b">833/135</text>
+<rect x="668.0" y="290.6" width="40.0" height="27.4" rx="3" fill="#94a3b8"/>
+<text x="688.0" y="285.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">1.25×</text>
+<text x="688.0" y="334.0" text-anchor="middle" font-size="9.2" fill="#334155">vs Fuseki</text>
+<text x="688.0" y="347.0" text-anchor="middle" font-size="7.9" fill="#64748b">91.6/73.5</text>
+<text x="635" y="372" text-anchor="middle" font-size="8.5" fill="#64748b">批 BO / 批 BK 独立历史负载 (rps)</text>
+<rect x="758" y="72" width="206" height="314" rx="8" fill="#f8fafc" stroke="#e5e7eb"/>
+<text x="861" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">D · 嵌入式 Wasm (ms)</text>
+<text x="861" y="110" text-anchor="middle" font-size="9.2" fill="#64748b">F1 @100k p50 · 越低越好</text>
+<line x1="796.0" y1="318.0" x2="948.0" y2="318.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="788.0" y="322.0" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
+<line x1="796.0" y1="259.3" x2="948.0" y2="259.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="788.0" y="263.3" text-anchor="end" font-size="10.5" fill="#64748b">20</text>
+<line x1="796.0" y1="200.7" x2="948.0" y2="200.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="788.0" y="204.7" text-anchor="end" font-size="10.5" fill="#64748b">40</text>
+<line x1="796.0" y1="142.0" x2="948.0" y2="142.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="788.0" y="146.0" text-anchor="end" font-size="10.5" fill="#64748b">60</text>
+<line x1="796.0" y1="318.0" x2="948.0" y2="318.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="796.0" y="130.0" font-size="10.5" fill="#64748b">ms</text>
+<rect x="815.0" y="315.0" width="38.0" height="3.0" rx="3" fill="#2563eb"/>
+<text x="834.0" y="309.0" text-anchor="middle" font-size="9.8" font-weight="700" fill="#111827">1ms</text>
+<text x="834.0" y="336.0" text-anchor="middle" font-size="9.8" fill="#334155">Rena</text>
+<rect x="891.0" y="161.4" width="38.0" height="156.6" rx="3" fill="#f59e0b"/>
+<text x="910.0" y="155.4" text-anchor="middle" font-size="9.8" font-weight="700" fill="#111827">53.4ms</text>
+<text x="910.0" y="336.0" text-anchor="middle" font-size="9.8" fill="#334155">Oxigraph</text>
+<text x="861" y="372" text-anchor="middle" font-size="8.6" fill="#64748b">历史 x86 实测：快 53.4×</text>
+<text x="490.0" y="408.0" text-anchor="middle" font-size="9.5" fill="#64748b">数据来源：scripts/perf-198/baseline-0.12.0-pre-arm64.json（100% 动态读取，零硬编码）</text>
+</svg>

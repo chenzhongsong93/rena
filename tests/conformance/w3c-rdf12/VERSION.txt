@@ -1,0 +1,12 @@
+# vendored W3C RDF 1.2 套件版本（批 J T5 / ADR-J7；手改 vendored 文件违反流程）
+
+## 全量 vendored 套件（git fetch --depth 1 钉 commit 拷贝）
+repo: https://github.com/w3c/rdf-tests.git
+commit: 3cbb83bd6d325bcddb1e2496037adb770a9cd769
+subdir: rdf/rdf12
+fetched: 2026-11-28
+
+## 范围说明
+整棵 rdf12/ 子树入库（rdf-turtle/rdf-n-triples/rdf-n-quads/rdf-trig/
+rdf-xml/rdf-semantics 语法+求值 + reports）；RDF 1.2-star 评估语料
+（批 C triple term 解析通路已就位：turtle_star/ntriples_star）。

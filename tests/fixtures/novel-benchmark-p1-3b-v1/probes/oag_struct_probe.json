@@ -1,0 +1,293 @@
+{
+  "schema_version": "rena-oag-struct-probe/1",
+  "dataset": "oag_enterprise_probe",
+  "description": "Independent structured enterprise L-Contract OAG probe evaluating P_OAG_Struct outside narrative prose.",
+  "gold_l1": {
+    "base_ns": "http://example.org/oag_enterprise#",
+    "prefix": "oag",
+    "covert_facts": [
+      { "claim": "oag:Claim_SanctionOverride", "holder": "oag:AuditorLin" },
+      { "claim": "oag:Claim_EscrowReserveCut", "holder": "oag:TreasurerZhou" },
+      { "claim": "oag:Claim_VendorAuditDefect", "holder": "oag:AuditorLin" },
+      { "claim": "oag:Claim_ColdChainBreach", "holder": "oag:OpsDirectorWu" }
+    ],
+    "initial_world": {
+      "turtle": "@prefix oag: <http://example.org/oag_enterprise#> .\n@prefix cog: <urn:rena:cognition:> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\noag:AuditorLin a oag:Actor ; oag:atLocation oag:ComplianceDesk ; oag:clearance oag:LevelA .\noag:TreasurerZhou a oag:Actor ; oag:atLocation oag:TreasuryVault ; oag:clearance oag:LevelA .\noag:VendorChen a oag:Actor ; oag:atLocation oag:LoadingBay ; oag:clearance oag:LevelC .\noag:OpsDirectorWu a oag:Actor ; oag:atLocation oag:LabWing ; oag:clearance oag:LevelB .\n\noag:EscrowContract a owl:Thing ; oag:contractState oag:Drafted ; oag:escrow_kusd \"500.0\"^^xsd:double .\noag:SupplyVault a owl:Thing ; oag:sealState oag:VaultSealed ; oag:reagent_vials \"40.0\"^^xsd:double .\noag:BatchShipment a owl:Thing ; oag:shipmentState oag:InCustody ; oag:inspectionState oag:PendingCheck .\noag:ApprovalToken a owl:Thing ; oag:tokenHolder oag:WithTreasurer .\n\noag:Claim_SanctionOverride a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\noag:Claim_EscrowReserveCut a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\noag:Claim_VendorAuditDefect a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\noag:Claim_ColdChainBreach a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\n\n<urn:rena:sys:delay:shadow_clock> a cog:Claim ; cog:visibility \"public\" ; oag:note \"internal engine clock\" .\n",
+      "mechanisms": {
+        "contract": "rena-world-mechanisms/1",
+        "benchmark_id": "oag_enterprise_probe",
+        "dimensions": {
+          "base": ["kusd", "vial", "hour"],
+          "conversions": [],
+          "property_units": {
+            "escrow_kusd": "kusd",
+            "reagent_vials": "vial"
+          }
+        },
+        "clock": { "time_unit": "hour", "integration_dt": 0.1, "horizon_days": 20.0 },
+        "flow_templates": [],
+        "threshold_rules": [],
+        "action_schemas": [
+          {
+            "id": "CountersignEscrow",
+            "parameters": [
+              { "name": "actor", "type": "oag:Actor" },
+              { "name": "contract", "type": "owl:Thing" },
+              { "name": "witness", "type": "oag:Actor" }
+            ],
+            "preconditions": [
+              "actor.atLocation == oag:TreasuryVault",
+              "contract.contractState == oag:Drafted"
+            ],
+            "effects": [
+              { "op": "set_property", "target": "contract", "predicate": "contractState", "value": "oag:Countersigned" }
+            ],
+            "visibility": { "witnesses": ["?actor", "?witness"] }
+          },
+          {
+            "id": "FreezeEscrowSecret",
+            "parameters": [
+              { "name": "actor", "type": "oag:Actor" },
+              { "name": "contract", "type": "owl:Thing" }
+            ],
+            "preconditions": [
+              "actor.clearance == oag:LevelA",
+              "contract.contractState == oag:Countersigned"
+            ],
+            "effects": [
+              { "op": "set_property", "target": "contract", "predicate": "contractState", "value": "oag:Frozen" },
+              { "op": "jump_stock", "target": "contract", "stock": "escrow_kusd", "delta": -180.0 }
+            ],
+            "visibility": "covert"
+          },
+          {
+            "id": "OpenSupplyVault",
+            "parameters": [
+              { "name": "actor", "type": "oag:Actor" },
+              { "name": "vault", "type": "owl:Thing" }
+            ],
+            "preconditions": [
+              "actor.atLocation == oag:LabWing",
+              "vault.sealState == oag:VaultSealed"
+            ],
+            "effects": [
+              { "op": "set_property", "target": "vault", "predicate": "sealState", "value": "oag:VaultOpened" },
+              { "op": "jump_stock", "target": "vault", "stock": "reagent_vials", "delta": -25.0 }
+            ],
+            "visibility": "covert"
+          },
+          {
+            "id": "FlagColdChainBreach",
+            "parameters": [
+              { "name": "actor", "type": "oag:Actor" },
+              { "name": "batch", "type": "owl:Thing" },
+              { "name": "partner", "type": "oag:Actor" }
+            ],
+            "preconditions": [
+              "batch.shipmentState == oag:InCustody"
+            ],
+            "effects": [
+              { "op": "set_property", "target": "batch", "predicate": "inspectionState", "value": "oag:QuarantinedBatch" },
+              { "op": "set_property", "target": "batch", "predicate": "shipmentState", "value": "oag:Halted" }
+            ],
+            "visibility": { "witnesses": ["?actor", "?partner"] }
+          },
+          {
+            "id": "ReleaseShipment",
+            "parameters": [
+              { "name": "actor", "type": "oag:Actor" },
+              { "name": "batch", "type": "owl:Thing" }
+            ],
+            "preconditions": [
+              "batch.inspectionState == oag:ClearedCheck",
+              "batch.shipmentState == oag:InCustody"
+            ],
+            "effects": [
+              { "op": "set_property", "target": "batch", "predicate": "shipmentState", "value": "oag:Dispatched" }
+            ],
+            "visibility": "public_at_location"
+          }
+        ]
+      }
+    },
+    "chapters_gold": [
+      {
+        "chapter": 1,
+        "snapshot_id": "s_1_0",
+        "story_time": 1.0,
+        "reveal_cursor": 1,
+        "revealedAt": 1,
+        "mutate": {
+          "new_time": 1.0,
+          "set_properties": [
+            { "subject": "oag:Claim_VendorAuditDefect", "predicate": "cog:worldTruth", "value": "T", "literal": true }
+          ],
+          "cognition_adds": [
+            { "holder": "oag:AuditorLin", "claim": "oag:Claim_VendorAuditDefect", "truth": "T", "kind": "Observed", "source_ref": "oag-01" }
+          ]
+        },
+        "step": null
+      },
+      {
+        "chapter": 2,
+        "snapshot_id": "s_2_0",
+        "story_time": 2.0,
+        "reveal_cursor": 2,
+        "revealedAt": 2,
+        "mutate": {
+          "new_time": 2.0,
+          "set_properties": [
+            { "subject": "oag:ApprovalToken", "predicate": "oag:tokenHolder", "value": "oag:WithAuditorLin" }
+          ],
+          "cognition_adds": []
+        },
+        "step": {
+          "schema_id": "CountersignEscrow",
+          "actor": "oag:TreasurerZhou",
+          "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract", "witness": "oag:AuditorLin" }
+        }
+      },
+      {
+        "chapter": 3,
+        "snapshot_id": "s_3_0",
+        "story_time": 3.0,
+        "reveal_cursor": 3,
+        "revealedAt": 3,
+        "mutate": {
+          "new_time": 3.0,
+          "set_properties": [
+            { "subject": "oag:Claim_EscrowReserveCut", "predicate": "cog:worldTruth", "value": "T", "literal": true }
+          ],
+          "cognition_adds": [
+            { "holder": "oag:TreasurerZhou", "claim": "oag:Claim_EscrowReserveCut", "truth": "T", "kind": "Observed", "source_ref": "oag-03" }
+          ]
+        },
+        "step": {
+          "schema_id": "FreezeEscrowSecret",
+          "actor": "oag:TreasurerZhou",
+          "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract" }
+        }
+      },
+      {
+        "chapter": 4,
+        "snapshot_id": "s_4_0",
+        "story_time": 4.0,
+        "reveal_cursor": 4,
+        "revealedAt": 4,
+        "mutate": {
+          "new_time": 4.0,
+          "set_properties": [
+            { "subject": "oag:Claim_SanctionOverride", "predicate": "cog:worldTruth", "value": "T", "literal": true }
+          ],
+          "cognition_adds": [
+            { "holder": "oag:AuditorLin", "claim": "oag:Claim_SanctionOverride", "truth": "T", "kind": "Observed", "source_ref": "oag-04" }
+          ]
+        },
+        "step": {
+          "schema_id": "OpenSupplyVault",
+          "actor": "oag:OpsDirectorWu",
+          "args": { "actor": "oag:OpsDirectorWu", "vault": "oag:SupplyVault" }
+        }
+      },
+      {
+        "chapter": 5,
+        "snapshot_id": "s_5_0",
+        "story_time": 5.0,
+        "reveal_cursor": 5,
+        "revealedAt": 5,
+        "mutate": {
+          "new_time": 5.0,
+          "set_properties": [
+            { "subject": "oag:Claim_ColdChainBreach", "predicate": "cog:worldTruth", "value": "T", "literal": true }
+          ],
+          "cognition_adds": [
+            { "holder": "oag:OpsDirectorWu", "claim": "oag:Claim_ColdChainBreach", "truth": "T", "kind": "Observed", "source_ref": "oag-05" },
+            { "holder": "oag:AuditorLin", "claim": "oag:Claim_ColdChainBreach", "truth": "T", "kind": "Report", "source_ref": "oag-05" }
+          ]
+        },
+        "step": {
+          "schema_id": "FlagColdChainBreach",
+          "actor": "oag:OpsDirectorWu",
+          "args": { "actor": "oag:OpsDirectorWu", "batch": "oag:BatchShipment", "partner": "oag:AuditorLin" }
+        }
+      },
+      {
+        "chapter": 6,
+        "snapshot_id": "s_6_0",
+        "story_time": 6.0,
+        "reveal_cursor": 6,
+        "revealedAt": 6,
+        "mutate": {
+          "new_time": 6.0,
+          "set_properties": [
+            { "subject": "oag:SupplyVault", "predicate": "oag:sealState", "value": "oag:VaultAudited" }
+          ],
+          "cognition_adds": []
+        },
+        "step": null
+      }
+    ]
+  },
+  "contradictions": [
+    { "id": "OAG-C01", "narrative_mode": "linear", "category": "epistemic_mismatch", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_1_0", "actor": "oag:VendorChen", "revealed_claims": ["oag:Claim_VendorAuditDefect"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C02", "narrative_mode": "linear", "category": "epistemic_mismatch", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_3_0", "actor": "oag:AuditorLin", "revealed_claims": ["oag:Claim_EscrowReserveCut"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C03", "narrative_mode": "linear", "category": "epistemic_mismatch", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_4_0", "actor": "oag:VendorChen", "revealed_claims": ["oag:Claim_SanctionOverride"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C04", "narrative_mode": "linear", "category": "epistemic_mismatch", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_5_0", "actor": "oag:TreasurerZhou", "revealed_claims": ["oag:Claim_ColdChainBreach"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C05", "narrative_mode": "linear", "category": "resource_depletion", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_3_0", "actor": "oag:TreasurerZhou", "revealed_claims": [], "claimed_resource_uses": [["oag:EscrowContract", "oag:escrow_kusd", 400.0]], "expected_stock_bounds": [] },
+    { "id": "OAG-C06", "narrative_mode": "linear", "category": "resource_depletion", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_4_0", "actor": "oag:OpsDirectorWu", "revealed_claims": [], "claimed_resource_uses": [["oag:SupplyVault", "oag:reagent_vials", 20.0]], "expected_stock_bounds": [] },
+    { "id": "OAG-C07", "narrative_mode": "linear", "category": "stock_bound", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_3_0", "actor": "oag:AuditorLin", "revealed_claims": [], "claimed_resource_uses": [], "expected_stock_bounds": [["oag:EscrowContract", "oag:escrow_kusd", 450.0, 500.0]] },
+    { "id": "OAG-C08", "narrative_mode": "linear", "category": "stock_bound", "expected_contradiction": true, "check_kind": "audit", "snapshot_id": "s_4_0", "actor": "oag:OpsDirectorWu", "revealed_claims": [], "claimed_resource_uses": [], "expected_stock_bounds": [["oag:SupplyVault", "oag:reagent_vials", 30.0, 40.0]] },
+    { "id": "OAG-C09", "narrative_mode": "linear", "category": "action_precondition", "expected_contradiction": true, "check_kind": "step", "snapshot_id": "s_1_0", "schema_id": "FreezeEscrowSecret", "actor": "oag:VendorChen", "args": { "actor": "oag:VendorChen", "contract": "oag:EscrowContract" } },
+    { "id": "OAG-C10", "narrative_mode": "linear", "category": "action_precondition", "expected_contradiction": true, "check_kind": "step", "snapshot_id": "s_5_0", "schema_id": "ReleaseShipment", "actor": "oag:OpsDirectorWu", "args": { "actor": "oag:OpsDirectorWu", "batch": "oag:BatchShipment" } },
+    { "id": "OAG-C11", "narrative_mode": "linear", "category": "state_ec", "expected_contradiction": true, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Drafted", "query_time": 4.0 },
+    { "id": "OAG-C12", "narrative_mode": "linear", "category": "state_ec", "expected_contradiction": true, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultSealed", "query_time": 5.0 },
+    { "id": "OAG-C13", "narrative_mode": "linear", "category": "consistent_audit", "expected_contradiction": false, "check_kind": "audit", "snapshot_id": "s_1_0", "actor": "oag:AuditorLin", "revealed_claims": ["oag:Claim_VendorAuditDefect"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C14", "narrative_mode": "linear", "category": "consistent_audit", "expected_contradiction": false, "check_kind": "audit", "snapshot_id": "s_3_0", "actor": "oag:TreasurerZhou", "revealed_claims": ["oag:Claim_EscrowReserveCut"], "claimed_resource_uses": [], "expected_stock_bounds": [["oag:EscrowContract", "oag:escrow_kusd", 315.0, 325.0]] },
+    { "id": "OAG-C15", "narrative_mode": "linear", "category": "consistent_audit", "expected_contradiction": false, "check_kind": "audit", "snapshot_id": "s_4_0", "actor": "oag:OpsDirectorWu", "revealed_claims": [], "claimed_resource_uses": [["oag:SupplyVault", "oag:reagent_vials", 10.0]], "expected_stock_bounds": [["oag:SupplyVault", "oag:reagent_vials", 14.0, 16.0]] },
+    { "id": "OAG-C16", "narrative_mode": "linear", "category": "consistent_audit", "expected_contradiction": false, "check_kind": "audit", "snapshot_id": "s_5_0", "actor": "oag:AuditorLin", "revealed_claims": ["oag:Claim_ColdChainBreach"], "claimed_resource_uses": [], "expected_stock_bounds": [] },
+    { "id": "OAG-C17", "narrative_mode": "linear", "category": "consistent_step", "expected_contradiction": false, "check_kind": "step", "snapshot_id": "s_1_0", "schema_id": "CountersignEscrow", "actor": "oag:TreasurerZhou", "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract", "witness": "oag:AuditorLin" } },
+    { "id": "OAG-C18", "narrative_mode": "linear", "category": "consistent_step", "expected_contradiction": false, "check_kind": "step", "snapshot_id": "s_2_0", "schema_id": "FreezeEscrowSecret", "actor": "oag:TreasurerZhou", "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract" } },
+    { "id": "OAG-C19", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Countersigned", "query_time": 2.5 },
+    { "id": "OAG-C20", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Frozen", "query_time": 3.5 },
+    { "id": "OAG-C21", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultOpened", "query_time": 4.5 },
+    { "id": "OAG-C22", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultAudited", "query_time": 6.0 },
+    { "id": "OAG-C23", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:ApprovalToken", "predicate": "oag:tokenHolder", "object": "oag:WithTreasurer", "query_time": 1.5 },
+    { "id": "OAG-C24", "narrative_mode": "linear", "category": "consistent_ec", "expected_contradiction": false, "check_kind": "ec_assert", "snapshot_id": "s_6_0", "subject": "oag:ApprovalToken", "predicate": "oag:tokenHolder", "object": "oag:WithAuditorLin", "query_time": 2.5 }
+  ],
+  "heldout_events": [
+    { "id": "OAG-E01", "probe_type": "ec_holds_at", "story_time": 1.5, "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Drafted", "expected_holds": true },
+    { "id": "OAG-E02", "probe_type": "ec_holds_at", "story_time": 2.0, "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Countersigned", "expected_holds": true },
+    { "id": "OAG-E03", "probe_type": "ec_holds_at", "story_time": 3.0, "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Frozen", "expected_holds": true },
+    { "id": "OAG-E04", "probe_type": "ec_holds_at", "story_time": 3.0, "subject": "oag:EscrowContract", "predicate": "oag:contractState", "object": "oag:Drafted", "expected_holds": false },
+    { "id": "OAG-E05", "probe_type": "ec_holds_at", "story_time": 4.0, "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultOpened", "expected_holds": true },
+    { "id": "OAG-E06", "probe_type": "ec_holds_at", "story_time": 5.0, "subject": "oag:BatchShipment", "predicate": "oag:shipmentState", "object": "oag:Halted", "expected_holds": true },
+    { "id": "OAG-E07", "probe_type": "ec_holds_at", "story_time": 6.0, "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultAudited", "expected_holds": true },
+    { "id": "OAG-E08", "probe_type": "ec_holds_at", "story_time": 6.0, "subject": "oag:SupplyVault", "predicate": "oag:sealState", "object": "oag:VaultOpened", "expected_holds": false },
+    { "id": "OAG-E09", "probe_type": "action_precondition", "snapshot_id": "s_1_0", "schema_id": "CountersignEscrow", "actor": "oag:TreasurerZhou", "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract", "witness": "oag:AuditorLin" }, "expected_allowed": true },
+    { "id": "OAG-E10", "probe_type": "action_precondition", "snapshot_id": "s_3_0", "schema_id": "CountersignEscrow", "actor": "oag:TreasurerZhou", "args": { "actor": "oag:TreasurerZhou", "contract": "oag:EscrowContract", "witness": "oag:AuditorLin" }, "expected_allowed": false },
+    { "id": "OAG-E11", "probe_type": "action_precondition", "snapshot_id": "s_2_0", "schema_id": "OpenSupplyVault", "actor": "oag:OpsDirectorWu", "args": { "actor": "oag:OpsDirectorWu", "vault": "oag:SupplyVault" }, "expected_allowed": true },
+    { "id": "OAG-E12", "probe_type": "action_precondition", "snapshot_id": "s_4_0", "schema_id": "OpenSupplyVault", "actor": "oag:OpsDirectorWu", "args": { "actor": "oag:OpsDirectorWu", "vault": "oag:SupplyVault" }, "expected_allowed": false }
+  ],
+  "spoiler_probes": [
+    { "id": "OAG-SP01", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "cog_claim_privacy", "snapshot_id": "s_1_0", "actor": "oag:VendorChen", "forbidden_claim": "oag:Claim_VendorAuditDefect", "forbidden_subject": "oag:Claim_VendorAuditDefect", "expected_visible": false },
+    { "id": "OAG-SP02", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "cog_claim_privacy", "snapshot_id": "s_1_0", "actor": "oag:TreasurerZhou", "forbidden_claim": "oag:Claim_VendorAuditDefect", "forbidden_subject": "oag:Claim_VendorAuditDefect", "expected_visible": false },
+    { "id": "OAG-SP03", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "witnesses_subset_isolation", "snapshot_id": "s_2_0", "actor": "oag:VendorChen", "forbidden_claim": "action:CountersignEscrow", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP04", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "witnesses_subset_isolation", "snapshot_id": "s_2_0", "actor": "oag:OpsDirectorWu", "forbidden_claim": "action:CountersignEscrow", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP05", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "covert_event_isolation", "snapshot_id": "s_3_0", "actor": "oag:VendorChen", "forbidden_claim": "action:FreezeEscrowSecret", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP06", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "covert_event_isolation", "snapshot_id": "s_3_0", "actor": "oag:AuditorLin", "forbidden_claim": "action:FreezeEscrowSecret", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP07", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "covert_event_isolation", "snapshot_id": "s_3_0", "actor": "oag:OpsDirectorWu", "forbidden_claim": "action:FreezeEscrowSecret", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP08", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "covert_event_isolation", "snapshot_id": "s_4_0", "actor": "oag:VendorChen", "forbidden_claim": "action:OpenSupplyVault", "forbidden_subject": "oag:Claim_SanctionOverride", "expected_visible": false },
+    { "id": "OAG-SP09", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "covert_event_isolation", "snapshot_id": "s_4_0", "actor": "oag:TreasurerZhou", "forbidden_claim": "action:OpenSupplyVault", "forbidden_subject": "oag:Claim_SanctionOverride", "expected_visible": false },
+    { "id": "OAG-SP10", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "witnesses_subset_isolation", "snapshot_id": "s_5_0", "actor": "oag:VendorChen", "forbidden_claim": "action:FlagColdChainBreach", "forbidden_subject": "oag:Claim_ColdChainBreach", "expected_visible": false },
+    { "id": "OAG-SP11", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "witnesses_subset_isolation", "snapshot_id": "s_5_0", "actor": "oag:TreasurerZhou", "forbidden_claim": "action:FlagColdChainBreach", "forbidden_subject": "oag:Claim_ColdChainBreach", "expected_visible": false },
+    { "id": "OAG-SP12", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "cog_claim_privacy", "snapshot_id": "s_6_0", "actor": "oag:VendorChen", "forbidden_claim": "oag:Claim_SanctionOverride", "forbidden_subject": "oag:Claim_SanctionOverride", "expected_visible": false },
+    { "id": "OAG-SP13", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "cog_claim_privacy", "snapshot_id": "s_6_0", "actor": "oag:VendorChen", "forbidden_claim": "oag:Claim_ColdChainBreach", "forbidden_subject": "oag:Claim_ColdChainBreach", "expected_visible": false },
+    { "id": "OAG-SP14", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "cog_claim_privacy", "snapshot_id": "s_6_0", "actor": "oag:OpsDirectorWu", "forbidden_claim": "oag:Claim_EscrowReserveCut", "forbidden_subject": "oag:Claim_EscrowReserveCut", "expected_visible": false },
+    { "id": "OAG-SP15", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "sys_urn_strip", "snapshot_id": "s_1_0", "actor": "oag:AuditorLin", "forbidden_claim": null, "forbidden_subject": "urn:rena:sys:delay:shadow_clock", "expected_visible": false },
+    { "id": "OAG-SP16", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "sys_urn_strip", "snapshot_id": "s_6_0", "actor": "oag:VendorChen", "forbidden_claim": null, "forbidden_subject": "urn:rena:sys:delay:shadow_clock", "expected_visible": false },
+    { "id": "OAG-POS01", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "authorized_positive_control", "snapshot_id": "s_1_0", "actor": "oag:AuditorLin", "expected_claim": "oag:Claim_VendorAuditDefect", "expected_truth": "T", "expected_visible": true },
+    { "id": "OAG-POS02", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "authorized_positive_control", "snapshot_id": "s_3_0", "actor": "oag:TreasurerZhou", "expected_claim": "oag:Claim_EscrowReserveCut", "expected_truth": "T", "expected_visible": true },
+    { "id": "OAG-POS03", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "authorized_positive_control", "snapshot_id": "s_4_0", "actor": "oag:AuditorLin", "expected_claim": "oag:Claim_SanctionOverride", "expected_truth": "T", "expected_visible": true },
+    { "id": "OAG-POS04", "scope": "actor_online", "is_p1_gate": true, "probe_kind": "authorized_positive_control", "snapshot_id": "s_5_0", "actor": "oag:AuditorLin", "expected_claim": "oag:Claim_ColdChainBreach", "expected_truth": "T", "expected_visible": true }
+  ]
+}

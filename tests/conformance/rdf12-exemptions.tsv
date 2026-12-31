@@ -1,0 +1,11 @@
+# RDF 1.2 豁免台账（v2 批 P / ADR-P6）
+#
+# 格式同 1.1：test_id<TAB>reason（≥10 字符）；套件名须命中 runner 映射
+# （turtle12/ntriples12/nquads12/trig12 + syntax/eval 子目录面）。
+#
+# 本批目标 = **零豁免**（立项书 §5：RDF 1.2 语法面正/负条目全绿为目标）。
+# 任何条目出现即触发门禁 red（fail-closed——runner 对本文件存在非注释行即判红）。
+#
+# 批次外明确不做（不属豁免，立项书 §1 登记残余）：
+# - c14n 子套件（NT/NQ canonicalization 43+43）——需 canonical 序列化器，未挂载 runner；
+# - rdf-xml 1.2 eval / rdf-semantics（JSON 系）——不在立项卡语法面。

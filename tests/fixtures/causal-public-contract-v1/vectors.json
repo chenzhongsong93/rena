@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "causal-public-contract-v1-draft",
+  "status": "DESIGN_VECTORS_NOT_EXECUTED_NOT_RUNTIME_PACKAGE",
+  "containsSyntheticDataOnly": true,
+  "vectors": [
+    {
+      "id": "V01",
+      "topic": "same-visible-cognition-hidden-truth-pair",
+      "providerInputs": [
+        {
+          "beliefs": [
+            {
+              "holder": "urn:subject:1",
+              "proposition": "urn:key:at:urn:drawer",
+              "value": true
+            }
+          ],
+          "observations": [],
+          "goals": [
+            "locate-key"
+          ],
+          "orderedCandidates": [
+            {
+              "id": "search-drawer",
+              "args": {},
+              "publicCost": {
+                "timeTicks": 1
+              }
+            },
+            {
+              "id": "wait",
+              "args": {},
+              "publicCost": {
+                "timeTicks": 1
+              }
+            }
+          ]
+        },
+        {
+          "beliefs": [
+            {
+              "holder": "urn:subject:1",
+              "proposition": "urn:key:at:urn:drawer",
+              "value": true
+            }
+          ],
+          "observations": [],
+          "goals": [
+            "locate-key"
+          ],
+          "orderedCandidates": [
+            {
+              "id": "search-drawer",
+              "args": {},
+              "publicCost": {
+                "timeTicks": 1
+              }
+            },
+            {
+              "id": "wait",
+              "args": {},
+              "publicCost": {
+                "timeTicks": 1
+              }
+            }
+          ]
+        }
+      ],
+      "hostWorldRefs": [
+        "world-A",
+        "world-B"
+      ],
+      "hiddenWorldsExternalToProvider": true,
+      "expected": "provider input/candidates/order actual token tensor digest equal; legal attempt outcomes may differ"
+    },
+    {
+      "id": "V02",
+      "topic": "single-authoritative-operation",
+      "initialHead": "head-0",
+      "operationA": {
+        "id": "op-A",
+        "expectedHead": "head-0",
+        "requestHash": "request-A"
+      },
+      "operationB": {
+        "id": "op-B",
+        "expectedHead": "head-0",
+        "requestHash": "request-B"
+      },
+      "expected": "one committed; competing old-head operation stale; replay op-A same payload same receipt; lost response query original operation; resource consumed once"
+    },
+    {
+      "id": "V03",
+      "topic": "non-narrative-discrete-inventory",
+      "initialState": {
+        "inventory": 4,
+        "capacity": 10
+      },
+      "orderedCandidates": [
+        {
+          "id": "restock-2",
+          "args": {
+            "amount": 2,
+            "unit": "item"
+          }
+        },
+        {
+          "id": "hold",
+          "args": {}
+        }
+      ],
+      "transitionRule": "restock adds exactly declared amount once; capacity is invariant",
+      "expectedSelected": "restock-2",
+      "expectedCommittedState": {
+        "inventory": 6,
+        "capacity": 10
+      }
+    },
+    {
+      "id": "V04",
+      "topic": "non-narrative-continuous-decision-boundary",
+      "initialState": {
+        "inventory": 4,
+        "unit": "item"
+      },
+      "clock": {
+        "t0": 0,
+        "end": 2,
+        "unit": "hour",
+        "communicationDt": 1
+      },
+      "control": {
+        "rate": 1,
+        "unit": "item/hour",
+        "allowedRates": [
+          0,
+          1
+        ]
+      },
+      "rateRule": "dInventory/dt=controlRate-0.5 item/hour",
+      "threshold": {
+        "condition": "inventory>=5",
+        "eventKey": "threshold:first-crossing",
+        "effectAt": "next tick after detection"
+      },
+      "expectedEndState": {
+        "inventory": 5,
+        "unit": "item"
+      },
+      "expected": "one threshold event; invalid rate/unit rejected; failed/NaN segment zero commit; retry original receipt no reintegration"
+    }
+  ]
+}

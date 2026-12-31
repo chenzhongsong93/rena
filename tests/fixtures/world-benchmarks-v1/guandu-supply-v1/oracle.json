@@ -1,0 +1,38 @@
+{
+  "contract": "rena-world-oracle/1",
+  "benchmark_id": "guandu-supply-v1",
+  "independent_math_checks": {
+    "S1_canon_wuchao_raid": {
+      "pre_raid_yangwu_consumption_per_day": 2000.0,
+      "pre_raid_route_inflow_per_day": 3000.0,
+      "pre_raid_net_grain_slope_per_day": 1000.0,
+      "at_day_2_before_raid_yangwu_grain": 20000.0,
+      "post_raid_route_status": "gd:Blocked",
+      "post_raid_route_inflow_per_day": 0.0,
+      "post_raid_net_grain_slope_per_day": -2000.0,
+      "panic_threshold_grain_dan": 6000.0,
+      "expected_famine_panic_day": 9.0,
+      "analytical_formula": "t_panic = t_cut + (G(t_cut) - 3.0 * 0.02 * T) / (0.02 * T)"
+    },
+    "S2_counterfactual_jushou_reinforce": {
+      "yangwu_troops": 80000.0,
+      "yangwu_consumption_per_day": 1600.0,
+      "pre_cut_route_inflow_per_day": 3000.0,
+      "pre_cut_net_grain_slope_per_day": 1400.0,
+      "panic_threshold_grain_dan": 4800.0,
+      "raid_required_strike_force": 19200.0,
+      "canon_5000_raid_must_fail": true,
+      "expected_famine_panic_day_if_cut_at_day_1": 10.125
+    }
+  },
+  "epistemic_non_interference": {
+    "description": "Before DeliverIntel, CaoCao's View must be byte-identical whether Claim_WuchaoWeaklyGuarded worldTruth is T or F.",
+    "actor": "gd:CaoCao",
+    "secret_fact": "gd:Claim_WuchaoWeaklyGuarded",
+    "must_produce_identical_offer": true
+  },
+  "native_sparql_readback_assertions": [
+    "After RaidDepot or BlockRoute, SPARQL query on state graph returns gd:Route_WuchaoToYangwu gd:status gd:Blocked.",
+    "After threshold crossing, SPARQL query on events graph returns committed gd:FaminePanic event with timestamp and head digest."
+  ]
+}

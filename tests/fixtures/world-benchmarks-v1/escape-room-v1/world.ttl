@@ -1,0 +1,54 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix esc: <https://rena.dev/escape/> .
+@prefix cog: <urn:rena:cognition:> .
+
+esc:atLocation rdfs:subPropertyOf rmeta:coPresence .
+esc:belongsTo rdfs:subPropertyOf rmeta:membership .
+esc:Actor rdfs:subClassOf rmeta:Perspective .
+
+esc:Airlock a esc:Location, esc:Hub .
+esc:EngineRoom a esc:Location, esc:Machinery .
+esc:ControlDeck a esc:Location, esc:Bridge .
+esc:EscapePod a esc:Location, esc:Exit .
+esc:Engineer a esc:Actor, esc:Player ;
+    esc:atLocation esc:Airlock ;
+    esc:status esc:Active .
+esc:EngineHatch a esc:Door ;
+    esc:fromLocation esc:Airlock ;
+    esc:toLocation esc:EngineRoom ;
+    esc:bidirectional esc:True ;
+    esc:lockState esc:Unlocked .
+esc:ControlHatch a esc:Door ;
+    esc:fromLocation esc:Airlock ;
+    esc:toLocation esc:ControlDeck ;
+    esc:bidirectional esc:True ;
+    esc:lockState esc:Locked ;
+    esc:requiredKey esc:OverrideCard .
+esc:PodHatch a esc:Door ;
+    esc:fromLocation esc:Airlock ;
+    esc:toLocation esc:EscapePod ;
+    esc:bidirectional esc:False ;
+    esc:lockState esc:Locked ;
+    esc:requiredKey esc:MasterFuse .
+esc:OverrideCard a esc:Item ;
+    esc:owner esc:NoOwner ;
+    esc:atLocation esc:EngineRoom ;
+    esc:unlocksDoor esc:ControlHatch .
+esc:FuseCoreA a esc:Item ;
+    esc:owner esc:NoOwner ;
+    esc:atLocation esc:EngineRoom ;
+    esc:combinesWith esc:FuseCoreB ;
+    esc:combinesInto esc:MasterFuse .
+esc:FuseCoreB a esc:Item ;
+    esc:owner esc:NoOwner ;
+    esc:atLocation esc:ControlDeck .
+esc:MasterFuse a esc:Item ;
+    esc:owner esc:NoOwner ;
+    esc:unlocksDoor esc:PodHatch .
+esc:OxygenTimer a esc:Timer, esc:Timer_OxygenTimer ;
+    esc:oxygen_pct "100.0"^^xsd:double ;
+    esc:armed "1.0"^^xsd:double ;
+    esc:atLocation esc:Airlock .

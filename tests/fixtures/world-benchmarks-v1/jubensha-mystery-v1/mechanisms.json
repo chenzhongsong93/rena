@@ -1,0 +1,340 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "jubensha_clocktower_v1",
+  "dimensions": {
+    "base": [
+      "min"
+    ],
+    "conversions": [],
+    "property_units": {}
+  },
+  "clock": {
+    "time_unit": "min",
+    "integration_dt": 0.25,
+    "horizon_days": 10.0
+  },
+  "flow_templates": [],
+  "threshold_rules": [],
+  "action_schemas": [
+    {
+      "id": "FabricateAlibi",
+      "parameters": [
+        {
+          "name": "sender",
+          "type": "jb:Killer"
+        },
+        {
+          "name": "recipient",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        },
+        {
+          "name": "truth",
+          "type": "Truth4"
+        }
+      ],
+      "preconditions": [
+        "sender != recipient"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "recipient",
+          "claim": "claim",
+          "truth": "truth",
+          "source": "sender"
+        }
+      ]
+    },
+    {
+      "id": "AccuseSuspect",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Investigator"
+        },
+        {
+          "name": "suspect",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "evidence",
+          "type": "cog:Claim"
+        }
+      ],
+      "preconditions": [
+        "actor != suspect",
+        "actor_holds_claim(actor, evidence) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "suspect",
+          "predicate": "jb:status",
+          "value": "jb:Accused"
+        }
+      ]
+    },
+    {
+      "id": "MoveThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "door",
+          "type": "jb:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == jb:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "jb:atLocation",
+          "value": "door.toLocation"
+        }
+      ]
+    },
+    {
+      "id": "MoveBackThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "door",
+          "type": "jb:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.toLocation",
+        "door.bidirectional == jb:True",
+        "door.lockState == jb:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "jb:atLocation",
+          "value": "door.fromLocation"
+        }
+      ]
+    },
+    {
+      "id": "PickUpItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "item",
+          "type": "jb:Item"
+        }
+      ],
+      "preconditions": [
+        "item.atLocation == actor.atLocation",
+        "item.owner == jb:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "jb:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "jb:atLocation",
+          "value": "jb:Carried"
+        }
+      ]
+    },
+    {
+      "id": "CombineItems",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "item_a",
+          "type": "jb:Item"
+        },
+        {
+          "name": "item_b",
+          "type": "jb:Item"
+        },
+        {
+          "name": "result",
+          "type": "jb:Item"
+        }
+      ],
+      "preconditions": [
+        "item_a.owner == actor",
+        "item_b.owner == actor",
+        "item_a.combinesWith == item_b",
+        "item_a.combinesInto == result",
+        "result.owner == jb:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "jb:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "jb:atLocation",
+          "value": "jb:Carried"
+        },
+        {
+          "op": "set_property",
+          "target": "item_a",
+          "predicate": "jb:owner",
+          "value": "jb:Consumed"
+        },
+        {
+          "op": "set_property",
+          "target": "item_b",
+          "predicate": "jb:owner",
+          "value": "jb:Consumed"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "door",
+          "type": "jb:Door"
+        },
+        {
+          "name": "item",
+          "type": "jb:Item"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == jb:Locked",
+        "door.requiredKey == item",
+        "item.owner == actor"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "jb:lockState",
+          "value": "jb:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithClaim",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "door",
+          "type": "jb:Door"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == jb:Locked",
+        "door.requiredClaim == claim",
+        "actor_holds_claim(actor, claim) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "jb:lockState",
+          "value": "jb:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "InspectClue",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "clue",
+          "type": "jb:Clue"
+        }
+      ],
+      "preconditions": [
+        "clue.atLocation == actor.atLocation",
+        "actor_holds_claim(actor, clue) != C"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "actor",
+          "claim": "clue",
+          "truth": "clue.discoverableTruth",
+          "source": "clue"
+        }
+      ]
+    },
+    {
+      "id": "ShareClaim",
+      "parameters": [
+        {
+          "name": "sender",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "recipient",
+          "type": "jb:Actor"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        },
+        {
+          "name": "truth",
+          "type": "Truth4"
+        }
+      ],
+      "preconditions": [
+        "sender != recipient",
+        "actor_holds_claim(sender, claim) == truth"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "recipient",
+          "claim": "claim",
+          "truth": "truth",
+          "source": "sender"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+* text=auto
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+# 批 I T7：vendored 钉版资产钉死字节稳定——SHA256SUMS（crates/rena-fuseki/ui/vendor/）
+# 以 sha256 钉版对账，text=auto + Windows core.autocrlf=true 下新鲜克隆会把
+# vis-network.min.js 的 LF 转 CRLF 致 `sha256sum -c` 不符；woff2 现靠内容启发式
+# 判 binary 幸免（启发式非契约），一并钉 -text 禁 EOL 转换。全仓仅此 3 文件匹配。
+*.min.js -text
+*.woff2 -text
+# W3C source literals include significant raw LF/CR bytes: preserve pinned corpus bytes.
+tests/conformance/w3c/** -text
+tests/conformance/w3c-rdf12/** -text
+tests/conformance/w3c-sparql11/** -text
+tests/conformance/w3c-sparql12/** -text
+# world_content_startup 以 SHA-256 精确校验原始字节，禁止 Windows core.autocrlf 转换 EOL。
+crates/rena/tests/fixtures/world-content/manifest.json -text
+tests/fixtures/world-lab-v1/worlds.json -text
+crates/rena-fuseki/ui/world/models.json -text
+crates/rena-fuseki/ui/world/labels.json -text
+# 版本化 Git Hooks 在 Windows/Linux/macOS 统一保持 LF，防止 sh 解释器报 CRLF 错误。
+.githooks/* text eol=lf

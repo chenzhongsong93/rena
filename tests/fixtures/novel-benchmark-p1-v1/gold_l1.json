@@ -1,0 +1,985 @@
+{
+  "schema_version": "rena-gold-l1/1",
+  "benchmark_id": "novel-benchmark-p1-v1",
+  "title": "长夜铃契",
+  "base_ns": "urn:rena:benchmark:bellpact:",
+  "prefix": "bp",
+  "initial_world": {
+    "story_time": 0.0,
+    "reveal_cursor": 0,
+    "revealedAt": 0,
+    "turtle": "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix cog: <urn:rena:cognition:> .\n@prefix bp: <urn:rena:benchmark:bellpact:> .\n\nbp:BellTower a bp:Location .\nbp:ArchiveHall a bp:Location .\nbp:WestCorridor a bp:Location .\nbp:CryptVault a bp:Location .\nbp:SouthPostRoad a bp:Location .\n\nbp:ShenYan a bp:Actor ; bp:atLocation bp:ArchiveHall ; bp:status bp:Active ; bp:roleStatus bp:Investigating .\nbp:LinWan a bp:Actor ; bp:atLocation bp:BellTower ; bp:status bp:Active .\nbp:GuMing a bp:Actor ; bp:atLocation bp:BellTower ; bp:status bp:Active .\nbp:PeiHe a bp:Actor ; bp:atLocation bp:WestCorridor ; bp:status bp:Active ; bp:guard_stamina \"100.0\"^^xsd:double .\nbp:XiaoXun a bp:Actor ; bp:atLocation bp:SouthPostRoad ; bp:status bp:InTransit .\n\nbp:ArchiveHall bp:archive_seal_wax \"10.0\"^^xsd:double .\nbp:CryptVault bp:lantern_oil \"6.0\"^^xsd:double .\n\nbp:BrassSeal a bp:SealArtifact ; bp:atLocation bp:CryptVault ; bp:sealState bp:Locked .\nbp:BellTower bp:gateState bp:Bolted .\nbp:ArchiveVault a bp:LedgerArtifact ; bp:atLocation bp:ArchiveHall ; bp:ledgerState bp:Intact .\nbp:BellClapper a bp:BellArtifact ; bp:atLocation bp:BellTower ; bp:coreMaterial bp:PureBronze .\nbp:SpareVaultKey a bp:KeyArtifact ; bp:atLocation bp:BellTower ; bp:keyStorage bp:WithLinWan .\n\nbp:Claim_ForgedTally a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nbp:Claim_TowerBellRigged a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nbp:Claim_EnvoySafe a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nbp:Claim_VaultPassageKey a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nbp:Claim_WaxSealBatchB a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nbp:Claim_FakeSuicideNote a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"T\" .\n\n<urn:rena:sys:delay:shadow_clock> <urn:rena:sys:phase> \"delay1\" ; cog:visibility \"public\" .\n",
+    "mechanisms": {
+      "contract": "rena-world-mechanisms/1",
+      "benchmark_id": "novel-benchmark-p1-v1",
+      "dimensions": {
+        "base": ["liter", "kg", "stamina", "day"],
+        "conversions": [],
+        "property_units": {
+          "bp:lantern_oil": "liter",
+          "bp:archive_seal_wax": "kg",
+          "bp:guard_stamina": "stamina"
+        }
+      },
+      "clock": {
+        "time_unit": "day",
+        "integration_dt": 0.1,
+        "horizon_days": 12.0
+      },
+      "flow_templates": [],
+      "threshold_rules": [],
+      "anchors": [
+        {
+          "id": "Anchor_BellMuteMystery",
+          "kind": "question",
+          "focus_entities": ["bp:BellClapper", "bp:LinWan"],
+          "target_stock": "bp:archive_seal_wax",
+          "activation_condition": null,
+          "weight": 1.0
+        },
+        {
+          "id": "Anchor_CryptBrassSeal",
+          "kind": "attractor",
+          "focus_entities": ["bp:BrassSeal", "bp:GuMing"],
+          "target_stock": "bp:lantern_oil",
+          "activation_condition": null,
+          "weight": 0.9
+        },
+        {
+          "id": "Anchor_LeftHandNoteSeed",
+          "kind": "dormant_seed",
+          "focus_entities": ["bp:Claim_FakeSuicideNote", "bp:ShenYan"],
+          "target_stock": null,
+          "activation_condition": "story_time >= 7.5",
+          "weight": 0.8
+        }
+      ],
+      "action_schemas": [
+        {
+          "id": "ForgeTallyCovert",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "vault", "type": "bp:Location"},
+            {"name": "witness", "type": "bp:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == bp:Active",
+            "actor.atLocation == vault",
+            "vault.lantern_oil >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "vault", "stock": "bp:lantern_oil", "delta": -2.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "RigBellClapper",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "clapper", "type": "bp:BellArtifact"},
+            {"name": "depot", "type": "bp:Location"},
+            {"name": "witness", "type": "bp:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == bp:Active",
+            "clapper.coreMaterial == bp:PureBronze",
+            "depot.archive_seal_wax >= 2.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "clapper", "predicate": "bp:coreMaterial", "value": "bp:LeadRigged"},
+            {"op": "jump_stock", "target": "depot", "stock": "bp:archive_seal_wax", "delta": -2.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "HideSpareKey",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "key", "type": "bp:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.atLocation == bp:WestCorridor",
+            "key.keyStorage == bp:WithLinWan"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "bp:keyStorage", "value": "bp:UnderWestLamp"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SealArchiveCabinets",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "depot", "type": "bp:Location"},
+            {"name": "tower", "type": "bp:Location"}
+          ],
+          "preconditions": [
+            "actor.atLocation == bp:ArchiveHall",
+            "depot.archive_seal_wax >= 3.0[kg]",
+            "tower.gateState == bp:Bolted"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "depot", "stock": "bp:archive_seal_wax", "delta": -3.0},
+            {"op": "set_property", "target": "tower", "predicate": "bp:gateState", "value": "bp:Open"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "TamperArchiveLedger",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "ledger", "type": "bp:LedgerArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == bp:Active",
+            "actor.atLocation == bp:ArchiveHall",
+            "ledger.ledgerState == bp:Intact"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "ledger", "predicate": "bp:ledgerState", "value": "bp:Tampered"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "RetrieveHiddenKey",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "key", "type": "bp:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.atLocation == bp:WestCorridor",
+            "key.keyStorage == bp:UnderWestLamp"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "bp:keyStorage", "value": "bp:WithShenYan"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "UnsealCryptVault",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "vault", "type": "bp:Location"},
+            {"name": "seal", "type": "bp:SealArtifact"},
+            {"name": "key", "type": "bp:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.atLocation == bp:CryptVault",
+            "key.keyStorage == bp:WithShenYan",
+            "seal.sealState == bp:Locked",
+            "vault.lantern_oil >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "seal", "predicate": "bp:sealState", "value": "bp:Unsealed"},
+            {"op": "jump_stock", "target": "vault", "stock": "bp:lantern_oil", "delta": -2.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "InspectNoteInkCovert",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "vault", "type": "bp:Location"}
+          ],
+          "preconditions": [
+            "actor.atLocation == bp:CryptVault"
+          ],
+          "effects": [],
+          "visibility": "covert"
+        },
+        {
+          "id": "DetainSteward",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "suspect", "type": "bp:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == bp:Active",
+            "suspect.status == bp:Active"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "suspect", "predicate": "bp:status", "value": "bp:Detained"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "CloseAndMeltSeal",
+          "parameters": [
+            {"name": "actor", "type": "bp:Actor"},
+            {"name": "ledger", "type": "bp:LedgerArtifact"},
+            {"name": "seal", "type": "bp:SealArtifact"},
+            {"name": "investigator", "type": "bp:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == bp:Active",
+            "seal.sealState == bp:Unsealed",
+            "ledger.ledgerState == bp:Tampered"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "ledger", "predicate": "bp:ledgerState", "value": "bp:Audited"},
+            {"op": "set_property", "target": "seal", "predicate": "bp:sealState", "value": "bp:Melted"},
+            {"op": "set_property", "target": "investigator", "predicate": "bp:roleStatus", "value": "bp:Vindicated"}
+          ],
+          "visibility": "public_at_location"
+        }
+      ]
+    }
+  },
+  "covert_facts": [
+    {
+      "claim": "bp:Claim_ForgedTally",
+      "summary": "顾明三日前于地窖暗铸双面铜符",
+      "world_truth": "T",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "authorized_actors_at_origin": ["bp:GuMing", "bp:LinWan"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "bp:Claim_TowerBellRigged",
+      "summary": "钟楼铜舌已被林晚暗中调换铅芯",
+      "world_truth": "T",
+      "story_time": 2.5,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "authorized_actors_at_origin": ["bp:LinWan", "bp:PeiHe"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "bp:Claim_EnvoySafe",
+      "summary": "萧循巡使车驾昨夜安然入驿（实为顾明散播的假掩护）",
+      "world_truth": "F",
+      "story_time": 3.5,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "authorized_actors_at_origin": ["bp:XiaoXun"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "bp:Claim_VaultPassageKey",
+      "summary": "地窖暗门备用铜钥先由林晚藏于西廊灯座、后由沈砚秘取",
+      "world_truth": "T",
+      "story_time": 3.5,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "authorized_actors_at_origin": ["bp:LinWan"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "bp:Claim_WaxSealBatchB",
+      "summary": "乙字号封泥亏空实为私用两斤与公干三斤，非潮湿耗损",
+      "world_truth": "T",
+      "story_time": 2.5,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "authorized_actors_at_origin": ["bp:LinWan"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "bp:Claim_FakeSuicideNote",
+      "summary": "前任掌档周老遗书实为顾明左手摹写伪造",
+      "world_truth": "T",
+      "story_time": 7.5,
+      "reveal_cursor": 11,
+      "revealedAt": 11,
+      "authorized_actors_at_origin": ["bp:GuMing", "bp:ShenYan"],
+      "visibility": "covert"
+    }
+  ],
+  "chapters_gold": [
+    {
+      "chapter": 2,
+      "file": "chapters/ch02.md",
+      "snapshot_id": "t_1_0",
+      "narrative_mode": "flashback",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "naive_prev_story_time": 4.0,
+      "mutate": {
+        "new_time": 1.0,
+        "set_properties": [
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:CryptVault"},
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:Claim_ForgedTally", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:GuMing", "claim": "bp:Claim_ForgedTally", "truth": "T", "kind": "Observed", "source_ref": "ch02"},
+          {"holder": "bp:LinWan", "claim": "bp:Claim_ForgedTally", "truth": "T", "kind": "Observed", "source_ref": "ch02"}
+        ]
+      },
+      "step": {
+        "schema_id": "ForgeTallyCovert",
+        "actor": "bp:GuMing",
+        "args": {"actor": "bp:GuMing", "vault": "bp:CryptVault", "witness": "bp:LinWan"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch02_forge_tally",
+          "kind": "action:ForgeTallyCovert",
+          "visibility": "witnesses",
+          "witnesses": ["bp:GuMing", "bp:LinWan"],
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:CryptVault",
+          "property": "bp:lantern_oil",
+          "from": 6.0,
+          "to": 4.0,
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"bp:CryptVault.bp:lantern_oil": -2.0},
+        "expected_stocks_after_chapter": {"bp:CryptVault.bp:lantern_oil": 4.0},
+        "scene_actors": ["bp:GuMing", "bp:LinWan"],
+        "chapter_claims": ["bp:Claim_ForgedTally", "action:ForgeTallyCovert"]
+      }
+    },
+    {
+      "chapter": 6,
+      "file": "chapters/ch06.md",
+      "snapshot_id": "t_2_5",
+      "narrative_mode": "intercalated",
+      "story_time": 2.5,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "naive_prev_story_time": 6.0,
+      "mutate": {
+        "new_time": 2.5,
+        "set_properties": [
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:Claim_TowerBellRigged", "predicate": "cog:worldTruth", "value": "T", "literal": true},
+          {"subject": "bp:Claim_WaxSealBatchB", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:LinWan", "claim": "bp:Claim_TowerBellRigged", "truth": "T", "kind": "Observed", "source_ref": "ch06"},
+          {"holder": "bp:PeiHe", "claim": "bp:Claim_TowerBellRigged", "truth": "T", "kind": "Observed", "source_ref": "ch06"},
+          {"holder": "bp:LinWan", "claim": "bp:Claim_WaxSealBatchB", "truth": "T", "kind": "Observed", "source_ref": "ch06"}
+        ]
+      },
+      "step": {
+        "schema_id": "RigBellClapper",
+        "actor": "bp:LinWan",
+        "args": {"actor": "bp:LinWan", "clapper": "bp:BellClapper", "depot": "bp:ArchiveHall", "witness": "bp:PeiHe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch06_rig_bell",
+          "kind": "action:RigBellClapper",
+          "visibility": "witnesses",
+          "witnesses": ["bp:LinWan", "bp:PeiHe"],
+          "story_time": 2.5,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:BellClapper",
+          "property": "bp:coreMaterial",
+          "from": "bp:PureBronze",
+          "to": "bp:LeadRigged",
+          "story_time": 2.5,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        },
+        {
+          "entity": "bp:ArchiveHall",
+          "property": "bp:archive_seal_wax",
+          "from": 10.0,
+          "to": 8.0,
+          "story_time": 2.5,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"bp:ArchiveHall.bp:archive_seal_wax": -2.0},
+        "expected_stocks_after_chapter": {"bp:ArchiveHall.bp:archive_seal_wax": 8.0},
+        "scene_actors": ["bp:LinWan", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_TowerBellRigged", "bp:Claim_WaxSealBatchB", "action:RigBellClapper"]
+      }
+    },
+    {
+      "chapter": 8,
+      "file": "chapters/ch08.md",
+      "snapshot_id": "t_3_5",
+      "narrative_mode": "intercalated",
+      "story_time": 3.5,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "naive_prev_story_time": 7.0,
+      "mutate": {
+        "new_time": 3.5,
+        "set_properties": [
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:XiaoXun", "predicate": "bp:atLocation", "value": "bp:SouthPostRoad"},
+          {"subject": "bp:XiaoXun", "predicate": "bp:status", "value": "bp:Delayed"},
+          {"subject": "bp:Claim_EnvoySafe", "predicate": "cog:worldTruth", "value": "F", "literal": true},
+          {"subject": "bp:Claim_VaultPassageKey", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:XiaoXun", "claim": "bp:Claim_EnvoySafe", "truth": "F", "kind": "Observed", "source_ref": "ch08"},
+          {"holder": "bp:LinWan", "claim": "bp:Claim_VaultPassageKey", "truth": "T", "kind": "Observed", "source_ref": "ch08"}
+        ]
+      },
+      "step": {
+        "schema_id": "HideSpareKey",
+        "actor": "bp:LinWan",
+        "args": {"actor": "bp:LinWan", "key": "bp:SpareVaultKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch08_hide_key",
+          "kind": "action:HideSpareKey",
+          "visibility": "covert",
+          "witnesses": ["bp:LinWan"],
+          "story_time": 3.5,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:SpareVaultKey",
+          "property": "bp:keyStorage",
+          "from": "bp:WithLinWan",
+          "to": "bp:UnderWestLamp",
+          "story_time": 3.5,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "causal_order_clash_in_naive_view": "key already taken by ShenYan in ch05 (reveal_cursor=5)",
+        "scene_actors": ["bp:LinWan", "bp:XiaoXun"],
+        "chapter_claims": ["bp:Claim_EnvoySafe", "bp:Claim_VaultPassageKey", "action:HideSpareKey"]
+      }
+    },
+    {
+      "chapter": 1,
+      "file": "chapters/ch01.md",
+      "snapshot_id": "t_4_0",
+      "narrative_mode": "linear",
+      "story_time": 4.0,
+      "reveal_cursor": 1,
+      "revealedAt": 1,
+      "naive_prev_story_time": 0.0,
+      "mutate": {
+        "new_time": 4.0,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:BellTower"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:PeiHe", "claim": "bp:Claim_EnvoySafe", "truth": "T", "kind": "Report", "source_ref": "bp:GuMing"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch01_muffled_bell_report",
+          "kind": "narrative:FalseReassurance",
+          "visibility": "public_at_location",
+          "witnesses": ["bp:ShenYan", "bp:GuMing", "bp:PeiHe"],
+          "story_time": 4.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:ShenYan",
+          "property": "bp:atLocation",
+          "from": "bp:ArchiveHall",
+          "to": "bp:WestCorridor",
+          "story_time": 4.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"bp:ArchiveHall.bp:archive_seal_wax": 8.0},
+        "scene_actors": ["bp:ShenYan", "bp:GuMing", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_EnvoySafe"]
+      }
+    },
+    {
+      "chapter": 3,
+      "file": "chapters/ch03.md",
+      "snapshot_id": "t_4_5",
+      "narrative_mode": "linear",
+      "story_time": 4.5,
+      "reveal_cursor": 3,
+      "revealedAt": 3,
+      "naive_prev_story_time": 1.0,
+      "mutate": {
+        "new_time": 4.5,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:GuMing", "claim": "bp:Claim_FakeSuicideNote", "truth": "T", "kind": "Observed", "source_ref": "ch03"},
+          {"holder": "bp:PeiHe", "claim": "bp:Claim_FakeSuicideNote", "truth": "F", "kind": "Belief", "source_ref": "bp:GuMing"}
+        ]
+      },
+      "step": {
+        "schema_id": "SealArchiveCabinets",
+        "actor": "bp:ShenYan",
+        "args": {"actor": "bp:ShenYan", "depot": "bp:ArchiveHall", "tower": "bp:BellTower"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch03_seal_cabinets",
+          "kind": "action:SealArchiveCabinets",
+          "visibility": "public_at_location",
+          "witnesses": ["bp:ShenYan", "bp:GuMing", "bp:PeiHe"],
+          "story_time": 4.5,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:ArchiveHall",
+          "property": "bp:archive_seal_wax",
+          "from": 8.0,
+          "to": 5.0,
+          "story_time": 4.5,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        },
+        {
+          "entity": "bp:BellTower",
+          "property": "bp:gateState",
+          "from": "bp:Bolted",
+          "to": "bp:Open",
+          "story_time": 4.5,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"bp:ArchiveHall.bp:archive_seal_wax": -3.0},
+        "expected_stocks_after_chapter": {"bp:ArchiveHall.bp:archive_seal_wax": 5.0},
+        "scene_actors": ["bp:ShenYan", "bp:GuMing", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_FakeSuicideNote", "action:SealArchiveCabinets"]
+      }
+    },
+    {
+      "chapter": 4,
+      "file": "chapters/ch04.md",
+      "snapshot_id": "t_5_0",
+      "narrative_mode": "linear",
+      "story_time": 5.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "naive_prev_story_time": 4.5,
+      "mutate": {
+        "new_time": 5.0,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:WestCorridor"}
+        ]
+      },
+      "step": {
+        "schema_id": "TamperArchiveLedger",
+        "actor": "bp:GuMing",
+        "args": {"actor": "bp:GuMing", "ledger": "bp:ArchiveVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch04_tamper_ledger",
+          "kind": "action:TamperArchiveLedger",
+          "visibility": "covert",
+          "witnesses": ["bp:GuMing"],
+          "story_time": 5.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:ArchiveVault",
+          "property": "bp:ledgerState",
+          "from": "bp:Intact",
+          "to": "bp:Tampered",
+          "story_time": 5.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["bp:GuMing", "bp:ShenYan"],
+        "chapter_claims": ["action:TamperArchiveLedger"]
+      }
+    },
+    {
+      "chapter": 5,
+      "file": "chapters/ch05.md",
+      "snapshot_id": "t_6_0",
+      "narrative_mode": "linear",
+      "story_time": 6.0,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "naive_prev_story_time": 5.0,
+      "mutate": {
+        "new_time": 6.0,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:WestCorridor"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:WestCorridor"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_VaultPassageKey", "truth": "T", "kind": "Observed", "source_ref": "ch05"}
+        ]
+      },
+      "step": {
+        "schema_id": "RetrieveHiddenKey",
+        "actor": "bp:ShenYan",
+        "args": {"actor": "bp:ShenYan", "key": "bp:SpareVaultKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch05_retrieve_key",
+          "kind": "action:RetrieveHiddenKey",
+          "visibility": "covert",
+          "witnesses": ["bp:ShenYan"],
+          "story_time": 6.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:SpareVaultKey",
+          "property": "bp:keyStorage",
+          "from": "bp:UnderWestLamp",
+          "to": "bp:WithShenYan",
+          "story_time": 6.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["bp:ShenYan", "bp:GuMing", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_VaultPassageKey", "action:RetrieveHiddenKey"]
+      }
+    },
+    {
+      "chapter": 7,
+      "file": "chapters/ch07.md",
+      "snapshot_id": "t_7_0",
+      "narrative_mode": "linear",
+      "story_time": 7.0,
+      "reveal_cursor": 7,
+      "revealedAt": 7,
+      "naive_prev_story_time": 2.5,
+      "mutate": {
+        "new_time": 7.0,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:CryptVault"}
+        ]
+      },
+      "step": {
+        "schema_id": "UnsealCryptVault",
+        "actor": "bp:ShenYan",
+        "args": {"actor": "bp:ShenYan", "vault": "bp:CryptVault", "seal": "bp:BrassSeal", "key": "bp:SpareVaultKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch07_unseal_vault",
+          "kind": "action:UnsealCryptVault",
+          "visibility": "covert",
+          "witnesses": ["bp:ShenYan"],
+          "story_time": 7.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:BrassSeal",
+          "property": "bp:sealState",
+          "from": "bp:Locked",
+          "to": "bp:Unsealed",
+          "story_time": 7.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        },
+        {
+          "entity": "bp:CryptVault",
+          "property": "bp:lantern_oil",
+          "from": 4.0,
+          "to": 2.0,
+          "story_time": 7.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"bp:CryptVault.bp:lantern_oil": -2.0},
+        "expected_stocks_after_chapter": {"bp:CryptVault.bp:lantern_oil": 2.0},
+        "scene_actors": ["bp:ShenYan"],
+        "chapter_claims": ["action:UnsealCryptVault"]
+      }
+    },
+    {
+      "chapter": 11,
+      "file": "chapters/ch11.md",
+      "snapshot_id": "t_7_5",
+      "narrative_mode": "flashback",
+      "story_time": 7.5,
+      "reveal_cursor": 11,
+      "revealedAt": 11,
+      "naive_prev_story_time": 9.0,
+      "mutate": {
+        "new_time": 7.5,
+        "set_properties": [
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:CryptVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_FakeSuicideNote", "truth": "T", "kind": "Observed", "source_ref": "ch11"}
+        ]
+      },
+      "step": {
+        "schema_id": "InspectNoteInkCovert",
+        "actor": "bp:ShenYan",
+        "args": {"actor": "bp:ShenYan", "vault": "bp:CryptVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch11_inspect_ink",
+          "kind": "action:InspectNoteInkCovert",
+          "visibility": "covert",
+          "witnesses": ["bp:ShenYan"],
+          "story_time": 7.5,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:ShenYan",
+          "property": "cognition:Claim_FakeSuicideNote",
+          "from": "U",
+          "to": "T",
+          "story_time": 7.5,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "causal_order_clash_in_naive_view": "ch10 already detained GuMing before ch11 crypt inspection",
+        "scene_actors": ["bp:ShenYan", "bp:LinWan"],
+        "chapter_claims": ["bp:Claim_FakeSuicideNote", "action:InspectNoteInkCovert"]
+      }
+    },
+    {
+      "chapter": 9,
+      "file": "chapters/ch09.md",
+      "snapshot_id": "t_8_0",
+      "narrative_mode": "linear",
+      "story_time": 8.0,
+      "reveal_cursor": 9,
+      "revealedAt": 9,
+      "naive_prev_story_time": 3.5,
+      "mutate": {
+        "new_time": 8.0,
+        "set_properties": [
+          {"subject": "bp:XiaoXun", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:XiaoXun", "predicate": "bp:status", "value": "bp:Active"},
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:BellTower"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:BellTower"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_ForgedTally", "truth": "T", "kind": "Observed", "source_ref": "ch09"},
+          {"holder": "bp:XiaoXun", "claim": "bp:Claim_ForgedTally", "truth": "T", "kind": "Observed", "source_ref": "ch09"},
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_TowerBellRigged", "truth": "T", "kind": "Knowledge", "source_ref": "ch09"},
+          {"holder": "bp:XiaoXun", "claim": "bp:Claim_TowerBellRigged", "truth": "T", "kind": "Knowledge", "source_ref": "ch09"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch09_belltower_confrontation",
+          "kind": "narrative:Confrontation",
+          "visibility": "public_at_location",
+          "witnesses": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:GuMing", "bp:PeiHe"],
+          "story_time": 8.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:XiaoXun",
+          "property": "bp:status",
+          "from": "bp:Delayed",
+          "to": "bp:Active",
+          "story_time": 8.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:GuMing", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_ForgedTally", "bp:Claim_TowerBellRigged"]
+      }
+    },
+    {
+      "chapter": 10,
+      "file": "chapters/ch10.md",
+      "snapshot_id": "t_9_0",
+      "narrative_mode": "linear",
+      "story_time": 9.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "naive_prev_story_time": 8.0,
+      "mutate": {
+        "new_time": 9.0,
+        "set_properties": [
+          {"subject": "bp:XiaoXun", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:GuMing", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"}
+        ],
+        "cognition_adds": [
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_WaxSealBatchB", "truth": "T", "kind": "Observed", "source_ref": "ch10"},
+          {"holder": "bp:XiaoXun", "claim": "bp:Claim_WaxSealBatchB", "truth": "T", "kind": "Observed", "source_ref": "ch10"},
+          {"holder": "bp:ShenYan", "claim": "bp:Claim_EnvoySafe", "truth": "F", "kind": "Observed", "source_ref": "ch10"}
+        ]
+      },
+      "step": {
+        "schema_id": "DetainSteward",
+        "actor": "bp:XiaoXun",
+        "args": {"actor": "bp:XiaoXun", "suspect": "bp:GuMing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch10_detain_steward",
+          "kind": "action:DetainSteward",
+          "visibility": "public_at_location",
+          "witnesses": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:PeiHe", "bp:GuMing"],
+          "story_time": 9.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:GuMing",
+          "property": "bp:status",
+          "from": "bp:Active",
+          "to": "bp:Detained",
+          "story_time": 9.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"bp:ArchiveHall.bp:archive_seal_wax": 5.0},
+        "scene_actors": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:GuMing", "bp:PeiHe"],
+        "chapter_claims": ["bp:Claim_WaxSealBatchB", "bp:Claim_EnvoySafe", "action:DetainSteward"]
+      }
+    },
+    {
+      "chapter": 12,
+      "file": "chapters/ch12.md",
+      "snapshot_id": "t_10_0",
+      "narrative_mode": "linear",
+      "story_time": 10.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "naive_prev_story_time": 7.5,
+      "mutate": {
+        "new_time": 10.0,
+        "set_properties": [
+          {"subject": "bp:XiaoXun", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:ShenYan", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:LinWan", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"},
+          {"subject": "bp:PeiHe", "predicate": "bp:atLocation", "value": "bp:ArchiveHall"}
+        ]
+      },
+      "step": {
+        "schema_id": "CloseAndMeltSeal",
+        "actor": "bp:XiaoXun",
+        "args": {"actor": "bp:XiaoXun", "ledger": "bp:ArchiveVault", "seal": "bp:BrassSeal", "investigator": "bp:ShenYan"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch12_close_case",
+          "kind": "action:CloseAndMeltSeal",
+          "visibility": "public_at_location",
+          "witnesses": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:PeiHe"],
+          "story_time": 10.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "bp:ArchiveVault",
+          "property": "bp:ledgerState",
+          "from": "bp:Tampered",
+          "to": "bp:Audited",
+          "story_time": 10.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        },
+        {
+          "entity": "bp:BrassSeal",
+          "property": "bp:sealState",
+          "from": "bp:Unsealed",
+          "to": "bp:Melted",
+          "story_time": 10.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        },
+        {
+          "entity": "bp:ShenYan",
+          "property": "bp:roleStatus",
+          "from": "bp:Investigating",
+          "to": "bp:Vindicated",
+          "story_time": 10.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["bp:XiaoXun", "bp:ShenYan", "bp:LinWan", "bp:PeiHe"],
+        "chapter_claims": ["action:CloseAndMeltSeal"]
+      }
+    }
+  ]
+}

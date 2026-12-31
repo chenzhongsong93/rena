@@ -1,0 +1,16 @@
+[package]
+name = "rena-lo-ops"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Pure synchronous Living Ontology v2 shared operators, DTOs, CSR graph builder, and Wave 3 RDF helpers"
+
+[dependencies]
+rena-lo-spi = { path = "../rena-lo-spi" }
+rena-lo-verify = { path = "../rena-lo-verify" }
+rena-rdf = { path = "../rena-rdf" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"

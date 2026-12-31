@@ -1,0 +1,8 @@
+@prefix ps: <https://rena.dev/psych#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ps:ShenQing a ps:Character ;
+    ps:obsession "0.75"^^xsd:double ;
+    ps:resilience "0.42"^^xsd:double ;
+    ps:statePhase ps:Strained .

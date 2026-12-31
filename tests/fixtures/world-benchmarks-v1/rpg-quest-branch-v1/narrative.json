@@ -1,0 +1,203 @@
+{
+  "contract": "rena-narrative-world/1",
+  "world_id": "rpg_starport_v1",
+  "prefix": "rpg",
+  "description": "Branching RPG narrative benchmark combining NPC epistemic memory, coupled guild affinity ODE drift, discrete numeric coin-to-reputation trading, multiple endings, and savepoint rollback.",
+  "dimensions": {
+    "base": ["coin", "rep", "day"]
+  },
+  "clock": {
+    "time_unit": "day",
+    "integration_dt": 0.25,
+    "horizon_days": 20.0
+  },
+  "locations": [
+    { "id": "MarketPlaza", "tags": ["Hub"] },
+    { "id": "GuildHall", "tags": ["FactionHQ"] },
+    { "id": "RebelOutpost", "tags": ["Outpost"] }
+  ],
+  "actors": [
+    {
+      "id": "Hero",
+      "roles": ["Protagonist"],
+      "location": "MarketPlaza",
+      "status": "Active",
+      "stocks": {
+        "gold": { "value": 100.0, "unit": "coin" }
+      }
+    },
+    {
+      "id": "GuildSteward",
+      "roles": ["GuildOfficer"],
+      "location": "GuildHall",
+      "status": "Neutral",
+      "stocks": {
+        "reputation": { "value": 50.0, "unit": "rep" }
+      }
+    },
+    {
+      "id": "RebelCaptain",
+      "roles": ["RebelOfficer"],
+      "location": "RebelOutpost",
+      "status": "Neutral",
+      "stocks": {
+        "reputation": { "value": 40.0, "unit": "rep" }
+      }
+    }
+  ],
+  "doors": [
+    {
+      "id": "PlazaToGuild",
+      "from": "MarketPlaza",
+      "to": "GuildHall",
+      "bidirectional": true,
+      "locked": false
+    },
+    {
+      "id": "PlazaToRebel",
+      "from": "MarketPlaza",
+      "to": "RebelOutpost",
+      "bidirectional": true,
+      "locked": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "HeroSponsoredGuild",
+      "kind": "Memory",
+      "world_truth": "T"
+    },
+    {
+      "id": "CharterSecret",
+      "kind": "Secret",
+      "world_truth": "T",
+      "location": "GuildHall",
+      "discoverable_truth": "T"
+    }
+  ],
+  "flows": [
+    {
+      "id": "guild_affinity_drift",
+      "description": "Guild affinity drifts positively once sponsored past threshold and decays when neglected",
+      "match": {
+        "entity_type": "rpg:GuildOfficer",
+        "var": "npc",
+        "bindings": {}
+      },
+      "rate_expression": "if_else(npc.reputation >= 65.0[rep], 5.0[rep/day], -2.0[rep/day])",
+      "rate_unit": "rep/day",
+      "inflow": {
+        "target": "npc",
+        "stock": "rpg:reputation"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "GuildAllianceThreshold",
+      "match_type": "rpg:GuildOfficer",
+      "condition": "npc.reputation >= 80.0[rep]",
+      "direction": "up_inclusive",
+      "emit_event": "guild_alliance_ending",
+      "graph_effects": [
+        {
+          "op": "set_property",
+          "target": "self",
+          "predicate": "rpg:status",
+          "value": "rpg:Allied"
+        }
+      ]
+    },
+    {
+      "id": "GuildEstrangedThreshold",
+      "match_type": "rpg:GuildOfficer",
+      "condition": "npc.reputation <= 20.0[rep]",
+      "direction": "down_inclusive",
+      "emit_event": "guild_hostile_ending",
+      "graph_effects": [
+        {
+          "op": "set_property",
+          "target": "self",
+          "predicate": "rpg:status",
+          "value": "rpg:Hostile"
+        }
+      ]
+    }
+  ],
+  "include_standard_actions": true,
+  "actions": [
+    {
+      "id": "SponsorGuildTrade",
+      "parameters": [
+        { "name": "actor", "type": "rpg:Actor" },
+        { "name": "officer", "type": "rpg:GuildOfficer" },
+        {
+          "name": "amount",
+          "type": "double",
+          "unit": "coin",
+          "domain": { "values": [20.0, 40.0] }
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == officer.atLocation",
+        "actor.gold >= amount"
+      ],
+      "effects": [
+        {
+          "op": "jump_stock",
+          "target": "actor",
+          "stock": "gold",
+          "delta_param": "amount",
+          "delta_factor": -1.0
+        },
+        {
+          "op": "jump_stock",
+          "target": "officer",
+          "stock": "reputation",
+          "delta_param": "amount",
+          "delta_factor": 0.5
+        },
+        {
+          "op": "record_report",
+          "holder": "officer",
+          "claim": "rpg:HeroSponsoredGuild",
+          "truth": "T",
+          "source": "actor"
+        }
+      ]
+    },
+    {
+      "id": "DeliverCharterToRebels",
+      "parameters": [
+        { "name": "actor", "type": "rpg:Actor" },
+        { "name": "captain", "type": "rpg:RebelOfficer" },
+        { "name": "secret", "type": "rpg:Secret" }
+      ],
+      "preconditions": [
+        "actor.atLocation == captain.atLocation",
+        "actor_holds_claim(actor, secret) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "captain",
+          "predicate": "rpg:status",
+          "value": "rpg:Allied"
+        },
+        {
+          "op": "jump_stock",
+          "target": "captain",
+          "stock": "reputation",
+          "delta": 45.0
+        },
+        {
+          "op": "record_report",
+          "holder": "captain",
+          "claim": "secret",
+          "truth": "T",
+          "source": "actor"
+        }
+      ]
+    }
+  ]
+}

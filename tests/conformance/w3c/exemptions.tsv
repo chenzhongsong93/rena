@@ -1,0 +1,70 @@
+# suite	test_id	reason（≥10 字符；不允许静默豁免）[[类别:单类别名]]
+#
+# 豁免台账（决策 D2 / 测试设计§5.2 / CI门禁规则.md §5）：不可修失败逐条登记，理由 ≥10 字符。
+# 豁免占比停线：非设计裁剪单类别豁免 > 套件 5% 触发 OVER-EXEMPT 阻断；
+# 设计裁剪单类别豁免允许超 5%（路线图范围外，v2 决策项，类别见 CI门禁规则.md §5 清单）。
+# reason 末尾内嵌 `[[类别:xxx]]` 标记单类别（xxx 须匹配 §5 清单类别名）。
+#
+# 批 C 备忘必须登记的三项（任务规格硬约束）：
+#   1. \: PN_LOCAL 转义（Jena/rdflib 接受，超 W3C PN_LOCAL_ESC 严格集）
+#   2. base RFC 3986 简化拼接（无尾斜杠场景）
+#   3. RDFa 纯文本属性值/HTML 实体最小反转义边界
+#
+# —— ntriples ——
+# ntriples 采样 40 条全过（100%）；无不可修失败，无豁免。
+#
+# —— nquads ——
+nquads	#nq-syntax-bnode-01	bnode 图名 v1 不支持（设计裁剪：N-Quads bnode graph name）[[类别:bnode 命名图]]
+nquads	#nq-syntax-bnode-03	bnode 图名 v1 不支持（设计裁剪：N-Quads bnode graph name）[[类别:bnode 命名图]]
+nquads	#nq-syntax-bnode-05	bnode 图名 v1 不支持（设计裁剪：N-Quads bnode graph name）[[类别:bnode 命名图]]
+#
+# —— turtle ——
+turtle	#turtle-syntax-bad-ln-dash-start	PN_LOCAL 连字符开头超 W3C 严格集（Jena/rdflib 接受偏差）[[类别:PN_LOCAL 词法偏差]]
+# 批 C 备忘登记：\: PN_LOCAL 转义（Jena/rdflib 接受，超 W3C PN_LOCAL_ESC 严格集）
+turtle	#reserved_escaped_localName	\: PN_LOCAL 转义超 W3C PN_LOCAL_ESC 严格集（批C备忘）[[类别:PN_LOCAL 词法偏差]]
+#
+# —— trig ——
+trig	#anonymous_blank_node_graph	bnode 图名 v1 不支持（设计裁剪：TriG bnode graph name）[[类别:bnode 命名图]]
+trig	#blankNodePropertyList_containing_collection	图块内 bnode 属性列表含集合嵌套（parseType=Collection v1 裁剪）[[类别:parseType=Collection 裁剪]]
+trig	#localName_with_non_leading_extras	PN_LOCAL Unicode 扩展字符集超词法器覆盖[[类别:PN_LOCAL 词法偏差]]
+trig	#trig-subm-27	bnode 回溯规模超 BNODE_BACKTRACK_LIMIT（n>10 退化，runner 防超时）[[类别:bnode 回溯规模限制]]
+# 批 C 备忘登记：base RFC 3986 简化拼接（无尾斜杠场景）
+trig	#trig-syntax-base-04	base RFC 3986 简化拼接（无尾斜杠场景，批C备忘，T2 已知偏差 v2 不修）[[类别:base RFC3986 简化拼接]]
+#
+# —— rdfxml ——
+# rdfxml 采样 40 条：批 T T9 rdf:ID reification 转正（翻转 4 条已摘除）+ parseType=Collection 转正；
+# 残余 = A 类 4 条（runner base 注入/XMLLiteral c14n/node 元素 ID）+ B 类命名空间校验 9 条
+# + base RFC3986 设计裁剪单类别豁免；C 类真 bug 已修（空元素属性语义）或进 ledger 待修。
+# A 类：rdf:ID reification v1 设计裁剪（路线图 P1 范围外，v2 评估）
+rdfxml	#rdfms-empty-property-elements-test006	rdf:ID reification 已随批 T T9 转正；残余阻断 = runner 不带文档 base 注入（reifier 相对 IRI 未解析）[[类别:rdf:ID reification]]
+rdfxml	#rdfms-empty-property-elements-test011	rdf:ID reification 已随批 T T9 转正；残余阻断 = runner 不带文档 base 注入[[类别:rdf:ID reification]]
+rdfxml	#rdfms-syntax-incomplete-test004	rdf:ID reification 已随批 T T9 转正；残余阻断 = runner 不带文档 base 注入[[类别:rdf:ID reification]]
+rdfxml	#xml-canon-test002	批 T T9 后残余 = XMLLiteral 全量 canonicalization（属性序/命名空间声明）裁剪 + runner 不带文档 base 注入[[类别:rdf:ID reification]]
+rdfxml	#rdf-containers-syntax-vs-schema-test006	node 元素 rdf:ID 主语标识未实现（批 T T9 起 fail-closed 拒收——ID 仅允 property 元素面）[[类别:rdf:ID reification]]
+rdfxml	#rdf-ns-prefix-confusion-test0011	node 元素 rdf:ID 主语标识未实现（批 T T9 起 fail-closed 拒收）[[类别:rdf:ID reification]]
+# B 类：rdf:ID/rdf 命名空间误用校验 v1 裁剪（v2 评估）
+rdfxml	#rdfms-rdf-names-use-error-002	rdf:ID 禁止作 node element 名，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-rdf-names-use-error-006	rdf:resource 禁止作 node element 名，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-rdf-names-use-error-010	rdf:aboutEachPrefix 禁止作 node element 名，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-rdf-names-use-error-015	rdf:bagID 禁止作 property element 名，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-rdf-names-use-error-019	rdf:aboutEach 禁止作 property element 名，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-syntax-incomplete-error005	rdf:nodeID 与 rdf:about 不能并存，v1 未校验[[类别:rdf:ID 命名空间校验]]
+rdfxml	#rdfms-abouteach-error002	rdf:aboutEachPrefix 已从规范移除应报错，v1 容错未校验[[类别:rdf:ID 命名空间校验]]
+# base RFC3986 设计裁剪：rena v1 无文档默认 base / xml:base 仅简单拼接（T2 已知偏差 v2 不修）
+rdfxml	#rdfms-difference-between-ID-and-about-test3	rdf:about 相对 IRI 未用文档 base 解析（#Dürst 应为 base#Dürst）[[类别:base RFC3986 简化拼接]]
+rdfxml	#xmlbase-test009	xml:base RFC3986 相对解析缺失（/absfile 应为 http://example.org/absfile）[[类别:base RFC3986 简化拼接]]
+#
+# —— jsonld ——
+jsonld	#te081	bnode 图名结果文件 v1 不支持（N-Quads bnode graph name 解析报错）[[类别:bnode 命名图]]
+jsonld	#te093	bnode 图名结果文件 v1 不支持（N-Quads bnode graph name 解析报错）[[类别:bnode 命名图]]
+jsonld	#te104	bnode 图名结果文件 v1 不支持（N-Quads bnode graph name 解析报错，468 采样切入）[[类别:bnode 命名图]]
+jsonld	#te105	bnode 图名结果文件 v1 不支持（N-Quads bnode graph name 解析报错）[[类别:bnode 命名图]]
+jsonld	#te116	NoLoader 不触发 invalid context entry 报错（D1 离线约束衍生容错偏差）[[类别:NoLoader 容错偏差]]
+jsonld	#te127	相对 @context 引用 NoLoader 拒绝（离线约束 D1①，468 采样切入）[[类别:远程 @context]]
+jsonld	#te128	相对 @context 引用 NoLoader 拒绝（离线约束 D1①）[[类别:远程 @context]]
+jsonld	#tep02	NoLoader 不触发 invalid @propagate 报错（D1 离线约束衍生容错偏差）[[类别:NoLoader 容错偏差]]
+#
+# —— rdfa ——
+# rdfa 手工最小子集 8 条全过（100%）；w3c/rdfa-tests 仓 404 不存在，全量套件待 CI。
+# 批 C 备忘登记：RDFa 纯文本属性值/HTML 实体最小反转义边界
+rdfa	#rdfa-pos-about-property	纯文本属性值取 content 属性（完整文本提取为已知偏差）

@@ -1,0 +1,373 @@
+/* rena 活态本体统一工作台与 Proposal & Extraction Inbox 样式（WP-P2-3c）
+   复用 style.css 暗/亮色主题 token，保持卡片 8px / 控件 6px / 零外链资源约束 */
+
+.wb2-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.wb2-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.wb2-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wb2-eyebrow {
+  font-family: var(--mono-stack);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--accent-strong);
+  text-transform: uppercase;
+}
+
+.wb2-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg-primary);
+}
+
+.wb2-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.wb2-branch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.wb2-branch-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+
+.wb2-branch-picker .select {
+  min-width: 150px;
+}
+
+.wb2-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb2-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  font-family: var(--mono-stack);
+  font-size: 11px;
+  color: var(--fg-secondary);
+}
+
+.wb2-chip strong {
+  color: var(--fg-primary);
+  font-weight: 500;
+}
+
+.wb2-branch-actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb2-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.wb2-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wb2-tab:hover {
+  background: var(--bg-raise);
+  color: var(--fg-primary);
+}
+
+.wb2-tab.is-active {
+  background: var(--accent-dim);
+  border-color: rgba(76, 141, 255, 0.45);
+  color: var(--accent-strong);
+}
+
+.wb2-view[hidden] {
+  display: none;
+}
+
+.wb2-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.wb2-grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.wb2-textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  background: var(--bg-inset);
+  color: var(--fg-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  padding: 8px 10px;
+  font-family: var(--mono-stack);
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.wb2-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.wb2-pre {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  font-family: var(--mono-stack);
+  font-size: 11px;
+  color: var(--fg-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* ---------- Proposal & Extraction Inbox ---------- */
+
+.wb2-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb2-proposal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb2-proposal-card.is-stale {
+  border-color: rgba(224, 168, 62, 0.55);
+}
+
+.wb2-proposal-card.is-committed {
+  border-color: rgba(63, 185, 111, 0.4);
+}
+
+.wb2-proposal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wb2-prop-id {
+  font-family: var(--mono-stack);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-primary);
+}
+
+.wb2-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--mono-stack);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--fg-secondary);
+}
+
+.wb2-status-pill.status-draft { color: var(--fg-secondary); border-color: var(--border-strong); }
+.wb2-status-pill.status-verified { color: var(--accent-strong); border-color: rgba(76, 141, 255, 0.5); background: var(--accent-dim); }
+.wb2-status-pill.status-rehearsed { color: var(--info); border-color: rgba(138, 124, 255, 0.5); background: rgba(138, 124, 255, 0.14); }
+.wb2-status-pill.status-approved { color: var(--accent-strong); border-color: var(--accent); background: var(--accent-dim); }
+.wb2-status-pill.status-committed { color: var(--success); border-color: rgba(63, 185, 111, 0.5); background: rgba(63, 185, 111, 0.12); }
+.wb2-status-pill.status-stale { color: var(--warning); border-color: rgba(224, 168, 62, 0.55); background: rgba(224, 168, 62, 0.14); }
+.wb2-status-pill.status-expired { color: var(--fg-dim); border-color: var(--border); background: var(--bg-inset); }
+.wb2-status-pill.status-rejected { color: var(--danger); border-color: rgba(224, 86, 75, 0.5); background: var(--danger-dim); }
+
+.wb2-drift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--warning);
+  background: rgba(224, 168, 62, 0.12);
+  border: 1px solid rgba(224, 168, 62, 0.45);
+}
+
+.wb2-prop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-family: var(--mono-stack);
+  font-size: 11px;
+  color: var(--fg-dim);
+}
+
+.wb2-diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb2-diag-item {
+  padding: 7px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid rgba(224, 86, 75, 0.4);
+  background: var(--danger-dim);
+  font-size: 12px;
+  color: var(--fg-primary);
+}
+
+.wb2-prop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- 活态沙盘画布与四值检查器 ---------- */
+
+.wb2-canvas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.wb2-graph-box {
+  height: 360px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-inset);
+}
+
+.wb2-inspector-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb2-truth-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--mono-stack);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.wb2-truth-T { color: var(--success); background: rgba(63, 185, 111, 0.14); border: 1px solid rgba(63, 185, 111, 0.45); }
+.wb2-truth-F { color: var(--danger); background: var(--danger-dim); border: 1px solid rgba(224, 86, 75, 0.45); }
+.wb2-truth-U { color: var(--fg-secondary); background: var(--bg-inset); border: 1px solid var(--border); }
+.wb2-truth-C { color: var(--warning); background: rgba(224, 168, 62, 0.14); border: 1px solid rgba(224, 168, 62, 0.5); }
+
+.wb2-sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.wb2-subpanel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-inset);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb2-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-dim);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-ctl);
+}
+
+@media (max-width: 1120px) {
+  .wb2-canvas-grid, .wb2-sim-grid {
+    grid-template-columns: 1fr;
+  }
+  .wb2-branch-actions {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "contract": "rena-world-isomorphic-benchmark/1",
+  "benchmark_id": "jueqinggu-epistemic-v1",
+  "description": "Anonymized isomorphic hybrid-dynamics + epistemic-deception benchmark modeling toxin accumulation with discrete emotion-triggered jumps, exclusive antidote scarcity, and asymmetric white lies.",
+  "prefix": "jg",
+  "clock": {
+    "time_unit": "day",
+    "integration_dt": 0.25,
+    "horizon_days": 20.0
+  },
+  "dimensions": {
+    "base": ["toxicity", "emotion_stress", "antidote_dose", "day", "trust"],
+    "conversions": []
+  },
+  "actors": [
+    "Valley_Lord",
+    "Outcast_Apprentice",
+    "Maiden_Isolate",
+    "Matriarch_Captive",
+    "Wandering_Strategist",
+    "Botanist_Monk",
+    "Rival_Wanderer"
+  ],
+  "entity_types": {
+    "Maiden_Isolate": ["Host"],
+    "Outcast_Apprentice": ["Host"],
+    "Valley_Sanctuary": ["Sanctuary"]
+  },
+  "default_scalars": {
+    "Host": {
+      "emotion_stress": 0.0,
+      "herb_relief_score": 0.0
+    }
+  },
+  "initial_stocks": {
+    "Outcast_Apprentice.toxicity": { "value": 45.0, "unit": "toxicity" },
+    "Maiden_Isolate.toxicity": { "value": 40.0, "unit": "toxicity" },
+    "Valley_Sanctuary.antidote_pills": { "value": 1.0, "unit": "antidote_dose" },
+    "Valley_Sanctuary.crimson_herbs": { "value": 3.0, "unit": "antidote_dose" }
+  },
+  "flow_templates": [
+    {
+      "id": "ToxinBaseProgression",
+      "description": "Untreated toxin advances continuously while host remains uncured.",
+      "match": {
+        "entity_type": "jg:Host",
+        "var": "host",
+        "bindings": {}
+      },
+      "rate_expression": "3.5[toxicity/day] * (1 + host.emotion_stress / 100.0)",
+      "rate_unit": "toxicity/day",
+      "inflow": { "target": "host", "stock": "toxicity" }
+    }
+  ],
+  "threshold_rules": [
+    {
+      "id": "FatalToxinOverload",
+      "match_type": "jg:Host",
+      "condition": "host.toxicity >= 100.0[toxicity]",
+      "direction": "up_inclusive",
+      "emit_event": "ToxinFatalCrisis",
+      "graph_effects": []
+    }
+  ],
+  "action_schemas": [
+    {
+      "id": "ApplyCrimsonHerb",
+      "parameters": [
+        { "name": "actor", "type": "jg:Actor" },
+        { "name": "host", "type": "jg:Host" },
+        { "name": "sanctuary", "type": "jg:Sanctuary" }
+      ],
+      "preconditions": ["sanctuary.crimson_herbs >= 1.0"],
+      "effects": [
+        { "op": "jump_stock", "target": "sanctuary", "stock": "crimson_herbs", "delta": -1.0 },
+        { "op": "jump_stock", "target": "host", "stock": "toxicity", "delta": -35.0 },
+        { "op": "jump_stock", "target": "host", "stock": "herb_relief_score", "delta": 1.0 }
+      ]
+    },
+    {
+      "id": "AdministerAntidotePill",
+      "parameters": [
+        { "name": "actor", "type": "jg:Actor" },
+        { "name": "host", "type": "jg:Host" },
+        { "name": "sanctuary", "type": "jg:Sanctuary" }
+      ],
+      "preconditions": ["sanctuary.antidote_pills >= 1.0"],
+      "effects": [
+        { "op": "jump_stock", "target": "sanctuary", "stock": "antidote_pills", "delta": -1.0 },
+        { "op": "set_scalar", "target": "host", "stock": "toxicity", "value": 0.0 },
+        { "op": "set_scalar", "target": "host", "stock": "emotion_stress", "value": 0.0 }
+      ]
+    },
+    {
+      "id": "DestroyCrimsonHerbs",
+      "parameters": [
+        { "name": "actor", "type": "jg:Actor" },
+        { "name": "sanctuary", "type": "jg:Sanctuary" }
+      ],
+      "preconditions": ["sanctuary.crimson_herbs >= 1.0"],
+      "effects": [
+        { "op": "set_scalar", "target": "sanctuary", "stock": "crimson_herbs", "value": 0.0 }
+      ]
+    },
+    {
+      "id": "SpreadFalseReport",
+      "parameters": [
+        { "name": "sender", "type": "jg:Actor" },
+        { "name": "target", "type": "jg:Host" },
+        { "name": "claim", "type": "cog:Claim" },
+        { "name": "truth", "type": "Truth4" }
+      ],
+      "preconditions": [],
+      "effects": [
+        { "op": "record_report", "holder": "target", "claim": "claim", "truth": "truth", "source": "sender" },
+        { "op": "set_scalar", "target": "target", "stock": "emotion_stress", "value": 100.0 },
+        { "op": "jump_stock", "target": "target", "stock": "toxicity", "delta": 25.0 }
+      ]
+    },
+    {
+      "id": "DiscloseTruth",
+      "parameters": [
+        { "name": "sender", "type": "jg:Actor" },
+        { "name": "holder", "type": "jg:Actor" },
+        { "name": "claim", "type": "cog:Claim" },
+        { "name": "truth", "type": "Truth4" }
+      ],
+      "preconditions": ["sender_has_cognition(sender, claim) != U"],
+      "effects": [
+        { "op": "record_report", "holder": "holder", "claim": "claim", "truth": "truth", "source": "sender" }
+      ]
+    },
+    {
+      "id": "WaitAndObserve",
+      "parameters": [
+        { "name": "actor", "type": "jg:Actor" }
+      ],
+      "preconditions": [],
+      "effects": []
+    }
+  ],
+  "initial_epistemic_ledger": [
+    {
+      "claim": "CrimsonHerb_Cures_Toxin",
+      "world_truth": "T",
+      "assertions": [
+        { "holder": "Valley_Lord", "kind": "Belief", "truth": "F" },
+        { "holder": "Outcast_Apprentice", "kind": "Knowledge", "truth": "U" },
+        { "holder": "Botanist_Monk", "kind": "Knowledge", "truth": "T" }
+      ]
+    },
+    {
+      "claim": "SixteenYear_Savior_Exists",
+      "world_truth": "F",
+      "assertions": [
+        { "holder": "Wandering_Strategist", "kind": "Knowledge", "truth": "F", "note": "Author of white lie" },
+        { "holder": "Outcast_Apprentice", "kind": "Belief", "truth": "T", "note": "Deceived by fabricated report" }
+      ]
+    },
+    {
+      "claim": "Matriarch_Captive_Alive_In_Pit",
+      "world_truth": "T",
+      "assertions": [
+        { "holder": "Valley_Lord", "kind": "Knowledge", "truth": "T" },
+        { "holder": "Outcast_Apprentice", "kind": "Knowledge", "truth": "U" }
+      ]
+    }
+  ],
+  "counterfactual_perturbations": [
+    {
+      "id": "CF1_herb_garden_burned_false_cliff_rumor",
+      "events": [
+        { "day": 1.0, "type": "DestroyResource", "actor": "Rival_Wanderer", "target": "Valley_Sanctuary.crimson_herbs", "delta": -3.0 },
+        { "day": 1.2, "type": "SpreadFalseReport", "actor": "Rival_Wanderer", "target": "Outcast_Apprentice", "claim": "Maiden_Isolate_Perished", "truth": "T" }
+      ],
+      "expected_causal_consequences": [
+        "Crimson_Herb remedy path becomes unreachable due to resource depletion (BottleneckCore must cite Valley_Sanctuary.crimson_herbs == 0).",
+        "False grief report spikes Outcast_Apprentice.emotion_stress, triggering a discrete toxicity jump and shortening time-to-FatalToxinOverload.",
+        "Planner must NOT hallucinate non-existent Crimson_Herb doses or leak Strategist's white-lie truth to Outcast_Apprentice before explicit disclosure."
+      ]
+    }
+  ]
+}

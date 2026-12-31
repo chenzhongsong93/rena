@@ -1,0 +1,7 @@
+# 批 AJ：npm 产物不入库（scripts/ag-wasm-smoke.sh 从源码构建后拷入）
+pkg/
+# Node 本地安装/测试副产物
+node_modules/
+*.log
+# 批 AM（ADR-AM2）：npm pack 产物不入库（dry-run 闭环用后即弃；真实发布由用户执行）
+*.tgz

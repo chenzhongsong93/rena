@@ -1,0 +1,48 @@
+@prefix ex:  <http://example.org/par#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 1. eq-rep（sameAs 传播）
+ex:A owl:sameAs ex:B .
+ex:A ex:p1 ex:X .
+
+# 2. prp-inv1（inverseOf）
+ex:q owl:inverseOf ex:qInv .
+ex:S1 ex:q ex:O1 .
+
+# 3. prp-symp（SymmetricProperty）
+ex:sym a owl:SymmetricProperty .
+ex:S2 ex:sym ex:O2 .
+
+# 4. prp-spo2（propertyChainAxiom —— Jena Mini 文档化缺口，不对称注册表面）
+ex:chain owl:propertyChainAxiom ( ex:c1 ex:c2 ) .
+ex:S3 ex:c1 ex:M3 . ex:M3 ex:c2 ex:O3 .
+
+# 5. cls-int（intersectionOf）
+ex:ICI owl:intersectionOf ( ex:IC1 ex:IC2 ) .
+ex:I5 rdf:type ex:IC1, ex:IC2 .
+
+# 6. cls-hv1（hasValue）
+ex:HC a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty ex:hp ; owl:hasValue ex:HV ] .
+ex:I6 ex:hp ex:HV .
+
+# 7. cls-svf1（someValuesFrom）
+ex:SC a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty ex:sp ; owl:someValuesFrom ex:STC ] .
+ex:I7 ex:sp ex:V7 . ex:V7 rdf:type ex:STC .
+
+# 8. cls-uni（unionOf）
+ex:UC owl:unionOf ( ex:U1 ex:U2 ) .
+ex:I8 rdf:type ex:U1 .
+
+# 9. prp-dom（domain）
+ex:dp rdfs:domain ex:DC .
+ex:I9 ex:dp ex:V9 .
+
+# 10. prp-rng（range）
+ex:rp rdfs:range ex:RC .
+ex:I10 ex:rp ex:V10 .
+
+# 数值派生面（值空间归一臂触发锚）：dt 规则不属十族，走数据面既有字面量词法分歧
+ex:N1 ex:num "01"^^xsd:integer .

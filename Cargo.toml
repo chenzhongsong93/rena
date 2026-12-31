@@ -1,0 +1,83 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rena-rdf",
+    "crates/rena-sparql",
+    "crates/rena-shacl",
+    "crates/rena-owl",
+    "crates/rena-storage",
+    "crates/rena-fuseki",
+    "crates/rena-server",
+    "crates/rena-action",
+    "crates/rena-oag",
+    "crates/rena-neurosym",
+    "crates/rena-world-spi",
+    "crates/rena-world-kernel",
+    "crates/rena-world-store-mem",
+    "crates/rena-world-store-rdf",
+    "crates/rena-dynamics-ode",
+    "crates/rena-world-epistemic",
+    "crates/rena-world-planner",
+    "crates/rena-world-policy",
+    "crates/rena-world-compiler",
+    "crates/rena-world-api",
+    "crates/rena-wasm",
+    "crates/rena",
+    "crates/rena-agent-sdk",
+    "crates/rena-plugin-spi",
+    "crates/rena-apiserver",
+    "crates/rena-lo-spi",
+    "crates/rena-lo-ops",
+    "crates/rena-lo-engine",
+    "crates/rena-lo-ledger",
+    "crates/rena-lo-evolve",
+    "crates/rena-lo-verify",
+    "crates/rena-plugin-lo",
+    "crates/rena-world-policy-llm",
+]
+
+[workspace.package]
+version = "0.12.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# 共享依赖版本在此统一（本阶段为空，后续按需加）
+
+# 批 AJ（ADR-AJ3）：嵌入式 SDK 体积优化档——rena-wasm wasm32 产物专用，
+# 不影响 release/dev 等既有 profile（继承 release 全参仅覆写五键）。
+# 构建：cargo build -p rena-wasm --target wasm32-unknown-unknown --profile wasm-release
+# 实测对比见 docs/ledger/batchAJ-embedded-sdk.md（目标不设硬线，如实记录）。
+# 2026-08-31 运维治理（target 累积 166GB 实测后）：dev/test 工件体积——
+# debug = "line-tables-only"（保留 panic backtrace 行号，剥变量级调试信息；
+# agent 驱动工作流无断点调试消费面；profile.test 继承 dev 同样受益）。
+# 需要完整调试信息时临时覆盖：RUSTFLAGS="-Cdebuginfo=2" cargo build。
+# 体积大头另有：多月 debug/release/wasm/criterion 工件累积 + 宿主双工具链
+#（gnu+msvc 各一套指纹共存 target/debug/deps）——周期清理走 make clean-heavy。
+[profile.dev]
+debug = "line-tables-only"
+
+# Optimize full executable SHA-256 checks without changing the startup budget.
+[profile.dev.package.sha2]
+opt-level = 3
+
+# Optimize storage-owned lookup/encoding loops while retaining all development
+# guards, WAL durability and the original causal execution deadlines.
+[profile.dev.package.rena-storage]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true
+
+# Optimize JSON's dependency-owned scanning loops; retain development guards.
+[profile.dev.package.serde_json]
+opt-level = 3
+debug-assertions = true
+overflow-checks = true
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z" # 体积优先（"s" 次之；与 LTO/单 CGU 叠加为 wasm 常规压缩组合）
+lto = true
+codegen-units = 1
+panic = "abort" # SDK 单请求无状态形态：panic 不跨 wasm 边界恢复，换体积
+strip = true

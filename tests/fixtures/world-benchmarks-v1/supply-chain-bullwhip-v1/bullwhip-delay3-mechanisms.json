@@ -1,0 +1,222 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "supply-chain-bullwhip-delay3-v1",
+  "dimensions": {
+    "base": ["unit", "day"],
+    "conversions": [],
+    "property_units": {
+      "inventory": "unit",
+      "desired_inventory": "unit",
+      "demand_rate": "unit/day",
+      "base_rate": "unit/day",
+      "adj_time": "day",
+      "ship_delay": "day"
+    }
+  },
+  "clock": {
+    "time_unit": "day",
+    "integration_dt": 0.1,
+    "horizon_days": 12.0
+  },
+  "lookup_tables": [
+    {
+      "id": "backlog_urgency",
+      "points": [
+        [0.0, 0.5],
+        [15.0, 1.0],
+        [45.0, 1.8]
+      ],
+      "input_unit": "unit/day",
+      "output_unit": "1"
+    }
+  ],
+  "aux_formulas": [
+    {
+      "id": "retailer_order_rate",
+      "match_type": "sc:Retailer",
+      "var": "e",
+      "bindings": {
+        "factory_up": "?e -> sc:orderedFrom"
+      },
+      "expression": "max(0.0[unit/day], e.demand_rate + (e.desired_inventory - e.inventory) / e.adj_time)",
+      "unit": "unit/day",
+      "equation_spec": {
+        "kind": "calibrated",
+        "expr": "max(0.0[unit/day], e.demand_rate + (e.desired_inventory - e.inventory) / e.adj_time)",
+        "calibration": "measured",
+        "provenance": "Sterman Ch.17 anchor-and-adjustment heuristic",
+        "sensitivity_band": [0.5, 2.0]
+      }
+    },
+    {
+      "id": "downstream_orders_total",
+      "match_type": "sc:Distributor",
+      "var": "e",
+      "bindings": {
+        "clients": "?e <- sc:orderedFrom"
+      },
+      "expression": "sum(clients.demand_rate) + sum(clients.desired_inventory - clients.inventory) / 1.0[day]",
+      "unit": "unit/day"
+    },
+    {
+      "id": "distributor_order_rate",
+      "match_type": "sc:Distributor",
+      "var": "e",
+      "bindings": {
+        "clients": "?e <- sc:orderedFrom"
+      },
+      "expression": "max(0.0[unit/day], aux.downstream_orders_total + (e.desired_inventory - e.inventory) / e.adj_time)",
+      "unit": "unit/day",
+      "equation_spec": {
+        "kind": "calibrated",
+        "expr": "max(0.0[unit/day], aux.downstream_orders_total + (e.desired_inventory - e.inventory) / e.adj_time)",
+        "calibration": "expert"
+      }
+    }
+  ],
+  "delay_chains": [
+    {
+      "id": "dist_order_obs",
+      "order": 1,
+      "input_expression": "aux.retailer_order_rate",
+      "delay_time_expression": "0.25[day]",
+      "initial_output_expression": "10.0[unit/day]",
+      "unit": "unit/day"
+    },
+    {
+      "id": "factory_order_obs",
+      "order": 1,
+      "input_expression": "aux.distributor_order_rate",
+      "delay_time_expression": "0.25[day]",
+      "initial_output_expression": "10.0[unit/day]",
+      "unit": "unit/day"
+    },
+    {
+      "id": "dist_to_retail_ship",
+      "order": 3,
+      "match_type": "sc:Distributor",
+      "var": "d",
+      "input_expression": "min(d.inventory / 0.5[day], aux.retailer_order_rate)",
+      "delay_time_expression": "2.0[day]",
+      "initial_output_expression": "10.0[unit/day]",
+      "unit": "unit/day"
+    },
+    {
+      "id": "factory_to_dist_ship",
+      "order": 3,
+      "input_expression": "aux.distributor_order_rate",
+      "delay_time_expression": "2.0[day]",
+      "initial_output_expression": "10.0[unit/day]",
+      "unit": "unit/day"
+    }
+  ],
+  "stock_boundaries": [
+    {
+      "entity_type": "sc:Echelon",
+      "stock": "inventory",
+      "min": 0.0,
+      "max": 1000.0,
+      "kind": "depletion_or_saturation"
+    }
+  ],
+  "flow_templates": [
+    {
+      "id": "RetailDemandDrain",
+      "description": "Retailer loses inventory to end customer demand",
+      "match": {
+        "entity_type": "sc:Retailer",
+        "var": "r",
+        "bindings": {
+          "sup": "?r -> sc:orderedFrom"
+        },
+        "required_properties": {
+          "sc:desired_inventory": "30.0"
+        }
+      },
+      "active_when": "r.inventory > 0.0[unit]",
+      "rate_expression": "r.demand_rate * lookup(\"backlog_urgency\", r.demand_rate)",
+      "rate_unit": "unit/day",
+      "outflow": { "target": "r", "stock": "inventory" },
+      "inflow": null
+    },
+    {
+      "id": "DistributorDispatchOutflow",
+      "description": "Distributor dispatches ordered stock into the transit pipeline",
+      "match": {
+        "entity_type": "sc:Distributor",
+        "var": "d",
+        "required_properties": {
+          "sc:desired_inventory": "60.0"
+        }
+      },
+      "active_when": "d.inventory > 0.0[unit]",
+      "rate_expression": "min(d.inventory / 0.5[day], aux.retailer_order_rate)",
+      "rate_unit": "unit/day",
+      "outflow": { "target": "d", "stock": "inventory" },
+      "inflow": null
+    },
+    {
+      "id": "RetailReceiptInflow",
+      "description": "Retailer receives Erlang-3 delayed shipments from Distributor",
+      "match": {
+        "entity_type": "sc:Retailer",
+        "var": "r",
+        "bindings": {
+          "dist": "?r -> sc:orderedFrom"
+        },
+        "required_properties": {
+          "sc:desired_inventory": "30.0"
+        }
+      },
+      "rate_expression": "delay.dist_to_retail_ship",
+      "rate_unit": "unit/day",
+      "outflow": null,
+      "inflow": { "target": "r", "stock": "inventory" }
+    },
+    {
+      "id": "FactoryDispatchOutflow",
+      "description": "Factory dispatches replenishment stock into pipeline toward Distributor",
+      "match": {
+        "entity_type": "sc:Distributor",
+        "var": "d",
+        "bindings": {
+          "fac": "?d -> sc:orderedFrom"
+        },
+        "required_properties": {
+          "sc:desired_inventory": "60.0"
+        }
+      },
+      "active_when": "fac.inventory > 0.0[unit]",
+      "rate_expression": "min(fac.inventory / 0.5[day], aux.distributor_order_rate)",
+      "rate_unit": "unit/day",
+      "outflow": { "target": "fac", "stock": "inventory" },
+      "inflow": null
+    },
+    {
+      "id": "DistributorReceiptInflow",
+      "description": "Distributor receives Erlang-3 delayed replenishment from Factory",
+      "match": {
+        "entity_type": "sc:Distributor",
+        "var": "d",
+        "bindings": {
+          "clients": "?d <- sc:orderedFrom",
+          "fac": "?d -> sc:orderedFrom"
+        },
+        "required_properties": {
+          "sc:desired_inventory": "60.0"
+        }
+      },
+      "rate_expression": "delay.factory_to_dist_ship",
+      "rate_unit": "unit/day",
+      "outflow": null,
+      "inflow": { "target": "d", "stock": "inventory" },
+      "equation_spec": {
+        "kind": "calibrated",
+        "expr": "delay.factory_to_dist_ship",
+        "calibration": "archetype_default"
+      }
+    }
+  ],
+  "threshold_rules": [],
+  "action_schemas": []
+}

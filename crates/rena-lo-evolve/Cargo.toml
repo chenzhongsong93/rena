@@ -1,0 +1,26 @@
+[package]
+name = "rena-lo-evolve"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Pure synchronous unified Living Ontology L2 evolution micro-kernel: LoRefStore, HybridClock, SolverRegistry, and hybrid ODE+discrete CAS orchestration"
+
+[dependencies]
+rena-dynamics-ode = { path = "../rena-dynamics-ode" }
+rena-lo-engine = { path = "../rena-lo-engine" }
+rena-lo-ledger = { path = "../rena-lo-ledger" }
+rena-lo-ops = { path = "../rena-lo-ops" }
+rena-lo-spi = { path = "../rena-lo-spi" }
+rena-lo-verify = { path = "../rena-lo-verify" }
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+rena-world-kernel = { path = "../rena-world-kernel" }
+rena-world-planner = { path = "../rena-world-planner" }
+rena-world-spi = { path = "../rena-world-spi" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"

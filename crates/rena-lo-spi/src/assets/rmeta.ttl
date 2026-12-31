@@ -1,0 +1,60 @@
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+
+<https://rena.xingdongweitu.com/meta> a owl:Ontology ;
+    owl:versionInfo "2.0.0" .
+
+# M1 认知主体与 Belnap 四值信念（基于 RDF 1.2 Reifier，7 词项）
+rmeta:Perspective a owl:Class .
+rmeta:Belief      a owl:Class .
+rmeta:holder      a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain rmeta:Belief ; rdfs:range rmeta:Perspective .
+rmeta:truthValue  a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain rmeta:Belief ; rdfs:range rmeta:Truth4 .
+rmeta:source      a owl:ObjectProperty ; rdfs:domain rmeta:Belief ; rdfs:range rmeta:Perspective .
+rmeta:Truth4      a owl:Class ; owl:oneOf ( rmeta:True rmeta:False rmeta:Unknown rmeta:Conflict ) .
+rmeta:worldTruth  a owl:ObjectProperty ; rdfs:range rmeta:Truth4 .
+
+# M2 可选拓扑曝光传播（非 RLS 访问控制；显式约束 domain 为 rmeta:Perspective，6 词项）
+rmeta:exposure    a owl:ObjectProperty ; rdfs:domain rmeta:Perspective .
+rmeta:coPresence  a owl:ObjectProperty ; rdfs:subPropertyOf rmeta:exposure ; rdfs:domain rmeta:Perspective .
+rmeta:channel     a owl:ObjectProperty ; rdfs:subPropertyOf rmeta:exposure ; rdfs:domain rmeta:Perspective .
+rmeta:membership  a owl:ObjectProperty ; rdfs:subPropertyOf rmeta:exposure ; rdfs:domain rmeta:Perspective .
+rmeta:maxFanout   a owl:AnnotationProperty ; rdfs:range xsd:nonNegativeInteger .
+rmeta:bridgeable  a owl:AnnotationProperty ; rdfs:range xsd:boolean .
+
+# M3 未决候选槽与条件坍缩（7 词项；保留通用 rmeta:keepOpen 最小存活下限）
+rmeta:Open           a owl:Class .
+rmeta:about          a owl:ObjectProperty ; rdfs:domain rmeta:Open .
+rmeta:onProperty     a owl:ObjectProperty ; rdfs:domain rmeta:Open ; rdfs:range rdf:Property .
+rmeta:candidate      a owl:ObjectProperty ; rdfs:domain rmeta:Open .
+rmeta:collapseGuard  a owl:ObjectProperty ; rdfs:domain rmeta:Open ; rdfs:range sh:NodeShape .
+rmeta:keepOpen       a owl:DatatypeProperty ; rdfs:domain rmeta:Open ; rdfs:range xsd:nonNegativeInteger .
+rmeta:entangledWith  a owl:ObjectProperty ; rdfs:domain rmeta:Open .
+
+# M4 显著度权重、游标陈旧度窗口与通用信号顶层属性（3 词项）
+rmeta:salience        a owl:AnnotationProperty ; rdfs:range xsd:decimal .
+rmeta:stalenessWindow a owl:AnnotationProperty ; rdfs:range xsd:nonNegativeInteger .
+rmeta:signal          a owl:ObjectProperty .
+
+# M5 视角化断言重分类许可注解（1 词项）
+rmeta:perspectival   a owl:AnnotationProperty ; rdfs:range xsd:boolean .
+
+# M6 正交双轴：离散演进游标（cursor）与不可变 Schema 纪元（Epoch）（6 词项）
+rmeta:cursor     a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+rmeta:Epoch      a owl:Class .
+rmeta:inEpoch    a owl:ObjectProperty ; rdfs:range rmeta:Epoch .
+rmeta:validFrom  a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+rmeta:validUntil a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger .
+rmeta:supersedes a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasRevisionOf .
+
+# W3C SPARQL 1.2 RL 规则节点载体（6 词项）
+rmeta:RuleSet   a owl:Class .
+rmeta:prologue  a owl:DatatypeProperty ; rdfs:domain rmeta:RuleSet ; rdfs:range rmeta:SRLText .
+rmeta:Rule      a owl:Class .
+rmeta:inRuleSet a owl:ObjectProperty ; rdfs:domain rmeta:Rule ; rdfs:range rmeta:RuleSet .
+rmeta:srl       a owl:DatatypeProperty ; rdfs:domain rmeta:Rule ; rdfs:range rmeta:SRLText .
+rmeta:SRLText   a owl:Datatype .

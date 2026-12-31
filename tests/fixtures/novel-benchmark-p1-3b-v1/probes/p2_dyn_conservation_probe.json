@@ -1,0 +1,105 @@
+{
+  "schema_version": "rena-p2-dyn-conservation-probe/1",
+  "dataset": "p2_dyn_conservation_probe",
+  "base_ns": "http://example.org/p2_dyn_probe#",
+  "prefix": "p2d",
+  "advance_horizon": 10.0,
+  "expected_conserved_total": 120.0,
+  "min_events_fired": 2,
+  "tol": 0.0001,
+  "conservation_sparql": "PREFIX p2d: <http://example.org/p2_dyn_probe#> SELECT ?s ?v WHERE { ?s p2d:mass ?v . }",
+  "turtle": "@prefix p2d: <http://example.org/p2_dyn_probe#> .\n@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\np2d:TankSource a p2d:Source ;\n  p2d:status p2d:Normal ;\n  p2d:mass \"100.0\"^^xsd:double .\n\np2d:TankBuffer a p2d:Buffer ;\n  p2d:status p2d:Normal ;\n  p2d:mass \"20.0\"^^xsd:double .\n\np2d:TankSink a p2d:Sink ;\n  p2d:status p2d:Normal ;\n  p2d:mass \"0.0\"^^xsd:double .\n\np2d:LineGravity a p2d:Conduit ;\n  p2d:status p2d:Active ;\n  p2d:from p2d:TankSource ;\n  p2d:to p2d:TankBuffer ;\n  p2d:transfer_rate \"4.0\"^^xsd:double .\n\np2d:LinePump a p2d:Pump ;\n  p2d:status p2d:Active ;\n  p2d:from p2d:TankBuffer ;\n  p2d:to p2d:TankSink ;\n  p2d:transfer_rate \"2.0\"^^xsd:double .\n\np2d:LineRecycle a p2d:Valve ;\n  p2d:status p2d:Active ;\n  p2d:from p2d:TankSink ;\n  p2d:to p2d:TankSource ;\n  p2d:transfer_rate \"1.0\"^^xsd:double .\n",
+  "mechanisms": {
+    "contract": "rena-world-mechanisms/1",
+    "benchmark_id": "p2_dyn_conservation_probe",
+    "dimensions": {
+      "base": ["kg", "hour"],
+      "conversions": [],
+      "property_units": {
+        "mass": "kg",
+        "transfer_rate": "kg/hour"
+      }
+    },
+    "clock": {
+      "time_unit": "hour",
+      "integration_dt": 0.1,
+      "horizon_days": 20.0
+    },
+    "flow_templates": [
+      {
+        "id": "GravityTransfer",
+        "description": "Gravity conduit transfers mass from Source tank to Buffer tank",
+        "match": {
+          "entity_type": "p2d:Conduit",
+          "required_status": "p2d:Active",
+          "bindings": {
+            "from": "?conduit -> p2d:from",
+            "to": "?conduit -> p2d:to"
+          }
+        },
+        "active_when": "from.mass > 0.0[kg]",
+        "rate_expression": "conduit.transfer_rate",
+        "rate_unit": "kg/hour",
+        "outflow": { "target": "from", "stock": "mass" },
+        "inflow": { "target": "to", "stock": "mass" }
+      },
+      {
+        "id": "ForcedPumpTransfer",
+        "description": "Mechanical pump transfers mass from Buffer tank to Sink tank",
+        "match": {
+          "entity_type": "p2d:Pump",
+          "required_status": "p2d:Active",
+          "bindings": {
+            "from": "?pump -> p2d:from",
+            "to": "?pump -> p2d:to"
+          }
+        },
+        "active_when": "from.mass > 0.0[kg]",
+        "rate_expression": "pump.transfer_rate",
+        "rate_unit": "kg/hour",
+        "outflow": { "target": "from", "stock": "mass" },
+        "inflow": { "target": "to", "stock": "mass" }
+      },
+      {
+        "id": "ClosedLoopReturn",
+        "description": "Return valve recycles mass from Sink tank back to Source tank",
+        "match": {
+          "entity_type": "p2d:Valve",
+          "required_status": "p2d:Active",
+          "bindings": {
+            "from": "?valve -> p2d:from",
+            "to": "?valve -> p2d:to"
+          }
+        },
+        "active_when": "from.mass > 0.0[kg]",
+        "rate_expression": "valve.transfer_rate",
+        "rate_unit": "kg/hour",
+        "outflow": { "target": "from", "stock": "mass" },
+        "inflow": { "target": "to", "stock": "mass" }
+      }
+    ],
+    "threshold_rules": [
+      {
+        "id": "BufferHighMark",
+        "match_type": "p2d:Buffer",
+        "condition": "buffer.mass >= 28.0[kg]",
+        "direction": "up_inclusive",
+        "emit_event": "BufferHighReached",
+        "graph_effects": [
+          { "op": "set_property", "target": "buffer", "predicate": "status", "value": "p2d:HighFill" }
+        ]
+      },
+      {
+        "id": "SourceLowMark",
+        "match_type": "p2d:Source",
+        "condition": "source.mass <= 80.0[kg]",
+        "direction": "down_inclusive",
+        "emit_event": "SourceReserveLow",
+        "graph_effects": [
+          { "op": "set_property", "target": "source", "predicate": "status", "value": "p2d:LowReserve" }
+        ]
+      }
+    ],
+    "action_schemas": []
+  }
+}

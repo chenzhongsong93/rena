@@ -1,0 +1,430 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "rpg_starport_v1",
+  "dimensions": {
+    "base": [
+      "coin",
+      "day",
+      "rep"
+    ],
+    "conversions": [],
+    "property_units": {
+      "gold": "coin",
+      "reputation": "rep"
+    }
+  },
+  "clock": {
+    "time_unit": "day",
+    "integration_dt": 0.25,
+    "horizon_days": 20.0
+  },
+  "flow_templates": [
+    {
+      "id": "guild_affinity_drift",
+      "description": "Guild affinity drifts positively once sponsored past threshold and decays when neglected",
+      "match": {
+        "entity_type": "rpg:GuildOfficer",
+        "var": "npc",
+        "required_status": null,
+        "bindings": {}
+      },
+      "active_when": null,
+      "rate_expression": "if_else(npc.reputation >= 65.0[rep], 5.0[rep/day], -2.0[rep/day])",
+      "rate_unit": "rep/day",
+      "outflow": null,
+      "inflow": {
+        "target": "npc",
+        "stock": "rpg:reputation"
+      }
+    }
+  ],
+  "threshold_rules": [
+    {
+      "id": "GuildAllianceThreshold",
+      "match_type": "rpg:GuildOfficer",
+      "condition": "npc.reputation >= 80.0[rep]",
+      "direction": "up_inclusive",
+      "emit_event": "guild_alliance_ending",
+      "graph_effects": [
+        {
+          "op": "set_property",
+          "target": "self",
+          "predicate": "rpg:status",
+          "value": "rpg:Allied"
+        }
+      ]
+    },
+    {
+      "id": "GuildEstrangedThreshold",
+      "match_type": "rpg:GuildOfficer",
+      "condition": "npc.reputation <= 20.0[rep]",
+      "direction": "down_inclusive",
+      "emit_event": "guild_hostile_ending",
+      "graph_effects": [
+        {
+          "op": "set_property",
+          "target": "self",
+          "predicate": "rpg:status",
+          "value": "rpg:Hostile"
+        }
+      ]
+    }
+  ],
+  "action_schemas": [
+    {
+      "id": "SponsorGuildTrade",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "officer",
+          "type": "rpg:GuildOfficer"
+        },
+        {
+          "name": "amount",
+          "type": "double",
+          "unit": "coin",
+          "domain": {
+            "values": [
+              20.0,
+              40.0
+            ]
+          }
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == officer.atLocation",
+        "actor.gold >= amount"
+      ],
+      "effects": [
+        {
+          "op": "jump_stock",
+          "target": "actor",
+          "stock": "gold",
+          "delta": null,
+          "delta_param": "amount",
+          "delta_factor": -1.0
+        },
+        {
+          "op": "jump_stock",
+          "target": "officer",
+          "stock": "reputation",
+          "delta": null,
+          "delta_param": "amount",
+          "delta_factor": 0.5
+        },
+        {
+          "op": "record_report",
+          "holder": "officer",
+          "claim": "rpg:HeroSponsoredGuild",
+          "truth": "T",
+          "source": "actor"
+        }
+      ]
+    },
+    {
+      "id": "DeliverCharterToRebels",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "captain",
+          "type": "rpg:RebelOfficer"
+        },
+        {
+          "name": "secret",
+          "type": "rpg:Secret"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == captain.atLocation",
+        "actor_holds_claim(actor, secret) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "captain",
+          "predicate": "rpg:status",
+          "value": "rpg:Allied"
+        },
+        {
+          "op": "jump_stock",
+          "target": "captain",
+          "stock": "reputation",
+          "delta": 45.0,
+          "delta_param": null,
+          "delta_factor": null
+        },
+        {
+          "op": "record_report",
+          "holder": "captain",
+          "claim": "secret",
+          "truth": "T",
+          "source": "actor"
+        }
+      ]
+    },
+    {
+      "id": "MoveThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "door",
+          "type": "rpg:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == rpg:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "rpg:atLocation",
+          "value": "door.toLocation"
+        }
+      ]
+    },
+    {
+      "id": "MoveBackThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "door",
+          "type": "rpg:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.toLocation",
+        "door.bidirectional == rpg:True",
+        "door.lockState == rpg:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "rpg:atLocation",
+          "value": "door.fromLocation"
+        }
+      ]
+    },
+    {
+      "id": "PickUpItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "item",
+          "type": "rpg:Item"
+        }
+      ],
+      "preconditions": [
+        "item.atLocation == actor.atLocation",
+        "item.owner == rpg:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "rpg:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "rpg:atLocation",
+          "value": "rpg:Carried"
+        }
+      ]
+    },
+    {
+      "id": "CombineItems",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "item_a",
+          "type": "rpg:Item"
+        },
+        {
+          "name": "item_b",
+          "type": "rpg:Item"
+        },
+        {
+          "name": "result",
+          "type": "rpg:Item"
+        }
+      ],
+      "preconditions": [
+        "item_a.owner == actor",
+        "item_b.owner == actor",
+        "item_a.combinesWith == item_b",
+        "item_a.combinesInto == result",
+        "result.owner == rpg:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "rpg:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "rpg:atLocation",
+          "value": "rpg:Carried"
+        },
+        {
+          "op": "set_property",
+          "target": "item_a",
+          "predicate": "rpg:owner",
+          "value": "rpg:Consumed"
+        },
+        {
+          "op": "set_property",
+          "target": "item_b",
+          "predicate": "rpg:owner",
+          "value": "rpg:Consumed"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "door",
+          "type": "rpg:Door"
+        },
+        {
+          "name": "item",
+          "type": "rpg:Item"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == rpg:Locked",
+        "door.requiredKey == item",
+        "item.owner == actor"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "rpg:lockState",
+          "value": "rpg:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithClaim",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "door",
+          "type": "rpg:Door"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == rpg:Locked",
+        "door.requiredClaim == claim",
+        "actor_holds_claim(actor, claim) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "rpg:lockState",
+          "value": "rpg:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "InspectClue",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "clue",
+          "type": "rpg:Clue"
+        }
+      ],
+      "preconditions": [
+        "clue.atLocation == actor.atLocation",
+        "actor_holds_claim(actor, clue) != C"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "actor",
+          "claim": "clue",
+          "truth": "clue.discoverableTruth",
+          "source": "clue"
+        }
+      ]
+    },
+    {
+      "id": "ShareClaim",
+      "parameters": [
+        {
+          "name": "sender",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "recipient",
+          "type": "rpg:Actor"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        },
+        {
+          "name": "truth",
+          "type": "Truth4"
+        }
+      ],
+      "preconditions": [
+        "sender != recipient",
+        "actor_holds_claim(sender, claim) == truth"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "recipient",
+          "claim": "claim",
+          "truth": "truth",
+          "source": "sender"
+        }
+      ]
+    }
+  ]
+}

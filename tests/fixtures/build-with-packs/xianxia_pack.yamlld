@@ -1,0 +1,41 @@
+"@context":
+  rmeta: https://rena.xingdongweitu.com/meta#
+  rdfs:  http://www.w3.org/2000/01/rdf-schema#
+  owl:   http://www.w3.org/2002/07/owl#
+  sh:    http://www.w3.org/ns/shacl#
+  xsd:   http://www.w3.org/2001/XMLSchema#
+  x:     https://example.org/ns/xianxia#
+  subClassOf:    { "@id": rdfs:subClassOf,    "@type": "@id" }
+  subPropertyOf: { "@id": rdfs:subPropertyOf, "@type": "@id" }
+  domain:        { "@id": rdfs:domain,        "@type": "@id" }
+  salience:      { "@id": rmeta:salience,     "@type": xsd:decimal }
+  validFrom:     { "@id": rmeta:validFrom,    "@type": xsd:nonNegativeInteger }
+  inRuleSet:     { "@id": rmeta:inRuleSet,    "@type": "@id" }
+  prologue:      { "@id": rmeta:prologue,     "@type": rmeta:SRLText }
+  srl:           { "@id": rmeta:srl,          "@type": rmeta:SRLText }
+"@graph":
+  - { "@id": x:Cultivator, subClassOf: rmeta:Perspective }
+  - { "@id": x:Observer,   subClassOf: rmeta:Perspective }
+  - { "@id": x:atPavilion, subPropertyOf: rmeta:coPresence, domain: x:Cultivator }
+  - { "@id": x:voiceSend,  subPropertyOf: rmeta:channel,    domain: x:Cultivator }
+  - { "@id": x:inSect,     subPropertyOf: rmeta:membership, domain: x:Cultivator }
+  - { "@id": x:PsychTension, subPropertyOf: rmeta:signal }
+  - { "@id": x:Dilemma,      subPropertyOf: x:PsychTension, salience: "0.90" }
+  - { "@id": x:Crisis,       subPropertyOf: rmeta:signal }
+  - { "@id": x:SecretLeak,   subPropertyOf: x:Crisis,       salience: "0.85" }
+  - "@id": x:XianxiaRuleSet
+    "@type": rmeta:RuleSet
+    prologue: |-
+      PREFIX x: <https://example.org/ns/xianxia#>
+      PREFIX rmeta: <https://rena.xingdongweitu.com/meta#>
+      PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+  - "@id": x:RuleSecretLeak
+    "@type": rmeta:Rule
+    inRuleSet: x:XianxiaRuleSet
+    validFrom: 0
+    srl: |-
+      RULE { ?a x:SecretLeak ?b } WHERE {
+        ?a x:holdsSecret ?s .
+        ?b x:suspects ?a .
+        NOT { ?b x:knowsSecret ?s }
+      }

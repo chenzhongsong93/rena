@@ -1,0 +1,55 @@
+[package]
+name = "rena-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+crc32fast = "1"
+# ADR-A4 持久集：im（Arc 线程安全变体）。计划原文写 im-rc，但 T6 强制测试
+# snapshot_isolation_concurrent 要求 Arc<DiskDataset> 跨线程共享（内含 Snapshot），
+# im-rc 为 Rc 单线程变体（!Send/!Sync）无法通过编译；im 同 API 且 Send+Sync，改用之
+im = "15"
+rena-rdf = { path = "../rena-rdf" }
+thiserror = "2"
+# 批 BI（日志规范 ST1~ST3，RENA-ARCH-002）：WAL 恢复/fmt 拒开/HNSW 世代
+# 事件留档——tracing 为 workspace 既有基础设施库（fuseki/cli 已用），首个
+# 核心 crate 引入；红线 10 不涉（非行为层 crate，仅结构化日志门面）
+tracing = "0.1"
+
+# 批 BN（ADR-BN1）：wasm32 粗粒度堆增长分配器——std 默认 wasm 分配器
+# （dlmalloc，rustc-dep-of-std 同源）粒度缺省 64KB → 细粒度 memory.grow
+# 拷贝风暴（V8 realloc+copy 语义，1M quads 首装载实测 43-66s）。
+# 仅 wasm32 目标引入（native 零变化；default-features=false 免系统能力面）
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dlmalloc = { version = "0.2", default-features = false }
+
+# 批 BU（ADR-BU1/BU7）：集群阶段 1 高可用复制——共识核心 raft-rs 0.7.0
+# （Apache-2.0，TiKV 生产验证）。default-features=false 砍 default-logger
+# （regex/slog-async 面），protobuf-codec = eraftpb 类型承载；slog 为
+# RawNode::new 必传参数（Discard drain 静音，不引 slog 全家桶运行时）。
+# T1 探针实证：无 protoc 编译通过（protobuf-build 纯 Rust codegen）。
+# feature 门控：wasm32/单机构建零触及（default 不含 raft）。
+[features]
+# Owned v6 candidate only; no implicit legacy migration or GC authorization.
+# Explicit diagnostic only; no global env or default production activation.
+owned-io-fault-tests = []
+
+[dev-dependencies]
+tempfile = "3"
+criterion = "0.5"
+
+[[bench]]
+name = "disk_bench"
+harness = false
+
+[[bench]]
+name = "ifa_bench"
+harness = false
+
+# Opt-in actual-parent candidate & Unix cold mmap support; default RDF remains neutral.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(feature, values(\"generation-gc-foundation\", \"raft\"))"] }

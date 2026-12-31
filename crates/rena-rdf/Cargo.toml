@@ -1,0 +1,57 @@
+[package]
+name = "rena-rdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# 批 AM（ADR-AM3）：jsonld/rdfxml/rdfa 三格式解析器+序列化器按 cargo feature
+# gate 化（default 全开——workspace 既有消费方〔rena-sparql update.rs LOAD 面 /
+# rena-fuseki gsp 七格式分派等〕零改动零感知；`--no-default-features` 即得
+# 仅 star 族四格式的瘦身编译面）。行为逻辑零改动，仅 cfg 声明面。
+json-ld = { version = "0.21", optional = true } # MIT OR Apache-2.0（决策 D1：JSON-LD 1.1 算法族；license 已核 docs.rs/crates.io）
+# 批 R T6-B3（ADR-R11，Debt #15③）：compare-only 值空间比较——ADR-Q2-2 例外延展
+# （rena-sparql 数值塔同钉版；BSD-3-Clause/MIT 已核）
+num-bigint = "=0.4.8"
+num-traits = "=0.2.19"
+quick-xml = { version = "0.42", features = ["escape-html"], optional = true }
+# rdf-types 版本须与 json-ld 0.21.x 传递依赖对齐（json-ld 0.21.4 用 rdf-types 0.22.5），
+# 显式声明避免浮动到不兼容 minor；MIT OR Apache-2.0。
+rdf-types = { version = "0.22", optional = true }
+serde_json = { version = "1", optional = true } # MIT OR Apache-2.0；序列化器展开式输出
+siphasher = "1"
+thiserror = "2"
+
+[features]
+# 批 AM（ADR-AM3）：default = 三格式全开（既有消费方零感知铁律）。
+# 批 CE（ADR-CE1，P3 #10）：扩展格式导入四件 default 全开（同口径）。
+default = [
+    "format-jsonld",
+    "format-rdfxml",
+    "format-rdfa",
+    "format-hdt",
+    "format-obo",
+    "format-graphml",
+    "format-gexf",
+]
+# JSON-LD：parser/jsonld + serializer/jsonld（拉 json-ld/rdf-types/serde_json 三依赖）
+format-jsonld = ["dep:json-ld", "dep:rdf-types", "dep:serde_json"]
+# RDF/XML：parser/rdfxml + serializer/rdfxml（拉 quick-xml）
+format-rdfxml = ["dep:quick-xml"]
+# RDFa：parser/rdfa + serializer/rdfa（自实现扫描器，零外部依赖——gate 仅裁代码面）
+format-rdfa = []
+# HDT v1 Binary RDF 装载：parser/hdt（VByte/PFC/BitmapTriples/CRC 全手滚，零外部依赖）
+format-hdt = []
+# OBO 1.4 flat → OBO-in-OWL 子集：parser/obo（行式手写，零外部依赖）
+format-obo = []
+# GraphML → RDF：parser/graphml（与 format-rdfxml 共享 quick-xml）
+format-graphml = ["dep:quick-xml"]
+# GEXF 1.2 → RDF：parser/gexf（与 format-rdfxml 共享 quick-xml）
+format-gexf = ["dep:quick-xml"]
+
+[dev-dependencies]
+rio_api = "0.8.5"
+rio_turtle = "0.8.5"
+# serde_json 已在 dependencies（runner 复用，批 AM 起 optional 由 format-jsonld 承载）；
+# dev 面独立声明：测试/runner 在无该 feature 的构建下仍可用；Task 8 manifest 解析 + 报告 JSON 产出
+serde_json = "1"

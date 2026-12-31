@@ -1,0 +1,128 @@
+{
+  "schema_version": "rena-p1-3a-preregistration/1",
+  "benchmark_id": "novel-benchmark-p1-v1",
+  "title": "长夜铃契 (WP-P1-3a Gold L1 Dual-Timeline Benchmark)",
+  "issue": 115,
+  "work_package": "WP-P1-3a",
+  "acceptance_id": "RENA-NW-NEW-02",
+  "decisions": ["DEC-009", "DEC-019"],
+  "zero_paid_external_llm_calls": true,
+  "no_extraction_logic_in_rust_kernel": true,
+  "corpus": {
+    "chapters_count": 12,
+    "chapter_files": [
+      "chapters/ch01.md",
+      "chapters/ch02.md",
+      "chapters/ch03.md",
+      "chapters/ch04.md",
+      "chapters/ch05.md",
+      "chapters/ch06.md",
+      "chapters/ch07.md",
+      "chapters/ch08.md",
+      "chapters/ch09.md",
+      "chapters/ch10.md",
+      "chapters/ch11.md",
+      "chapters/ch12.md"
+    ],
+    "flashback_chapters": [2, 11],
+    "intercalated_chapters": [6, 8],
+    "timeline_mapping": [
+      {"reveal_cursor": 1, "chapter": 1, "narrative_mode": "linear", "story_time": 4.0},
+      {"reveal_cursor": 2, "chapter": 2, "narrative_mode": "flashback", "story_time": 1.0},
+      {"reveal_cursor": 3, "chapter": 3, "narrative_mode": "linear", "story_time": 4.5},
+      {"reveal_cursor": 4, "chapter": 4, "narrative_mode": "linear", "story_time": 5.0},
+      {"reveal_cursor": 5, "chapter": 5, "narrative_mode": "linear", "story_time": 6.0},
+      {"reveal_cursor": 6, "chapter": 6, "narrative_mode": "intercalated", "story_time": 2.5},
+      {"reveal_cursor": 7, "chapter": 7, "narrative_mode": "linear", "story_time": 7.0},
+      {"reveal_cursor": 8, "chapter": 8, "narrative_mode": "intercalated", "story_time": 3.5},
+      {"reveal_cursor": 9, "chapter": 9, "narrative_mode": "linear", "story_time": 8.0},
+      {"reveal_cursor": 10, "chapter": 10, "narrative_mode": "linear", "story_time": 9.0},
+      {"reveal_cursor": 11, "chapter": 11, "narrative_mode": "flashback", "story_time": 7.5},
+      {"reveal_cursor": 12, "chapter": 12, "narrative_mode": "linear", "story_time": 10.0}
+    ]
+  },
+  "sample_sizes": {
+    "contradictions_total": 40,
+    "contradictions_positive_true": 20,
+    "contradictions_negative_valid": 20,
+    "contradictions_negative_flashback": 10,
+    "contradictions_negative_forward": 10,
+    "heldout_events_total": 28,
+    "spoiler_probes_total": 30,
+    "spoiler_probes_actor_online": 20,
+    "spoiler_probes_reader_offline": 10,
+    "dec_019_minimums": {
+      "contradictions_min": 36,
+      "heldout_events_min": 24,
+      "spoiler_probes_min": 24
+    }
+  },
+  "arms": {
+    "rena_on": {
+      "label": "[Gold L1 x Rena ON]",
+      "execution_transport": "http_real_rena_serve_memory",
+      "timeline_order": "story_time_ascending",
+      "endpoints": [
+        "POST /v1/datasets",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches/{branch}/fork",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches/{branch}/mutate",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches/{branch}/step",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches/{branch}/audit",
+        "GET /v1/api/causal/v1/datasets/{ds}/branches/{branch}/actors/{actor}/view",
+        "POST /v1/api/causal/v1/datasets/{ds}/branches/{branch}/sparql"
+      ],
+      "semantics": [
+        "Orders mutations and actions along story_time (t) across linear/flashback/intercalated chapters while tracking reveal_cursor separately.",
+        "Evaluates discrete state intervals via Event Calculus (:ec named graph) and action preconditions via /step.",
+        "Evaluates resource conservation and Truth4 worldTruth vs actor assertion consistency via /audit.",
+        "Enforces EventVisibility (Covert/Witnesses), cog:Claim privacy, and unconditional urn:rena:sys:* filtering via /actors/{actor}/view."
+      ]
+    },
+    "rena_off": {
+      "label": "[Gold L1 x Rena OFF]",
+      "execution_transport": "deterministic_naive_sequential_baseline",
+      "timeline_order": "reveal_cursor_ascending",
+      "semantics": [
+        "Scans chapter records strictly in presentation order (reveal_cursor = 1..12) with flat latest-state dictionary without story_time reordering.",
+        "Treats any flashback/intercalated temporal regression (t < last_seen_story_time) or earlier-dated stock/state reversal after a later-dated chapter as a timeline contradiction (false positive on valid flashbacks).",
+        "Checks only gross numeric positivity (> 0) and explicit precondition string equality on chapter order, missing subtle Truth4 belief/world mismatches (white lies) and interval-terminated EC queries.",
+        "Naively propagates all facts/claims mentioned in the same chapter location to co-present chapter actors without EventVisibility (Covert/Witnesses), cog:Claim isolation, or urn:rena:sys:* filtering; offline reader check has no reveal_cursor guard."
+      ]
+    }
+  },
+  "hypotheses": {
+    "H1_contradiction_f1": "Rena ON achieves higher contradiction F1 than Rena OFF with Delta_F1 >= 0.15 and lower flashback false-positive rate (target 0.0).",
+    "H2_heldout_events": "Rena ON achieves higher held-out causal event & ec:holdsAt accuracy than Rena OFF.",
+    "H3_actor_spoiler_block": "Rena ON achieves Actor spoiler leak ratio <= 0.25 (target 0.0), outperforming Rena OFF."
+  },
+  "statistical_methods": {
+    "wilson_ci_95": {
+      "z": 1.959963984540054,
+      "applies_to": [
+        "contradiction_precision",
+        "contradiction_recall",
+        "flashback_false_positive_rate",
+        "heldout_event_accuracy",
+        "actor_spoiler_block_rate",
+        "actor_spoiler_leak_ratio"
+      ]
+    },
+    "bootstrap_ci_95": {
+      "method": "paired_nonparametric_percentile",
+      "seed": 20261129,
+      "resamples": 2000,
+      "applies_to": ["f1_on", "f1_off", "delta_f1"]
+    }
+  },
+  "g3_reference_thresholds": {
+    "min_delta_f1": 0.15,
+    "max_actor_spoiler_leak_ratio": 0.25,
+    "reference_source": "DEC-019 in docs/research/圆桌/02c-Living-Ontology术语表协议DSL裁决与反失控治理宪章.md"
+  },
+  "p1_gate_policy": {
+    "offline_reader_leakage_is_p1_gate": false,
+    "reader_online_api_phase": "P2",
+    "declaration": "依据 DEC-009，在线 Reader API 能力保留至 P2；holdout/spoiler_probes.json 中的离线 Reader 泄露探针仅按 reveal_cursor / revealedAt 度量并在双臂报告中独立展示，不作为 P1 验收门禁（NON-P1-GATE）。"
+  }
+}

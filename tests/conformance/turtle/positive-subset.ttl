@@ -1,0 +1,15 @@
+# W3C Turtle 核心语法子集（P0 conformance 过渡样例）
+# 来源形态对齐 https://github.com/w3c/rdf-tests Turtle 正语法用例；P0 手工选取核心语法样例
+@prefix : <http://example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:peiche a :Character ;
+    :name "裴澈" ;
+    :age 24 ;
+    :mentor :baiyan .
+
+:baiyan a :Character ;
+    :name "白砚" .
+
+:loc1 a :Location ;
+    :label "临渊城" .

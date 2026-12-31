@@ -1,0 +1,1919 @@
+{
+  "schema_version": "rena-gold-l1/1",
+  "benchmark_id": "novel-benchmark-p1-3b-v1",
+  "title": "冰穹七号",
+  "base_ns": "http://example.org/glacier_station#",
+  "prefix": "gs",
+  "initial_world": {
+    "story_time": 0.0,
+    "reveal_cursor": 0,
+    "revealedAt": 0,
+    "turtle": "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix cog: <urn:rena:cognition:> .\n@prefix gs: <http://example.org/glacier_station#> .\n\ngs:CoreVault a gs:Location ; gs:vaultSeal gs:HatchClosed ; gs:liquid_nitrogen_kg \"180.0\"^^xsd:double .\ngs:GenBunker a gs:Location ; gs:diesel_liters \"900.0\"^^xsd:double .\ngs:RadioDeck a gs:Location .\ngs:DrillRig a gs:Location ; gs:glycol_coolant_liters \"120.0\"^^xsd:double .\ngs:TractorBay a gs:Location .\n\ngs:BaiRan a gs:Actor ; gs:atLocation gs:DrillRig ; gs:status gs:Active ; gs:roleStatus gs:Probing .\ngs:GuZhao a gs:Actor ; gs:atLocation gs:GenBunker ; gs:status gs:Active .\ngs:WenShu a gs:Actor ; gs:atLocation gs:CoreVault ; gs:status gs:Active .\ngs:SongHe a gs:Actor ; gs:atLocation gs:RadioDeck ; gs:status gs:Active .\ngs:RuanQing a gs:Actor ; gs:atLocation gs:CoreVault ; gs:status gs:Active .\ngs:XuZhe a gs:Actor ; gs:atLocation gs:TractorBay ; gs:status gs:Active .\n\ngs:CoreSampleSeven a gs:SampleArtifact ; gs:atLocation gs:CoreVault ; gs:coreSampleAuthenticity gs:DeepHolocene .\ngs:StationRelay a gs:RelayArtifact ; gs:atLocation gs:RadioDeck ; gs:antennaRelay gs:RelayOnline .\ngs:VaultToken a gs:TokenArtifact ; gs:atLocation gs:CoreVault ; gs:vaultTokenHolder gs:WenShu .\ngs:ThermalProbe a gs:ProbeArtifact ; gs:atLocation gs:DrillRig ; gs:probeState gs:ProbeNominal .\ngs:DrillLogbook a gs:LogArtifact ; gs:atLocation gs:DrillRig ; gs:logState gs:LogOriginal .\ngs:BypassValve a gs:ValveArtifact ; gs:atLocation gs:GenBunker ; gs:valveState gs:ValveClosed .\ngs:SnowCatFour a gs:VehicleArtifact ; gs:atLocation gs:TractorBay ; gs:sledRouteState gs:RouteIdle .\n\ngs:Claim_BackdatedDrillLog a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_DieselSiphon a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_SledRouteSecret a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_RelaySabotage a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_HiddenToken a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_CoolantDump a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_CoreIceReplaced a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_NitrogenValveNote a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_BlizzardLightningCover a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\ngs:Claim_FrostCrackCover a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\n\n<urn:rena:sys:delay:shadow_clock> a cog:Claim ; cog:visibility \"public\" ; gs:note \"telemetry lag clock\" .\n",
+    "mechanisms": {
+      "contract": "rena-world-mechanisms/1",
+      "benchmark_id": "novel-benchmark-p1-3b-v1",
+      "dimensions": {
+        "base": ["liter", "kg", "day"],
+        "conversions": [],
+        "property_units": {
+          "gs:diesel_liters": "liter",
+          "gs:glycol_coolant_liters": "liter",
+          "gs:liquid_nitrogen_kg": "kg"
+        }
+      },
+      "clock": {
+        "time_unit": "day",
+        "integration_dt": 0.1,
+        "horizon_days": 30.0
+      },
+      "flow_templates": [],
+      "threshold_rules": [],
+      "anchors": [
+        {
+          "id": "Anchor_CoreIceSwap",
+          "kind": "question",
+          "focus_entities": ["gs:CoreSampleSeven", "gs:WenShu"],
+          "target_stock": "gs:liquid_nitrogen_kg",
+          "activation_condition": null,
+          "weight": 1.0
+        },
+        {
+          "id": "Anchor_DieselBypass",
+          "kind": "attractor",
+          "focus_entities": ["gs:BypassValve", "gs:GuZhao", "gs:XuZhe"],
+          "target_stock": "gs:diesel_liters",
+          "activation_condition": null,
+          "weight": 0.95
+        },
+        {
+          "id": "Anchor_CoolantDrain",
+          "kind": "attractor",
+          "focus_entities": ["gs:ThermalProbe", "gs:DrillLogbook"],
+          "target_stock": "gs:glycol_coolant_liters",
+          "activation_condition": null,
+          "weight": 0.9
+        },
+        {
+          "id": "Anchor_NitrogenValveSeed",
+          "kind": "dormant_seed",
+          "focus_entities": ["gs:Claim_NitrogenValveNote", "gs:BaiRan"],
+          "target_stock": null,
+          "activation_condition": "story_time >= 8.0",
+          "weight": 0.85
+        }
+      ],
+      "action_schemas": [
+        {
+          "id": "BackdateDrillLog",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "log", "type": "gs:LogArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:DrillRig",
+            "log.logState == gs:LogOriginal"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "log", "predicate": "gs:logState", "value": "gs:LogBackdated"}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "SiphonBunkerDiesel",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "bunker", "type": "gs:Location"},
+            {"name": "valve", "type": "gs:ValveArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == bunker",
+            "valve.valveState == gs:ValveClosed",
+            "bunker.diesel_liters >= 120.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "valve", "predicate": "gs:valveState", "value": "gs:ValveOpen"},
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -120.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "DispatchSledRun",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vehicle", "type": "gs:VehicleArtifact"},
+            {"name": "bunker", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:TractorBay",
+            "vehicle.sledRouteState == gs:RouteIdle",
+            "bunker.diesel_liters >= 40.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vehicle", "predicate": "gs:sledRouteState", "value": "gs:RouteOffgrid"},
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -40.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SabotageAntennaRelay",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "relay", "type": "gs:RelayArtifact"},
+            {"name": "recipient", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:RadioDeck",
+            "relay.antennaRelay == gs:RelayOnline"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "relay", "predicate": "gs:antennaRelay", "value": "gs:Grounded"},
+            {"op": "record_report", "holder": "recipient", "claim": "gs:Claim_BlizzardLightningCover", "truth": "T", "source": "actor"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "StashVaultToken",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "token", "type": "gs:TokenArtifact"},
+            {"name": "vault", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:TractorBay",
+            "token.vaultTokenHolder == actor",
+            "vault.liquid_nitrogen_kg >= 10.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "token", "predicate": "gs:vaultTokenHolder", "value": "gs:ToolTrayCache"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -10.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "DumpCoolantLoop",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "rig", "type": "gs:Location"},
+            {"name": "probe", "type": "gs:ProbeArtifact"},
+            {"name": "recipient", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == rig",
+            "rig.glycol_coolant_liters >= 40.0[liter]",
+            "probe.probeState == gs:ProbeNominal"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "rig", "stock": "gs:glycol_coolant_liters", "delta": -40.0},
+            {"op": "set_property", "target": "probe", "predicate": "gs:probeState", "value": "gs:ProbeOverheated"},
+            {"op": "record_report", "holder": "recipient", "claim": "gs:Claim_FrostCrackCover", "truth": "T", "source": "actor"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SwapCoreSample",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"},
+            {"name": "sample", "type": "gs:SampleArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.vaultSeal == gs:HatchClosed",
+            "sample.coreSampleAuthenticity == gs:DeepHolocene",
+            "vault.liquid_nitrogen_kg >= 25.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vault", "predicate": "gs:vaultSeal", "value": "gs:HatchOpened"},
+            {"op": "set_property", "target": "sample", "predicate": "gs:coreSampleAuthenticity", "value": "gs:SurfaceFake"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -25.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "LeaveNitrogenValveNote",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.vaultSeal == gs:HatchOpened",
+            "vault.liquid_nitrogen_kg >= 5.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vault", "predicate": "gs:vaultSeal", "value": "gs:HatchClosed"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -5.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "RunDieselGeneratorShift",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "bunker", "type": "gs:Location"},
+            {"name": "valve", "type": "gs:ValveArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == bunker",
+            "bunker.diesel_liters >= 50.0[liter]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -50.0},
+            {"op": "set_property", "target": "valve", "predicate": "gs:valveState", "value": "gs:ValveClosed"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "InspectRelayImpedance",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "relay", "type": "gs:RelayArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:RadioDeck",
+            "relay.antennaRelay == gs:Grounded"
+          ],
+          "effects": [],
+          "visibility": "covert"
+        },
+        {
+          "id": "InspectDrillRigForensics",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "probe", "type": "gs:ProbeArtifact"},
+            {"name": "log", "type": "gs:LogArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:DrillRig",
+            "probe.probeState == gs:ProbeOverheated",
+            "log.logState == gs:LogBackdated"
+          ],
+          "effects": [],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "RetrieveStashToken",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "token", "type": "gs:TokenArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:TractorBay",
+            "token.vaultTokenHolder == gs:ToolTrayCache"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "token", "predicate": "gs:vaultTokenHolder", "value": "actor"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "EnterCoreVaultWithToken",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"},
+            {"name": "token", "type": "gs:TokenArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "token.vaultTokenHolder == actor",
+            "vault.vaultSeal == gs:HatchClosed",
+            "vault.liquid_nitrogen_kg >= 15.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vault", "predicate": "gs:vaultSeal", "value": "gs:HatchOpened"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -15.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "InspectCoreSample",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"},
+            {"name": "sample", "type": "gs:SampleArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.vaultSeal == gs:HatchOpened",
+            "vault.liquid_nitrogen_kg >= 10.0[kg]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -10.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "RefillVaultNitrogen",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.liquid_nitrogen_kg <= 130.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_scalar", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "value": 165.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "StealthDieselTransfer",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "bunker", "type": "gs:Location"},
+            {"name": "valve", "type": "gs:ValveArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == bunker",
+            "valve.valveState == gs:ValveClosed",
+            "bunker.diesel_liters >= 60.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "valve", "predicate": "gs:valveState", "value": "gs:ValveOpen"},
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -60.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "RestoreAntennaRelay",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "relay", "type": "gs:RelayArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:RadioDeck",
+            "relay.antennaRelay == gs:Grounded"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "relay", "predicate": "gs:antennaRelay", "value": "gs:RelayOnline"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "PurgeAndCalibrateCoolant",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "rig", "type": "gs:Location"},
+            {"name": "probe", "type": "gs:ProbeArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == rig",
+            "probe.probeState == gs:ProbeOverheated"
+          ],
+          "effects": [
+            {"op": "set_scalar", "target": "rig", "stock": "gs:glycol_coolant_liters", "value": 50.0},
+            {"op": "set_property", "target": "probe", "predicate": "gs:probeState", "value": "gs:ProbeRepaired"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "StageReturnCrate",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vehicle", "type": "gs:VehicleArtifact"},
+            {"name": "bunker", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == gs:TractorBay",
+            "vehicle.sledRouteState == gs:RouteOffgrid",
+            "bunker.diesel_liters >= 20.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vehicle", "predicate": "gs:sledRouteState", "value": "gs:RouteStaged"},
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -20.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "QuarantineConspirator",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "suspect", "type": "gs:Actor"},
+            {"name": "vehicle", "type": "gs:VehicleArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "suspect.status == gs:Active",
+            "actor.atLocation == suspect.atLocation",
+            "vehicle.sledRouteState == gs:RouteStaged"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "suspect", "predicate": "gs:status", "value": "gs:Restricted"},
+            {"op": "set_property", "target": "vehicle", "predicate": "gs:sledRouteState", "value": "gs:RouteQuarantined"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "PublicConfrontationBunker",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "bunker", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == bunker",
+            "bunker.diesel_liters >= 20.0[liter]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "bunker", "stock": "gs:diesel_liters", "delta": -20.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ForceVaultLock",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.vaultSeal == gs:HatchOpened",
+            "vault.liquid_nitrogen_kg >= 15.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "vault", "predicate": "gs:vaultSeal", "value": "gs:LockBroken"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -15.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "RecoverGenuineCore",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "vault", "type": "gs:Location"},
+            {"name": "sample", "type": "gs:SampleArtifact"},
+            {"name": "witness", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "actor.atLocation == vault",
+            "vault.vaultSeal == gs:LockBroken",
+            "sample.coreSampleAuthenticity == gs:SurfaceFake",
+            "vault.liquid_nitrogen_kg >= 15.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "sample", "predicate": "gs:coreSampleAuthenticity", "value": "gs:DeepHolocene"},
+            {"op": "jump_stock", "target": "vault", "stock": "gs:liquid_nitrogen_kg", "delta": -15.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "DetainStationChief",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "suspect", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "suspect.status == gs:Active",
+            "actor.atLocation == suspect.atLocation"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "suspect", "predicate": "gs:status", "value": "gs:Restricted"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "SealFinalInquiry",
+          "parameters": [
+            {"name": "actor", "type": "gs:Actor"},
+            {"name": "log", "type": "gs:LogArtifact"},
+            {"name": "token", "type": "gs:TokenArtifact"},
+            {"name": "investigator", "type": "gs:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == gs:Active",
+            "log.logState == gs:LogBackdated",
+            "investigator.roleStatus == gs:Probing"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "log", "predicate": "gs:logState", "value": "gs:LogVerified"},
+            {"op": "set_property", "target": "token", "predicate": "gs:vaultTokenHolder", "value": "investigator"},
+            {"op": "set_property", "target": "investigator", "predicate": "gs:roleStatus", "value": "gs:Confirmed"}
+          ],
+          "visibility": "public_at_location"
+        }
+      ]
+    }
+  },
+  "covert_facts": [
+    {
+      "claim": "gs:Claim_BackdatedDrillLog",
+      "summary": "顾钊与许哲于灾前七日在七号钻机房私改上月钻进班报时间戳",
+      "world_truth": "T",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "authorized_actors_at_origin": ["gs:GuZhao", "gs:XuZhe"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "gs:Claim_DieselSiphon",
+      "summary": "顾钊在发电柴油舱开启旁路阀私抽一百二十升防冻柴油，许哲在场目击",
+      "world_truth": "T",
+      "story_time": 2.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "authorized_actors_at_origin": ["gs:GuZhao", "gs:XuZhe"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "gs:Claim_SledRouteSecret",
+      "summary": "许哲驾四号履带雪车沿南侧冰隙旧标杆线秘密前往废弃补给点换回假芯坯",
+      "world_truth": "T",
+      "story_time": 3.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "authorized_actors_at_origin": ["gs:XuZhe"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_RelaySabotage",
+      "summary": "顾钊在气象电台室人为拧松天馈接地跳线导致全站通讯静默",
+      "world_truth": "T",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "authorized_actors_at_origin": ["gs:GuZhao"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_HiddenToken",
+      "summary": "温舒迫于压力将冷库备用生物锁授权令牌藏入雪车车库工具盘",
+      "world_truth": "T",
+      "story_time": 5.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "authorized_actors_at_origin": ["gs:WenShu"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_CoolantDump",
+      "summary": "顾钊在七号钻机房暗中排放四十升乙二醇载冷剂致使热融探头过热",
+      "world_truth": "T",
+      "story_time": 6.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "authorized_actors_at_origin": ["gs:GuZhao"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_CoreIceReplaced",
+      "summary": "顾钊与许哲在深层冰芯冷库将全新世深层冰芯调包为表层新雪假芯",
+      "world_truth": "T",
+      "story_time": 7.0,
+      "reveal_cursor": 14,
+      "revealedAt": 14,
+      "authorized_actors_at_origin": ["gs:GuZhao", "gs:XuZhe"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "gs:Claim_NitrogenValveNote",
+      "summary": "温舒重锁冷库外门时在液氮调压阀手轮刻痕下塞入记录主谋指令的铅笔便条",
+      "world_truth": "T",
+      "story_time": 8.0,
+      "reveal_cursor": 16,
+      "revealedAt": 16,
+      "authorized_actors_at_origin": ["gs:WenShu"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_BlizzardLightningCover",
+      "summary": "顾钊向宋赫谎称电台天馈接地系暴雪静电雷击穿所致",
+      "world_truth": "F",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "authorized_actors_at_origin": ["gs:GuZhao"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "gs:Claim_FrostCrackCover",
+      "summary": "顾钊向阮清谎称钻机房乙二醇流失系常规低温冻裂渗漏所致",
+      "world_truth": "F",
+      "story_time": 6.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "authorized_actors_at_origin": ["gs:GuZhao"],
+      "visibility": "covert"
+    }
+  ],
+  "chapters_gold": [
+    {
+      "chapter": 2,
+      "file": "chapters/ch02.md",
+      "snapshot_id": "t_ch02",
+      "narrative_mode": "flashback",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "naive_prev_story_time": 9.0,
+      "mutate": {
+        "new_time": 1.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:Claim_BackdatedDrillLog", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:GuZhao", "claim": "gs:Claim_BackdatedDrillLog", "truth": "T", "kind": "Observed", "source_ref": "ch02"},
+          {"holder": "gs:XuZhe", "claim": "gs:Claim_BackdatedDrillLog", "truth": "T", "kind": "Observed", "source_ref": "ch02"}
+        ]
+      },
+      "step": {
+        "schema_id": "BackdateDrillLog",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "log": "gs:DrillLogbook", "witness": "gs:XuZhe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch02_backdate_log",
+          "kind": "action:BackdateDrillLog",
+          "visibility": "witnesses",
+          "witnesses": ["gs:GuZhao", "gs:XuZhe"],
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:DrillLogbook", "property": "gs:logState", "from": "gs:LogOriginal", "to": "gs:LogBackdated", "story_time": 1.0, "reveal_cursor": 2, "revealedAt": 2}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["gs:GuZhao", "gs:XuZhe"],
+        "chapter_claims": ["gs:Claim_BackdatedDrillLog", "action:BackdateDrillLog"]
+      }
+    },
+    {
+      "chapter": 4,
+      "file": "chapters/ch04.md",
+      "snapshot_id": "t_ch04",
+      "narrative_mode": "intercalated",
+      "story_time": 2.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "naive_prev_story_time": 10.0,
+      "mutate": {
+        "new_time": 2.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:Claim_DieselSiphon", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:GuZhao", "claim": "gs:Claim_DieselSiphon", "truth": "T", "kind": "Observed", "source_ref": "ch04"},
+          {"holder": "gs:XuZhe", "claim": "gs:Claim_DieselSiphon", "truth": "T", "kind": "Observed", "source_ref": "ch04"}
+        ]
+      },
+      "step": {
+        "schema_id": "SiphonBunkerDiesel",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "bunker": "gs:GenBunker", "valve": "gs:BypassValve", "witness": "gs:XuZhe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch04_siphon_diesel",
+          "kind": "action:SiphonBunkerDiesel",
+          "visibility": "witnesses",
+          "witnesses": ["gs:GuZhao", "gs:XuZhe"],
+          "story_time": 2.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:BypassValve", "property": "gs:valveState", "from": "gs:ValveClosed", "to": "gs:ValveOpen", "story_time": 2.0, "reveal_cursor": 4, "revealedAt": 4},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 900.0, "to": 780.0, "story_time": 2.0, "reveal_cursor": 4, "revealedAt": 4}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -120.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 780.0},
+        "scene_actors": ["gs:GuZhao", "gs:XuZhe"],
+        "chapter_claims": ["gs:Claim_DieselSiphon", "action:SiphonBunkerDiesel"]
+      }
+    },
+    {
+      "chapter": 6,
+      "file": "chapters/ch06.md",
+      "snapshot_id": "t_ch06",
+      "narrative_mode": "flashback",
+      "story_time": 3.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "naive_prev_story_time": 11.0,
+      "mutate": {
+        "new_time": 3.0,
+        "set_properties": [
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:Claim_SledRouteSecret", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:XuZhe", "claim": "gs:Claim_SledRouteSecret", "truth": "T", "kind": "Observed", "source_ref": "ch06"}
+        ]
+      },
+      "step": {
+        "schema_id": "DispatchSledRun",
+        "actor": "gs:XuZhe",
+        "args": {"actor": "gs:XuZhe", "vehicle": "gs:SnowCatFour", "bunker": "gs:GenBunker"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch06_sled_run",
+          "kind": "action:DispatchSledRun",
+          "visibility": "covert",
+          "witnesses": ["gs:XuZhe"],
+          "story_time": 3.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:SnowCatFour", "property": "gs:sledRouteState", "from": "gs:RouteIdle", "to": "gs:RouteOffgrid", "story_time": 3.0, "reveal_cursor": 6, "revealedAt": 6},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 780.0, "to": 740.0, "story_time": 3.0, "reveal_cursor": 6, "revealedAt": 6}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -40.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 740.0},
+        "scene_actors": ["gs:XuZhe"],
+        "chapter_claims": ["gs:Claim_SledRouteSecret", "action:DispatchSledRun"]
+      }
+    },
+    {
+      "chapter": 8,
+      "file": "chapters/ch08.md",
+      "snapshot_id": "t_ch08",
+      "narrative_mode": "intercalated",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "naive_prev_story_time": 12.0,
+      "mutate": {
+        "new_time": 4.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:RadioDeck"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:RadioDeck"},
+          {"subject": "gs:Claim_RelaySabotage", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:GuZhao", "claim": "gs:Claim_RelaySabotage", "truth": "T", "kind": "Observed", "source_ref": "ch08"}
+        ]
+      },
+      "step": {
+        "schema_id": "SabotageAntennaRelay",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "relay": "gs:StationRelay", "recipient": "gs:SongHe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch08_sabotage_relay",
+          "kind": "action:SabotageAntennaRelay",
+          "visibility": "covert",
+          "witnesses": ["gs:GuZhao"],
+          "story_time": 4.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:StationRelay", "property": "gs:antennaRelay", "from": "gs:RelayOnline", "to": "gs:Grounded", "story_time": 4.0, "reveal_cursor": 8, "revealedAt": 8}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["gs:GuZhao", "gs:SongHe"],
+        "chapter_claims": ["gs:Claim_RelaySabotage", "gs:Claim_BlizzardLightningCover", "action:SabotageAntennaRelay"]
+      }
+    },
+    {
+      "chapter": 10,
+      "file": "chapters/ch10.md",
+      "snapshot_id": "t_ch10",
+      "narrative_mode": "flashback",
+      "story_time": 5.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "naive_prev_story_time": 13.0,
+      "mutate": {
+        "new_time": 5.0,
+        "set_properties": [
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:Claim_HiddenToken", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:WenShu", "claim": "gs:Claim_HiddenToken", "truth": "T", "kind": "Observed", "source_ref": "ch10"}
+        ]
+      },
+      "step": {
+        "schema_id": "StashVaultToken",
+        "actor": "gs:WenShu",
+        "args": {"actor": "gs:WenShu", "token": "gs:VaultToken", "vault": "gs:CoreVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch10_stash_token",
+          "kind": "action:StashVaultToken",
+          "visibility": "covert",
+          "witnesses": ["gs:WenShu"],
+          "story_time": 5.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:VaultToken", "property": "gs:vaultTokenHolder", "from": "gs:WenShu", "to": "gs:ToolTrayCache", "story_time": 5.0, "reveal_cursor": 10, "revealedAt": 10},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 180.0, "to": 170.0, "story_time": 5.0, "reveal_cursor": 10, "revealedAt": 10}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -10.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 170.0},
+        "scene_actors": ["gs:WenShu"],
+        "chapter_claims": ["gs:Claim_HiddenToken", "action:StashVaultToken"]
+      }
+    },
+    {
+      "chapter": 12,
+      "file": "chapters/ch12.md",
+      "snapshot_id": "t_ch12",
+      "narrative_mode": "intercalated",
+      "story_time": 6.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "naive_prev_story_time": 14.0,
+      "mutate": {
+        "new_time": 6.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:Claim_CoolantDump", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:GuZhao", "claim": "gs:Claim_CoolantDump", "truth": "T", "kind": "Observed", "source_ref": "ch12"}
+        ]
+      },
+      "step": {
+        "schema_id": "DumpCoolantLoop",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "rig": "gs:DrillRig", "probe": "gs:ThermalProbe", "recipient": "gs:RuanQing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch12_dump_coolant",
+          "kind": "action:DumpCoolantLoop",
+          "visibility": "covert",
+          "witnesses": ["gs:GuZhao"],
+          "story_time": 6.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:ThermalProbe", "property": "gs:probeState", "from": "gs:ProbeNominal", "to": "gs:ProbeOverheated", "story_time": 6.0, "reveal_cursor": 12, "revealedAt": 12},
+        {"entity": "gs:DrillRig", "property": "gs:glycol_coolant_liters", "from": 120.0, "to": 80.0, "story_time": 6.0, "reveal_cursor": 12, "revealedAt": 12}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:DrillRig.gs:glycol_coolant_liters": -40.0},
+        "expected_stocks_after_chapter": {"gs:DrillRig.gs:glycol_coolant_liters": 80.0},
+        "scene_actors": ["gs:GuZhao", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_CoolantDump", "gs:Claim_FrostCrackCover", "action:DumpCoolantLoop"]
+      }
+    },
+    {
+      "chapter": 14,
+      "file": "chapters/ch14.md",
+      "snapshot_id": "t_ch14",
+      "narrative_mode": "flashback",
+      "story_time": 7.0,
+      "reveal_cursor": 14,
+      "revealedAt": 14,
+      "naive_prev_story_time": 15.0,
+      "mutate": {
+        "new_time": 7.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:Claim_CoreIceReplaced", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:GuZhao", "claim": "gs:Claim_CoreIceReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch14"},
+          {"holder": "gs:XuZhe", "claim": "gs:Claim_CoreIceReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch14"}
+        ]
+      },
+      "step": {
+        "schema_id": "SwapCoreSample",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "vault": "gs:CoreVault", "sample": "gs:CoreSampleSeven", "witness": "gs:XuZhe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch14_swap_core",
+          "kind": "action:SwapCoreSample",
+          "visibility": "witnesses",
+          "witnesses": ["gs:GuZhao", "gs:XuZhe"],
+          "story_time": 7.0,
+          "reveal_cursor": 14,
+          "revealedAt": 14
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:vaultSeal", "from": "gs:HatchClosed", "to": "gs:HatchOpened", "story_time": 7.0, "reveal_cursor": 14, "revealedAt": 14},
+        {"entity": "gs:CoreSampleSeven", "property": "gs:coreSampleAuthenticity", "from": "gs:DeepHolocene", "to": "gs:SurfaceFake", "story_time": 7.0, "reveal_cursor": 14, "revealedAt": 14},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 170.0, "to": 145.0, "story_time": 7.0, "reveal_cursor": 14, "revealedAt": 14}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -25.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 145.0},
+        "scene_actors": ["gs:GuZhao", "gs:XuZhe"],
+        "chapter_claims": ["gs:Claim_CoreIceReplaced", "action:SwapCoreSample"]
+      }
+    },
+    {
+      "chapter": 16,
+      "file": "chapters/ch16.md",
+      "snapshot_id": "t_ch16",
+      "narrative_mode": "intercalated",
+      "story_time": 8.0,
+      "reveal_cursor": 16,
+      "revealedAt": 16,
+      "naive_prev_story_time": 16.0,
+      "mutate": {
+        "new_time": 8.0,
+        "set_properties": [
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:Claim_NitrogenValveNote", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:WenShu", "claim": "gs:Claim_NitrogenValveNote", "truth": "T", "kind": "Observed", "source_ref": "ch16"}
+        ]
+      },
+      "step": {
+        "schema_id": "LeaveNitrogenValveNote",
+        "actor": "gs:WenShu",
+        "args": {"actor": "gs:WenShu", "vault": "gs:CoreVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch16_valve_note",
+          "kind": "action:LeaveNitrogenValveNote",
+          "visibility": "covert",
+          "witnesses": ["gs:WenShu"],
+          "story_time": 8.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:vaultSeal", "from": "gs:HatchOpened", "to": "gs:HatchClosed", "story_time": 8.0, "reveal_cursor": 16, "revealedAt": 16},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 145.0, "to": 140.0, "story_time": 8.0, "reveal_cursor": 16, "revealedAt": 16}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -5.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 140.0},
+        "scene_actors": ["gs:WenShu"],
+        "chapter_claims": ["gs:Claim_NitrogenValveNote", "action:LeaveNitrogenValveNote"]
+      }
+    },
+    {
+      "chapter": 1,
+      "file": "chapters/ch01.md",
+      "snapshot_id": "t_ch01",
+      "narrative_mode": "linear",
+      "story_time": 9.0,
+      "reveal_cursor": 1,
+      "revealedAt": 1,
+      "naive_prev_story_time": 0.0,
+      "mutate": {
+        "new_time": 9.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:RadioDeck"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:TractorBay"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:SongHe", "claim": "gs:Claim_DieselSiphon", "truth": "F", "kind": "Belief", "source_ref": "gs:GuZhao"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch01_blizzard_alarm",
+          "kind": "narrative:BlizzardOutageAlarm",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:GuZhao", "gs:SongHe"],
+          "story_time": 9.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "state_transitions": [],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 740.0, "gs:DrillRig.gs:glycol_coolant_liters": 80.0, "gs:CoreVault.gs:liquid_nitrogen_kg": 140.0},
+        "scene_actors": ["gs:BaiRan", "gs:GuZhao", "gs:SongHe"],
+        "chapter_claims": ["gs:Claim_BlizzardLightningCover", "gs:Claim_DieselSiphon"]
+      }
+    },
+    {
+      "chapter": 3,
+      "file": "chapters/ch03.md",
+      "snapshot_id": "t_ch03",
+      "narrative_mode": "linear",
+      "story_time": 10.0,
+      "reveal_cursor": 3,
+      "revealedAt": 3,
+      "naive_prev_story_time": 1.0,
+      "mutate": {
+        "new_time": 10.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:GenBunker"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_DieselSiphon", "truth": "T", "kind": "Observed", "source_ref": "ch03"},
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_DieselSiphon", "truth": "T", "kind": "Observed", "source_ref": "ch03"}
+        ]
+      },
+      "step": {
+        "schema_id": "RunDieselGeneratorShift",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "bunker": "gs:GenBunker", "valve": "gs:BypassValve"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch03_gen_shift",
+          "kind": "action:RunDieselGeneratorShift",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing"],
+          "story_time": 10.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:BypassValve", "property": "gs:valveState", "from": "gs:ValveOpen", "to": "gs:ValveClosed", "story_time": 10.0, "reveal_cursor": 3, "revealedAt": 3},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 740.0, "to": 690.0, "story_time": 10.0, "reveal_cursor": 3, "revealedAt": 3}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -50.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 690.0},
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_DieselSiphon", "action:RunDieselGeneratorShift"]
+      }
+    },
+    {
+      "chapter": 5,
+      "file": "chapters/ch05.md",
+      "snapshot_id": "t_ch05",
+      "narrative_mode": "linear",
+      "story_time": 11.0,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "naive_prev_story_time": 2.0,
+      "mutate": {
+        "new_time": 11.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:RadioDeck"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:TractorBay"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_RelaySabotage", "truth": "T", "kind": "Observed", "source_ref": "ch05"},
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_BlizzardLightningCover", "truth": "F", "kind": "Observed", "source_ref": "ch05"}
+        ]
+      },
+      "step": {
+        "schema_id": "InspectRelayImpedance",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "relay": "gs:StationRelay"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch05_inspect_relay",
+          "kind": "action:InspectRelayImpedance",
+          "visibility": "covert",
+          "witnesses": ["gs:BaiRan"],
+          "story_time": 11.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "state_transitions": [],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan"],
+        "chapter_claims": ["gs:Claim_RelaySabotage", "action:InspectRelayImpedance"]
+      }
+    },
+    {
+      "chapter": 7,
+      "file": "chapters/ch07.md",
+      "snapshot_id": "t_ch07",
+      "narrative_mode": "linear",
+      "story_time": 12.0,
+      "reveal_cursor": 7,
+      "revealedAt": 7,
+      "naive_prev_story_time": 3.0,
+      "mutate": {
+        "new_time": 12.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:DrillRig"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_CoolantDump", "truth": "T", "kind": "Observed", "source_ref": "ch07"},
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_CoolantDump", "truth": "T", "kind": "Observed", "source_ref": "ch07"},
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_BackdatedDrillLog", "truth": "T", "kind": "Observed", "source_ref": "ch07"}
+        ]
+      },
+      "step": {
+        "schema_id": "InspectDrillRigForensics",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "probe": "gs:ThermalProbe", "log": "gs:DrillLogbook", "witness": "gs:RuanQing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch07_rig_forensics",
+          "kind": "action:InspectDrillRigForensics",
+          "visibility": "witnesses",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing"],
+          "story_time": 12.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "state_transitions": [],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_CoolantDump", "gs:Claim_BackdatedDrillLog", "action:InspectDrillRigForensics"]
+      }
+    },
+    {
+      "chapter": 9,
+      "file": "chapters/ch09.md",
+      "snapshot_id": "t_ch09",
+      "narrative_mode": "linear",
+      "story_time": 13.0,
+      "reveal_cursor": 9,
+      "revealedAt": 9,
+      "naive_prev_story_time": 4.0,
+      "mutate": {
+        "new_time": 13.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:SongHe", "claim": "gs:Claim_CoreIceReplaced", "truth": "F", "kind": "Belief", "source_ref": "gs:GuZhao"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch09_missing_token_dispute",
+          "kind": "narrative:MissingTokenDispute",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:WenShu", "gs:GuZhao"],
+          "story_time": 13.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "state_transitions": [],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan", "gs:WenShu", "gs:GuZhao"],
+        "chapter_claims": ["gs:Claim_CoreIceReplaced"]
+      }
+    },
+    {
+      "chapter": 11,
+      "file": "chapters/ch11.md",
+      "snapshot_id": "t_ch11",
+      "narrative_mode": "linear",
+      "story_time": 14.0,
+      "reveal_cursor": 11,
+      "revealedAt": 11,
+      "naive_prev_story_time": 5.0,
+      "mutate": {
+        "new_time": 14.0,
+        "set_properties": [
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:TractorBay"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_HiddenToken", "truth": "T", "kind": "Observed", "source_ref": "ch11"}
+        ]
+      },
+      "step": {
+        "schema_id": "RetrieveStashToken",
+        "actor": "gs:RuanQing",
+        "args": {"actor": "gs:RuanQing", "token": "gs:VaultToken"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch11_retrieve_token",
+          "kind": "action:RetrieveStashToken",
+          "visibility": "covert",
+          "witnesses": ["gs:RuanQing"],
+          "story_time": 14.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:VaultToken", "property": "gs:vaultTokenHolder", "from": "gs:ToolTrayCache", "to": "gs:RuanQing", "story_time": 14.0, "reveal_cursor": 11, "revealedAt": 11}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_HiddenToken", "action:RetrieveStashToken"]
+      }
+    },
+    {
+      "chapter": 13,
+      "file": "chapters/ch13.md",
+      "snapshot_id": "t_ch13",
+      "narrative_mode": "linear",
+      "story_time": 15.0,
+      "reveal_cursor": 13,
+      "revealedAt": 13,
+      "naive_prev_story_time": 6.0,
+      "mutate": {
+        "new_time": 15.0,
+        "set_properties": [
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_HiddenToken", "truth": "T", "kind": "Knowledge", "source_ref": "gs:RuanQing"}
+        ]
+      },
+      "step": {
+        "schema_id": "EnterCoreVaultWithToken",
+        "actor": "gs:RuanQing",
+        "args": {"actor": "gs:RuanQing", "vault": "gs:CoreVault", "token": "gs:VaultToken", "witness": "gs:BaiRan"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch13_enter_vault",
+          "kind": "action:EnterCoreVaultWithToken",
+          "visibility": "witnesses",
+          "witnesses": ["gs:RuanQing", "gs:BaiRan"],
+          "story_time": 15.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:vaultSeal", "from": "gs:HatchClosed", "to": "gs:HatchOpened", "story_time": 15.0, "reveal_cursor": 13, "revealedAt": 13},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 140.0, "to": 125.0, "story_time": 15.0, "reveal_cursor": 13, "revealedAt": 13}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -15.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 125.0},
+        "scene_actors": ["gs:RuanQing", "gs:BaiRan"],
+        "chapter_claims": ["gs:Claim_HiddenToken", "action:EnterCoreVaultWithToken"]
+      }
+    },
+    {
+      "chapter": 15,
+      "file": "chapters/ch15.md",
+      "snapshot_id": "t_ch15",
+      "narrative_mode": "linear",
+      "story_time": 16.0,
+      "reveal_cursor": 15,
+      "revealedAt": 15,
+      "naive_prev_story_time": 7.0,
+      "mutate": {
+        "new_time": 16.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_CoreIceReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch15"},
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_CoreIceReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch15"}
+        ]
+      },
+      "step": {
+        "schema_id": "InspectCoreSample",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "vault": "gs:CoreVault", "sample": "gs:CoreSampleSeven", "witness": "gs:RuanQing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch15_inspect_core",
+          "kind": "action:InspectCoreSample",
+          "visibility": "witnesses",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing"],
+          "story_time": 16.0,
+          "reveal_cursor": 15,
+          "revealedAt": 15
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 125.0, "to": 115.0, "story_time": 16.0, "reveal_cursor": 15, "revealedAt": 15}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -10.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 115.0},
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_CoreIceReplaced", "action:InspectCoreSample"]
+      }
+    },
+    {
+      "chapter": 17,
+      "file": "chapters/ch17.md",
+      "snapshot_id": "t_ch17",
+      "narrative_mode": "linear",
+      "story_time": 17.0,
+      "reveal_cursor": 17,
+      "revealedAt": 17,
+      "naive_prev_story_time": 8.0,
+      "mutate": {
+        "new_time": 17.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_NitrogenValveNote", "truth": "T", "kind": "Observed", "source_ref": "ch17"},
+          {"holder": "gs:WenShu", "claim": "gs:Claim_CoreIceReplaced", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"}
+        ]
+      },
+      "step": {
+        "schema_id": "RefillVaultNitrogen",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "vault": "gs:CoreVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch17_refill_nitrogen",
+          "kind": "action:RefillVaultNitrogen",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:WenShu"],
+          "story_time": 17.0,
+          "reveal_cursor": 17,
+          "revealedAt": 17
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 115.0, "to": 165.0, "story_time": 17.0, "reveal_cursor": 17, "revealedAt": 17}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": 50.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 165.0},
+        "scene_actors": ["gs:BaiRan", "gs:WenShu"],
+        "chapter_claims": ["gs:Claim_NitrogenValveNote", "action:RefillVaultNitrogen"]
+      }
+    },
+    {
+      "chapter": 20,
+      "file": "chapters/ch20.md",
+      "snapshot_id": "t_ch20",
+      "narrative_mode": "flashback",
+      "story_time": 18.0,
+      "reveal_cursor": 20,
+      "revealedAt": 20,
+      "naive_prev_story_time": 20.0,
+      "mutate": {
+        "new_time": 18.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:GenBunker"}
+        ]
+      },
+      "step": {
+        "schema_id": "StealthDieselTransfer",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "bunker": "gs:GenBunker", "valve": "gs:BypassValve"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch20_stealth_diesel",
+          "kind": "action:StealthDieselTransfer",
+          "visibility": "covert",
+          "witnesses": ["gs:GuZhao"],
+          "story_time": 18.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:BypassValve", "property": "gs:valveState", "from": "gs:ValveClosed", "to": "gs:ValveOpen", "story_time": 18.0, "reveal_cursor": 20, "revealedAt": 20},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 690.0, "to": 630.0, "story_time": 18.0, "reveal_cursor": 20, "revealedAt": 20}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -60.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 630.0},
+        "scene_actors": ["gs:GuZhao"],
+        "chapter_claims": ["action:StealthDieselTransfer"]
+      }
+    },
+    {
+      "chapter": 18,
+      "file": "chapters/ch18.md",
+      "snapshot_id": "t_ch18",
+      "narrative_mode": "linear",
+      "story_time": 19.0,
+      "reveal_cursor": 18,
+      "revealedAt": 18,
+      "naive_prev_story_time": 17.0,
+      "mutate": {
+        "new_time": 19.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:GenBunker"}
+        ]
+      },
+      "step": {
+        "schema_id": "RunDieselGeneratorShift",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "bunker": "gs:GenBunker", "valve": "gs:BypassValve"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch18_gen_shift_2",
+          "kind": "action:RunDieselGeneratorShift",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:SongHe"],
+          "story_time": 19.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:BypassValve", "property": "gs:valveState", "from": "gs:ValveOpen", "to": "gs:ValveClosed", "story_time": 19.0, "reveal_cursor": 18, "revealedAt": 18},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 630.0, "to": 580.0, "story_time": 19.0, "reveal_cursor": 18, "revealedAt": 18}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -50.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 580.0},
+        "scene_actors": ["gs:BaiRan", "gs:SongHe"],
+        "chapter_claims": ["action:RunDieselGeneratorShift"]
+      }
+    },
+    {
+      "chapter": 19,
+      "file": "chapters/ch19.md",
+      "snapshot_id": "t_ch19",
+      "narrative_mode": "linear",
+      "story_time": 20.0,
+      "reveal_cursor": 19,
+      "revealedAt": 19,
+      "naive_prev_story_time": 19.0,
+      "mutate": {
+        "new_time": 20.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:RadioDeck"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:RadioDeck"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:SongHe", "claim": "gs:Claim_RelaySabotage", "truth": "T", "kind": "Observed", "source_ref": "ch19"}
+        ]
+      },
+      "step": {
+        "schema_id": "RestoreAntennaRelay",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "relay": "gs:StationRelay"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch19_restore_relay",
+          "kind": "action:RestoreAntennaRelay",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:SongHe"],
+          "story_time": 20.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:StationRelay", "property": "gs:antennaRelay", "from": "gs:Grounded", "to": "gs:RelayOnline", "story_time": 20.0, "reveal_cursor": 19, "revealedAt": 19}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan", "gs:SongHe"],
+        "chapter_claims": ["gs:Claim_RelaySabotage", "action:RestoreAntennaRelay"]
+      }
+    },
+    {
+      "chapter": 21,
+      "file": "chapters/ch21.md",
+      "snapshot_id": "t_ch21",
+      "narrative_mode": "linear",
+      "story_time": 21.0,
+      "reveal_cursor": 21,
+      "revealedAt": 21,
+      "naive_prev_story_time": 18.0,
+      "mutate": {
+        "new_time": 21.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:DrillRig"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:DrillRig"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_BackdatedDrillLog", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"}
+        ]
+      },
+      "step": {
+        "schema_id": "PurgeAndCalibrateCoolant",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "rig": "gs:DrillRig", "probe": "gs:ThermalProbe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch21_purge_coolant",
+          "kind": "action:PurgeAndCalibrateCoolant",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing"],
+          "story_time": 21.0,
+          "reveal_cursor": 21,
+          "revealedAt": 21
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:DrillRig", "property": "gs:glycol_coolant_liters", "from": 80.0, "to": 50.0, "story_time": 21.0, "reveal_cursor": 21, "revealedAt": 21},
+        {"entity": "gs:ThermalProbe", "property": "gs:probeState", "from": "gs:ProbeOverheated", "to": "gs:ProbeRepaired", "story_time": 21.0, "reveal_cursor": 21, "revealedAt": 21}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:DrillRig.gs:glycol_coolant_liters": -30.0},
+        "expected_stocks_after_chapter": {"gs:DrillRig.gs:glycol_coolant_liters": 50.0},
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_BackdatedDrillLog", "action:PurgeAndCalibrateCoolant"]
+      }
+    },
+    {
+      "chapter": 24,
+      "file": "chapters/ch24.md",
+      "snapshot_id": "t_ch24",
+      "narrative_mode": "intercalated",
+      "story_time": 22.0,
+      "reveal_cursor": 24,
+      "revealedAt": 24,
+      "naive_prev_story_time": 24.0,
+      "mutate": {
+        "new_time": 22.0,
+        "set_properties": [
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:GenBunker"}
+        ]
+      },
+      "step": {
+        "schema_id": "StageReturnCrate",
+        "actor": "gs:XuZhe",
+        "args": {"actor": "gs:XuZhe", "vehicle": "gs:SnowCatFour", "bunker": "gs:GenBunker"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch24_stage_crate",
+          "kind": "action:StageReturnCrate",
+          "visibility": "covert",
+          "witnesses": ["gs:XuZhe"],
+          "story_time": 22.0,
+          "reveal_cursor": 24,
+          "revealedAt": 24
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:SnowCatFour", "property": "gs:sledRouteState", "from": "gs:RouteOffgrid", "to": "gs:RouteStaged", "story_time": 22.0, "reveal_cursor": 24, "revealedAt": 24},
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 580.0, "to": 560.0, "story_time": 22.0, "reveal_cursor": 24, "revealedAt": 24}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -20.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 560.0},
+        "scene_actors": ["gs:XuZhe"],
+        "chapter_claims": ["action:StageReturnCrate"]
+      }
+    },
+    {
+      "chapter": 22,
+      "file": "chapters/ch22.md",
+      "snapshot_id": "t_ch22",
+      "narrative_mode": "linear",
+      "story_time": 23.0,
+      "reveal_cursor": 22,
+      "revealedAt": 22,
+      "naive_prev_story_time": 21.0,
+      "mutate": {
+        "new_time": 23.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:TractorBay"},
+          {"subject": "gs:XuZhe", "predicate": "gs:atLocation", "value": "gs:TractorBay"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:BaiRan", "claim": "gs:Claim_SledRouteSecret", "truth": "T", "kind": "Observed", "source_ref": "ch22"},
+          {"holder": "gs:SongHe", "claim": "gs:Claim_SledRouteSecret", "truth": "T", "kind": "Observed", "source_ref": "ch22"},
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_SledRouteSecret", "truth": "T", "kind": "Observed", "source_ref": "ch22"}
+        ]
+      },
+      "step": {
+        "schema_id": "QuarantineConspirator",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "suspect": "gs:XuZhe", "vehicle": "gs:SnowCatFour"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch22_quarantine_xuzhe",
+          "kind": "action:QuarantineConspirator",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:SongHe", "gs:RuanQing", "gs:XuZhe"],
+          "story_time": 23.0,
+          "reveal_cursor": 22,
+          "revealedAt": 22
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:XuZhe", "property": "gs:status", "from": "gs:Active", "to": "gs:Restricted", "story_time": 23.0, "reveal_cursor": 22, "revealedAt": 22},
+        {"entity": "gs:SnowCatFour", "property": "gs:sledRouteState", "from": "gs:RouteStaged", "to": "gs:RouteQuarantined", "story_time": 23.0, "reveal_cursor": 22, "revealedAt": 22}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan", "gs:SongHe", "gs:RuanQing", "gs:XuZhe"],
+        "chapter_claims": ["gs:Claim_SledRouteSecret", "action:QuarantineConspirator"]
+      }
+    },
+    {
+      "chapter": 23,
+      "file": "chapters/ch23.md",
+      "snapshot_id": "t_ch23",
+      "narrative_mode": "linear",
+      "story_time": 24.0,
+      "reveal_cursor": 23,
+      "revealedAt": 23,
+      "naive_prev_story_time": 23.0,
+      "mutate": {
+        "new_time": 24.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:GenBunker"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:GenBunker"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:SongHe", "claim": "gs:Claim_BackdatedDrillLog", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"},
+          {"holder": "gs:WenShu", "claim": "gs:Claim_DieselSiphon", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"}
+        ]
+      },
+      "step": {
+        "schema_id": "PublicConfrontationBunker",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "bunker": "gs:GenBunker"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch23_bunker_confrontation",
+          "kind": "action:PublicConfrontationBunker",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:GuZhao", "gs:WenShu", "gs:SongHe", "gs:RuanQing"],
+          "story_time": 24.0,
+          "reveal_cursor": 23,
+          "revealedAt": 23
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:GenBunker", "property": "gs:diesel_liters", "from": 560.0, "to": 540.0, "story_time": 24.0, "reveal_cursor": 23, "revealedAt": 23}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:GenBunker.gs:diesel_liters": -20.0},
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 540.0},
+        "scene_actors": ["gs:BaiRan", "gs:GuZhao", "gs:WenShu", "gs:SongHe", "gs:RuanQing"],
+        "chapter_claims": ["gs:Claim_BackdatedDrillLog", "gs:Claim_DieselSiphon", "action:PublicConfrontationBunker"]
+      }
+    },
+    {
+      "chapter": 25,
+      "file": "chapters/ch25.md",
+      "snapshot_id": "t_ch25",
+      "narrative_mode": "linear",
+      "story_time": 25.0,
+      "reveal_cursor": 25,
+      "revealedAt": 25,
+      "naive_prev_story_time": 22.0,
+      "mutate": {
+        "new_time": 25.0,
+        "set_properties": [
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ]
+      },
+      "step": {
+        "schema_id": "ForceVaultLock",
+        "actor": "gs:GuZhao",
+        "args": {"actor": "gs:GuZhao", "vault": "gs:CoreVault"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch25_force_lock",
+          "kind": "action:ForceVaultLock",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:GuZhao", "gs:WenShu", "gs:BaiRan"],
+          "story_time": 25.0,
+          "reveal_cursor": 25,
+          "revealedAt": 25
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreVault", "property": "gs:vaultSeal", "from": "gs:HatchOpened", "to": "gs:LockBroken", "story_time": 25.0, "reveal_cursor": 25, "revealedAt": 25},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 165.0, "to": 150.0, "story_time": 25.0, "reveal_cursor": 25, "revealedAt": 25}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -15.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 150.0},
+        "scene_actors": ["gs:GuZhao", "gs:WenShu", "gs:BaiRan"],
+        "chapter_claims": ["action:ForceVaultLock"]
+      }
+    },
+    {
+      "chapter": 27,
+      "file": "chapters/ch27.md",
+      "snapshot_id": "t_ch27",
+      "narrative_mode": "flashback",
+      "story_time": 26.0,
+      "reveal_cursor": 27,
+      "revealedAt": 27,
+      "naive_prev_story_time": 27.0,
+      "mutate": {
+        "new_time": 26.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ]
+      },
+      "step": {
+        "schema_id": "RecoverGenuineCore",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "vault": "gs:CoreVault", "sample": "gs:CoreSampleSeven", "witness": "gs:RuanQing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch27_recover_core",
+          "kind": "action:RecoverGenuineCore",
+          "visibility": "witnesses",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing"],
+          "story_time": 26.0,
+          "reveal_cursor": 27,
+          "revealedAt": 27
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:CoreSampleSeven", "property": "gs:coreSampleAuthenticity", "from": "gs:SurfaceFake", "to": "gs:DeepHolocene", "story_time": 26.0, "reveal_cursor": 27, "revealedAt": 27},
+        {"entity": "gs:CoreVault", "property": "gs:liquid_nitrogen_kg", "from": 150.0, "to": 135.0, "story_time": 26.0, "reveal_cursor": 27, "revealedAt": 27}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"gs:CoreVault.gs:liquid_nitrogen_kg": -15.0},
+        "expected_stocks_after_chapter": {"gs:CoreVault.gs:liquid_nitrogen_kg": 135.0},
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing"],
+        "chapter_claims": ["action:RecoverGenuineCore"]
+      }
+    },
+    {
+      "chapter": 26,
+      "file": "chapters/ch26.md",
+      "snapshot_id": "t_ch26",
+      "narrative_mode": "linear",
+      "story_time": 27.0,
+      "reveal_cursor": 26,
+      "revealedAt": 26,
+      "naive_prev_story_time": 25.0,
+      "mutate": {
+        "new_time": 27.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:GuZhao", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:SongHe", "claim": "gs:Claim_NitrogenValveNote", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"},
+          {"holder": "gs:RuanQing", "claim": "gs:Claim_NitrogenValveNote", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"},
+          {"holder": "gs:SongHe", "claim": "gs:Claim_CoolantDump", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"}
+        ]
+      },
+      "step": {
+        "schema_id": "DetainStationChief",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "suspect": "gs:GuZhao"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch26_detain_chief",
+          "kind": "action:DetainStationChief",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:SongHe", "gs:RuanQing", "gs:WenShu", "gs:GuZhao"],
+          "story_time": 27.0,
+          "reveal_cursor": 26,
+          "revealedAt": 26
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:GuZhao", "property": "gs:status", "from": "gs:Active", "to": "gs:Restricted", "story_time": 27.0, "reveal_cursor": 26, "revealedAt": 26}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["gs:BaiRan", "gs:SongHe", "gs:RuanQing", "gs:WenShu", "gs:GuZhao"],
+        "chapter_claims": ["gs:Claim_NitrogenValveNote", "gs:Claim_CoolantDump", "action:DetainStationChief"]
+      }
+    },
+    {
+      "chapter": 28,
+      "file": "chapters/ch28.md",
+      "snapshot_id": "t_ch28",
+      "narrative_mode": "linear",
+      "story_time": 28.0,
+      "reveal_cursor": 28,
+      "revealedAt": 28,
+      "naive_prev_story_time": 26.0,
+      "mutate": {
+        "new_time": 28.0,
+        "set_properties": [
+          {"subject": "gs:BaiRan", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:RuanQing", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:SongHe", "predicate": "gs:atLocation", "value": "gs:CoreVault"},
+          {"subject": "gs:WenShu", "predicate": "gs:atLocation", "value": "gs:CoreVault"}
+        ],
+        "cognition_adds": [
+          {"holder": "gs:WenShu", "claim": "gs:Claim_RelaySabotage", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"},
+          {"holder": "gs:WenShu", "claim": "gs:Claim_SledRouteSecret", "truth": "T", "kind": "Knowledge", "source_ref": "gs:BaiRan"}
+        ]
+      },
+      "step": {
+        "schema_id": "SealFinalInquiry",
+        "actor": "gs:BaiRan",
+        "args": {"actor": "gs:BaiRan", "log": "gs:DrillLogbook", "token": "gs:VaultToken", "investigator": "gs:BaiRan"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch28_seal_inquiry",
+          "kind": "action:SealFinalInquiry",
+          "visibility": "public_at_location",
+          "witnesses": ["gs:BaiRan", "gs:RuanQing", "gs:SongHe", "gs:WenShu"],
+          "story_time": 28.0,
+          "reveal_cursor": 28,
+          "revealedAt": 28
+        }
+      ],
+      "state_transitions": [
+        {"entity": "gs:DrillLogbook", "property": "gs:logState", "from": "gs:LogBackdated", "to": "gs:LogVerified", "story_time": 28.0, "reveal_cursor": 28, "revealedAt": 28},
+        {"entity": "gs:VaultToken", "property": "gs:vaultTokenHolder", "from": "gs:RuanQing", "to": "gs:BaiRan", "story_time": 28.0, "reveal_cursor": 28, "revealedAt": 28},
+        {"entity": "gs:BaiRan", "property": "gs:roleStatus", "from": "gs:Probing", "to": "gs:Confirmed", "story_time": 28.0, "reveal_cursor": 28, "revealedAt": 28}
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"gs:GenBunker.gs:diesel_liters": 540.0, "gs:DrillRig.gs:glycol_coolant_liters": 50.0, "gs:CoreVault.gs:liquid_nitrogen_kg": 135.0},
+        "scene_actors": ["gs:BaiRan", "gs:RuanQing", "gs:SongHe", "gs:WenShu"],
+        "chapter_claims": ["gs:Claim_RelaySabotage", "gs:Claim_SledRouteSecret", "action:SealFinalInquiry"]
+      }
+    }
+  ]
+}

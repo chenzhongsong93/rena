@@ -1,0 +1,27 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sc: <urn:rena:benchmark:supplychain:> .
+
+sc:Retailer a sc:Echelon, sc:Retailer ;
+    rdfs:label "Retail Warehouse (Tier-1 Bullwhip)"@en ;
+    sc:inventory "30.0"^^xsd:double ;
+    sc:desired_inventory "30.0"^^xsd:double ;
+    sc:demand_rate "15.0"^^xsd:double ;
+    sc:adj_time "1.0"^^xsd:double ;
+    sc:ship_delay "2.0"^^xsd:double ;
+    sc:base_rate "10.0"^^xsd:double ;
+    sc:orderedFrom sc:Distributor .
+
+sc:Distributor a sc:Echelon, sc:Distributor ;
+    rdfs:label "Regional Distributor (Tier-2 Bullwhip)"@en ;
+    sc:inventory "60.0"^^xsd:double ;
+    sc:desired_inventory "60.0"^^xsd:double ;
+    sc:adj_time "1.5"^^xsd:double ;
+    sc:ship_delay "2.0"^^xsd:double ;
+    sc:base_rate "10.0"^^xsd:double ;
+    sc:orderedFrom sc:Factory .
+
+sc:Factory a sc:Echelon, sc:Factory ;
+    rdfs:label "Upstream Factory Stockpile"@en ;
+    sc:inventory "500.0"^^xsd:double .

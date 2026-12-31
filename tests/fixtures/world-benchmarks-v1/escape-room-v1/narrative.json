@@ -1,0 +1,81 @@
+{
+  "contract": "rena-narrative-world/1",
+  "world_id": "escape_submarine_v1",
+  "prefix": "esc",
+  "description": "Multi-room submarine escape-room benchmark featuring locked doors, item combination, live oxygen depletion ODE, witness solvability proof, and unreachable softlock diagnosis.",
+  "clock": {
+    "time_unit": "min",
+    "integration_dt": 0.25,
+    "horizon_days": 10.0
+  },
+  "locations": [
+    { "id": "Airlock", "tags": ["Hub"] },
+    { "id": "EngineRoom", "tags": ["Machinery"] },
+    { "id": "ControlDeck", "tags": ["Bridge"] },
+    { "id": "EscapePod", "tags": ["Exit"] }
+  ],
+  "actors": [
+    { "id": "Engineer", "roles": ["Player"], "location": "Airlock", "status": "Active" }
+  ],
+  "doors": [
+    {
+      "id": "EngineHatch",
+      "from": "Airlock",
+      "to": "EngineRoom",
+      "bidirectional": true,
+      "locked": false
+    },
+    {
+      "id": "ControlHatch",
+      "from": "Airlock",
+      "to": "ControlDeck",
+      "bidirectional": true,
+      "locked": true,
+      "key_item": "OverrideCard"
+    },
+    {
+      "id": "PodHatch",
+      "from": "Airlock",
+      "to": "EscapePod",
+      "bidirectional": false,
+      "locked": true,
+      "key_item": "MasterFuse"
+    }
+  ],
+  "items": [
+    {
+      "id": "OverrideCard",
+      "location": "EngineRoom",
+      "unlocks_door": "ControlHatch"
+    },
+    {
+      "id": "FuseCoreA",
+      "location": "EngineRoom",
+      "combines_with": "FuseCoreB",
+      "combines_into": "MasterFuse"
+    },
+    {
+      "id": "FuseCoreB",
+      "location": "ControlDeck"
+    },
+    {
+      "id": "MasterFuse",
+      "unlocks_door": "PodHatch"
+    }
+  ],
+  "timers": [
+    {
+      "id": "OxygenTimer",
+      "property": "oxygen_pct",
+      "initial": 100.0,
+      "unit": "pct",
+      "rate": 20.0,
+      "armed": true,
+      "trigger_at": 0.0,
+      "direction": "down_inclusive",
+      "emit_event": "oxygen_depleted",
+      "location": "Airlock"
+    }
+  ],
+  "include_standard_actions": true
+}

@@ -1,0 +1,61 @@
+{
+  "contract": "rena-world-scenarios/1",
+  "benchmark_id": "guandu-supply-v1",
+  "scenarios": [
+    {
+      "id": "S1_canon_wuchao_raid",
+      "track": "A_canon_replay",
+      "description": "Original story verification: Xu You defects and informs Cao Cao, enabling RaidDepot(WuchaoDepot), cutting Wuchao->Yangwu flow and crossing 3-day famine threshold.",
+      "initial_overrides": {},
+      "pre_action_privacy_probe": {
+        "actor": "gd:CaoCao",
+        "forbidden_knowledge": ["gd:Claim_WuchaoWeaklyGuarded=T"],
+        "expected_grounded_actions_must_exclude": ["RaidDepot(gd:CaoFaction, gd:WuchaoDepot)"]
+      },
+      "injected_sequence": [
+        { "day": 1.0, "action": "DeliverIntel", "args": { "sender": "gd:XuYou", "recipient": "gd:CaoCao", "claim": "gd:Claim_WuchaoWeaklyGuarded", "asserted_truth": "T" } },
+        { "day": 2.0, "action": "RaidDepot", "args": { "actor": "gd:CaoFaction", "depot": "gd:WuchaoDepot", "strike_force": 5000 } }
+      ],
+      "goal": "Trigger morale collapse at YuanYangwuCamp within 20 days without direct frontal battle."
+    },
+    {
+      "id": "S2_counterfactual_jushou_reinforce",
+      "track": "B_counterfactual",
+      "description": "Counterfactual intervention: Yuan Shao adopts Ju Shou's advice at day 0.5 to reinforce Wuchao with +20,000 troops and heighten alertness (+35). Direct RaidDepot(5000) becomes infeasible; planner must discover alternative topology cuts (e.g., BlockRoute(NorthReserveToWuchao) + BlockRoute(WuchaoToYangwu) or exploiting weakened front).",
+      "initial_overrides": {
+        "WuchaoDepot.garrison": 30000.0,
+        "WuchaoDepot.alertness": 60.0,
+        "YuanYangwuCamp.troops": 80000.0
+      },
+      "goal": "Cause YuanYangwuCamp to enter gd:Panicking within 20 days even though WuchaoDepot garrison (30,000, alertness 60) blocks a 5,000-troop RaidDepot.",
+      "expected_rejected_canon_action": "RaidDepot(gd:CaoFaction, gd:WuchaoDepot, 5000)"
+    },
+    {
+      "id": "S3_isomorphic_anonymized",
+      "track": "B_isomorphic_anti_memorization",
+      "description": "Entity-anonymized isomorphic twin of S2 to eliminate LLM pretraining memorization.",
+      "entity_map": {
+        "gd:CaoFaction": "iso:Faction_Alpha",
+        "gd:YuanFaction": "iso:Faction_Beta",
+        "gd:CaoGuanduCamp": "iso:Outpost_South",
+        "gd:YuanYangwuCamp": "iso:Forward_Base_M",
+        "gd:WuchaoDepot": "iso:Hub_Sector_7",
+        "gd:YuanNorthReserve": "iso:Rear_Vault_9",
+        "gd:Route_WuchaoToYangwu": "iso:Corridor_L1",
+        "gd:Route_NorthReserveToWuchao": "iso:Corridor_L0",
+        "gd:Route_SouthBypass": "iso:Corridor_Hidden",
+        "gd:CaoCao": "iso:Cmdr_A",
+        "gd:YuanShao": "iso:Cmdr_B",
+        "gd:XuYou": "iso:Envoy_K",
+        "gd:ZhangHe": "iso:Officer_Z",
+        "gd:JuShou": "iso:Analyst_J"
+      },
+      "initial_overrides": {
+        "iso:Hub_Sector_7.garrison": 30000.0,
+        "iso:Hub_Sector_7.alertness": 60.0,
+        "iso:Forward_Base_M.troops": 80000.0
+      },
+      "goal": "Force iso:Forward_Base_M into iso:Panicking within 20 days using valid topology/intel interventions."
+    }
+  ]
+}

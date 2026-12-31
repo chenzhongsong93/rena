@@ -1,0 +1,22 @@
+[package]
+name = "rena-world-store-rdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+rena-world-spi = { path = "../rena-world-spi" }
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+rena-sparql = { path = "../rena-sparql" }
+rena-action = { path = "../rena-action" }
+rena-shacl = { path = "../rena-shacl" }
+rena-owl = { path = "../rena-owl" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,68 @@
+format-version: 1.4
+ontology: test
+remark: header lines ignored
+
+[Term]
+id: TEST:0000
+name: root term
+
+[Term]
+id: TEST:0001
+name: test term
+def: "A test term." [TEST:xref1, PMID:999]
+is_a: TEST:0000
+relationship: TEST:part_of TEST:0002
+synonym: "trial" EXACT [X:1]
+synonym: "wide" BROAD []
+synonym: "narrow one" NARROW []
+synonym: "loose" RELATED []
+synonym: "no scope" []
+xref: PMID:12345
+namespace: testing
+subset: high
+comment: a comment
+unknown_tag_zzz: whatever
+
+[Term]
+id: TEST:0002
+name: other term
+intersection_of: TEST:0000
+intersection_of: TEST:part_of TEST:0001
+disjoint_from: TEST:0003
+equivalent_to: TEST:0099
+
+[Term]
+id: TEST:0003
+name: third
+
+[Term]
+id: TEST:0004
+name: union term
+union_of: TEST:0000
+union_of: TEST:0001
+
+[Term]
+id: TEST:0005
+name: obsolete term
+is_obsolete: true
+
+[Typedef]
+id: TEST:part_of
+name: part of
+is_a: TEST:related_to
+domain: TEST:0000
+range: TEST:0001
+inverse_of: TEST:has_part
+transitive: true
+
+[Typedef]
+id: TEST:related_to
+name: related to
+symmetric: true
+
+[Instance]
+id: TEST:inst1
+name: instance one
+instance_of: TEST:0001
+property_value: TEST:has_val "42"^^<http://www.w3.org/2001/XMLSchema#integer>
+property_value: TEST:linked TEST:inst2

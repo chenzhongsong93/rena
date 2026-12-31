@@ -1,0 +1,55 @@
+{
+  "cognition_adds": [
+    {
+      "assertion_id": "urn:rena:cognition:mut:0:1:CaoCao",
+      "claim": "urn:rena:benchmark:guandu:SecretFordClue",
+      "holder": "urn:rena:benchmark:guandu:CaoCao",
+      "kind": "Observed",
+      "source": null,
+      "truth": "T"
+    }
+  ],
+  "mechanism_patch": {
+    "added_actions": [],
+    "added_dimensions": [
+      "m"
+    ],
+    "added_flows": [
+      {
+        "active_when": null,
+        "description": "Auto-compiled flow for timer FloodTimer",
+        "id": "TimerFlow_FloodTimer",
+        "inflow": null,
+        "match": {
+          "bindings": {},
+          "entity_type": "gd:Timer_FloodTimer",
+          "required_status": null,
+          "var": "timer"
+        },
+        "outflow": {
+          "stock": "gd:water_margin",
+          "target": "timer"
+        },
+        "rate_expression": "if_else(step(timer.armed - 0.5) >= 0.5, 2.0[m/day], 0.0[m/day])",
+        "rate_unit": "m/day"
+      }
+    ],
+    "added_property_units": {
+      "water_margin": "m"
+    },
+    "added_thresholds": [
+      {
+        "condition": "timer.water_margin <= 0.0[m]",
+        "direction": "down_inclusive",
+        "emit_event": "river_flooded",
+        "graph_effects": [],
+        "id": "TimerThreshold_FloodTimer",
+        "match_type": "gd:Timer_FloodTimer"
+      }
+    ],
+    "patch_id": "narrative-mutation-timers"
+  },
+  "set_doubles": [],
+  "set_properties": [],
+  "turtle_inserts": "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .\n@prefix gd: <urn:rena:benchmark:guandu:> .\n@prefix cog: <urn:rena:cognition:> .\n\ngd:atLocation rdfs:subPropertyOf rmeta:coPresence .\ngd:belongsTo rdfs:subPropertyOf rmeta:membership .\ngd:Actor rdfs:subClassOf rmeta:Perspective .\n\ngd:RiverFerry a gd:Location .\ngd:ScoutZhang a gd:Actor ;\n    gd:atLocation gd:RiverFerry .\ngd:SecretFordClue a gd:Clue, cog:Claim ;\n    gd:clueKind \"Clue\" ;\n    cog:worldTruth \"T\" ;\n    gd:atLocation gd:RiverFerry ;\n    gd:discoverableTruth \"T\" .\ngd:FloodTimer a gd:Timer, gd:Timer_FloodTimer ;\n    gd:water_margin \"4.0\"^^xsd:double ;\n    gd:armed \"1.0\"^^xsd:double ;\n    gd:atLocation gd:RiverFerry .\n"
+}

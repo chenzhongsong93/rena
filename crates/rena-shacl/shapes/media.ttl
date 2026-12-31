@@ -1,0 +1,26 @@
+# 多模态媒体引用 SHACL shapes 库（批 CE Wave 2b，P3 #14——引用层校验件）
+# mm:MediaObject 的形状：mediaUrl 恰一 IRI / mediaType 恰一字面量 / fieldOf 可选 IRI
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix mm: <https://rena.dev/mm#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+mm:MediaObjectShape
+    a sh:NodeShape ;
+    sh:targetClass mm:MediaObject ;
+    sh:property [
+        sh:path mm:mediaUrl ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path mm:mediaType ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path mm:fieldOf ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+    ] .

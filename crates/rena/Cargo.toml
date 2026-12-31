@@ -1,0 +1,82 @@
+[package]
+name = "rena"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"
+rena-rdf = { path = "../rena-rdf" }
+# 批 BV（ADR-BV3）：restore 命令消费 backup 模块（已与 raft 解耦，零 raft/protobuf/slog）
+rena-storage = { path = "../rena-storage" }
+rena-fuseki = { path = "../rena-fuseki" }
+rena-server = { path = "../rena-server" }
+rena-plugin-spi = { path = "../rena-plugin-spi" }
+rena-apiserver = { path = "../rena-apiserver" }
+rena-plugin-lo = { path = "../rena-plugin-lo" }
+# 批 AR（ADR-AR3）：--embedding-provider/--scorer-provider 装配
+#（HttpEmbeddingProvider/HttpScorer 构造 + NeurosymRegistry 注册——CLI
+# 薄壳只解析/装配，协议实现单源在 rena-neurosym）
+rena-neurosym = { path = "../rena-neurosym" }
+# 批 BW（ADR-BW4）：--agent-permissions 装配（permission::parse_permissions
+# ——读盘在 CLI、解析单源在 rena-oag；rena-fuseki 传递依赖升直接具名消费）
+rena-oag = { path = "../rena-oag" }
+# ws 特性 = 批 BX（ADR-BX2，spec 两处声明钉版）：serve 进程承载 WS
+# streaming 端点（upgrade 由 rena-fuseki router 内处理；CLI 自身不直接
+# 消费 axum::ws——feature 统一开箱即用，防御独立构建能力面漂移）
+axum = { version = "0.8", features = ["ws"] }
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# 批 AI（ADR-AI3）TLS 装配：axum-server 走 no-provider 特性（默认 tls-rustls
+# 特性会拉 rustls/aws-lc-rs = C 构建链——仓内 metrics-exporter-prometheus
+# default-features=false 先例同源纪律，禁入），provider 由下方 rustls "ring"
+# 特性显式供给（ring 0.17 已在 workspace 锁文件内随 reqwest 图构建全绿）
+axum-server = { version = "0.7", default-features = false, features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+
+# Issue #149：原生服务端二进制默认启用高性能线程本地缓存全局内存分配器，
+# 消除 glibc ptmalloc2 高并发 arena 锁竞争与 MALLOC_ARENA_MAX 手工调参依赖：
+# - Linux/Unix（cfg(unix)）目标使用 tikv-jemallocator（经 1M formal-release 实测同时兼顾高并发吞吐与紧致 RSS）；
+# - Windows（cfg(windows)，覆盖 gnu 与 msvc 双工具链）目标使用 mimalloc（零 MSYS2/make 依赖，开箱即用）；
+# 仅挂载在 rena 二进制入口（零侵入库 crate 与 rena-wasm），支持 --no-default-features 回退系统分配器。
+[target.'cfg(unix)'.dependencies]
+tikv-jemallocator = { version = "0.8.0", optional = true, features = ["background_threads"] }
+
+[target.'cfg(windows)'.dependencies]
+mimalloc = { version = "0.1.52", optional = true }
+
+[dev-dependencies]
+reqwest = { version = "0.12", features = ["json"] }
+tempfile = "3"
+rena-sparql = { path = "../rena-sparql" }
+rena-shacl = { path = "../rena-shacl" }
+rena-owl = { path = "../rena-owl" }
+# 批 AI（ADR-AI3）TLS e2e 测试专用自签证书生成（纯 Rust，默认特性
+# crypto+pem+ring——与生产链同 ring provider，无 aws-lc-rs；不入生产依赖面）
+rcgen = "0.14"
+# 批 AI（ADR-AI1）e2e 测试生成弱参数 argon2id PHC 夹具（--auth-file 面；
+# 与生产同版本，特性面不变；固定盐 = 确定性夹具）
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+# 批 CC（E2E-025/026）：正式 rena 子进程的外部 MCP/WS 客户端；
+# dev-only，不进入生产二进制依赖面。版本与 rena-fuseki 既有 INT-220~225 同源。
+rmcp = { version = "3.12.0", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+tokio-tungstenite = "0.29"
+futures-util = "0.3"
+
+[features]
+default = ["perf-alloc"]
+perf-alloc = ["dep:tikv-jemallocator", "dep:mimalloc"]
+# Issue #234: 遗留 causal/v1 分支扩展改为显式可选 feature；默认构建仅注册
+# ON-HDS 能力插件与 lo/v1，彻底解耦 rena-plugin-causal。
+# 批 BY（ADR-BY4/BY7）：--stream-kafka 装配走可选 feature——rskafka 拉
+# zstd/lz4 C 构建链，故 Kafka 消费面默认不进构建（rena-server 同名 feature
+# 透传，rena-storage 的 StreamSource trait 与 StreamIngestor 恒编译零感知）。
+# 不带 kafka feature 构建的二进制收到 --stream-kafka = 启动 fail-fast 精确文案
+kafka = ["rena-server/kafka"]
+# 遗留 raft 0.7.0 集群与停写 v6/v7 集群迁移（默认关——默认 OSS 二进制零 raft/protobuf/slog）
+
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(feature, values(\"legacy-causal\", \"legacy-raft\"))"] }

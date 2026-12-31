@@ -1,0 +1,1688 @@
+{
+  "schema_version": "rena-gold-l1/1",
+  "benchmark_id": "novel-benchmark-p1-3b-v1",
+  "title": "琥珀天文台",
+  "base_ns": "http://example.org/amber_observatory#",
+  "prefix": "ao",
+  "initial_world": {
+    "story_time": 0.0,
+    "reveal_cursor": 0,
+    "revealedAt": 0,
+    "turtle": "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix cog: <urn:rena:cognition:> .\n@prefix ao: <http://example.org/amber_observatory#> .\n\nao:BrassDome a ao:Location ; ao:domeLock ao:BrakeEngaged ; ao:lubricant_oil_l \"16.0\"^^xsd:double .\nao:PlateCellar a ao:Location ; ao:developer_acid_ml \"500.0\"^^xsd:double .\nao:ClockGallery a ao:Location .\nao:PumpRoom a ao:Location ; ao:valveState ao:ValveSealed ; ao:ballast_water_m3 \"60.0\"^^xsd:double .\nao:CliffGate a ao:Location .\n\nao:YeHeng a ao:Actor ; ao:atLocation ao:CliffGate ; ao:status ao:InTransit ; ao:roleStatus ao:Calibrating .\nao:ShenTong a ao:Actor ; ao:atLocation ao:PlateCellar ; ao:status ao:Active .\nao:FuYan a ao:Actor ; ao:atLocation ao:PumpRoom ; ao:status ao:Active .\nao:LinXi a ao:Actor ; ao:atLocation ao:ClockGallery ; ao:status ao:Active .\nao:JiangZhou a ao:Actor ; ao:atLocation ao:CliffGate ; ao:status ao:InTransit .\n\nao:StarPlate1912 a ao:PlateArtifact ; ao:atLocation ao:PlateCellar ; ao:glassPlateClass ao:Original1912 .\nao:MeridianTransit a ao:ClockArtifact ; ao:atLocation ao:ClockGallery ; ao:transitClock ao:Synchronized .\nao:CellarCopperKey a ao:KeyArtifact ; ao:atLocation ao:PumpRoom ; ao:cellarAccess ao:WithLinXi .\n\nao:Claim_DomeValveBypass a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nao:Claim_PlateReplaced a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nao:Claim_ClockPendulumWeight a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nao:Claim_HiddenCliffDrop a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nao:Claim_CellarKeyHidden a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nao:Claim_BasementLetter a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"T\" .\nao:Claim_SecretObservingLog a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"T\" .\nao:Claim_CourierPathClear a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\n\n<urn:rena:sys:delay:shadow_clock> a cog:Claim ; cog:visibility \"public\" ; ao:note \"dome counterweight delay\" .\n",
+    "mechanisms": {
+      "contract": "rena-world-mechanisms/1",
+      "benchmark_id": "novel-benchmark-p1-3b-v1",
+      "dimensions": {
+        "base": ["m3", "ml", "liter", "day"],
+        "conversions": [],
+        "property_units": {
+          "ao:ballast_water_m3": "m3",
+          "ao:developer_acid_ml": "ml",
+          "ao:lubricant_oil_l": "liter"
+        }
+      },
+      "clock": {
+        "time_unit": "day",
+        "integration_dt": 0.1,
+        "horizon_days": 22.0
+      },
+      "flow_templates": [],
+      "threshold_rules": [],
+      "anchors": [
+        {
+          "id": "Anchor_HydraulicBalance",
+          "kind": "question",
+          "focus_entities": ["ao:PumpRoom", "ao:BrassDome", "ao:FuYan"],
+          "target_stock": "ao:ballast_water_m3",
+          "activation_condition": null,
+          "weight": 1.0
+        },
+        {
+          "id": "Anchor_StarPlateAuthenticity",
+          "kind": "attractor",
+          "focus_entities": ["ao:StarPlate1912", "ao:PlateCellar", "ao:ShenTong"],
+          "target_stock": "ao:developer_acid_ml",
+          "activation_condition": null,
+          "weight": 0.95
+        },
+        {
+          "id": "Anchor_BasementLetterSeed",
+          "kind": "dormant_seed",
+          "focus_entities": ["ao:Claim_BasementLetter", "ao:YeHeng"],
+          "target_stock": null,
+          "activation_condition": "story_time >= 11.0",
+          "weight": 0.85
+        }
+      ],
+      "action_schemas": [
+        {
+          "id": "OpenValveBypassCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "room", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == room",
+            "room.valveState == ao:ValveSealed",
+            "room.ballast_water_m3 >= 6.0[m3]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "room", "predicate": "ao:valveState", "value": "ao:BypassOpen"},
+            {"op": "jump_stock", "target": "room", "stock": "ao:ballast_water_m3", "delta": -6.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SwapGlassPlateCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "cellar", "type": "ao:Location"},
+            {"name": "plate", "type": "ao:PlateArtifact"},
+            {"name": "witness", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == cellar",
+            "plate.glassPlateClass == ao:Original1912",
+            "cellar.developer_acid_ml >= 80.0[ml]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "plate", "predicate": "ao:glassPlateClass", "value": "ao:RetouchedCopy"},
+            {"op": "jump_stock", "target": "cellar", "stock": "ao:developer_acid_ml", "delta": -80.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "SkewMeridianPendulum",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "clock", "type": "ao:ClockArtifact"},
+            {"name": "dome", "type": "ao:Location"},
+            {"name": "witness", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == ao:ClockGallery",
+            "clock.transitClock == ao:Synchronized",
+            "dome.lubricant_oil_l >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "clock", "predicate": "ao:transitClock", "value": "ao:SkewedByMinute"},
+            {"op": "jump_stock", "target": "dome", "stock": "ao:lubricant_oil_l", "delta": -2.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "HideCellarKey",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "key", "type": "ao:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == ao:PumpRoom",
+            "key.cellarAccess == ao:WithLinXi"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ao:cellarAccess", "value": "ao:UnderPumpGauge"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "LowerCliffDropCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "room", "type": "ao:Location"},
+            {"name": "witness", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == ao:CliffGate",
+            "room.ballast_water_m3 >= 4.0[m3]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "room", "stock": "ao:ballast_water_m3", "delta": -4.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "IssueBriefingReport",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "recipient", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "recipient.atLocation == area"
+          ],
+          "effects": [
+            {
+              "op": "record_report",
+              "holder": "recipient",
+              "claim": "ao:Claim_CourierPathClear",
+              "truth": "T",
+              "source": "actor"
+            }
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "RetrieveCellarKey",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "key", "type": "ao:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == ao:PumpRoom",
+            "key.cellarAccess == ao:UnderPumpGauge"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ao:cellarAccess", "value": "ao:WithYeHeng"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "InspectCellarPlatesCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "cellar", "type": "ao:Location"},
+            {"name": "key", "type": "ao:KeyArtifact"},
+            {"name": "plate", "type": "ao:PlateArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == cellar",
+            "key.cellarAccess == ao:WithYeHeng",
+            "plate.glassPlateClass == ao:RetouchedCopy",
+            "cellar.developer_acid_ml >= 40.0[ml]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "cellar", "stock": "ao:developer_acid_ml", "delta": -40.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "ShareBasementLetterCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "cellar", "type": "ao:Location"},
+            {"name": "key", "type": "ao:KeyArtifact"},
+            {"name": "witness", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == cellar",
+            "key.cellarAccess == ao:WithYeHeng",
+            "cellar.developer_acid_ml >= 20.0[ml]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ao:cellarAccess", "value": "ao:WithShenTong"},
+            {"op": "jump_stock", "target": "cellar", "stock": "ao:developer_acid_ml", "delta": -20.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "SealValveBypass",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "dome", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "area.valveState == ao:BypassOpen",
+            "dome.lubricant_oil_l >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "area", "predicate": "ao:valveState", "value": "ao:ValveSealed"},
+            {"op": "jump_stock", "target": "dome", "stock": "ao:lubricant_oil_l", "delta": -2.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ReleaseDomeBrakeCovert",
+          "parameters": [
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "dome", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == dome",
+            "dome.domeLock == ao:BrakeEngaged",
+            "dome.lubricant_oil_l >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "dome", "predicate": "ao:domeLock", "value": "ao:FreeRotating"},
+            {"op": "jump_stock", "target": "dome", "stock": "ao:lubricant_oil_l", "delta": -2.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "RecalibrateMeridianClock",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "clock", "type": "ao:ClockArtifact"},
+            {"name": "dome", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "clock.transitClock == ao:SkewedByMinute",
+            "dome.lubricant_oil_l >= 2.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "clock", "predicate": "ao:transitClock", "value": "ao:Synchronized"},
+            {"op": "jump_stock", "target": "dome", "stock": "ao:lubricant_oil_l", "delta": -2.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "HoistCliffDropCradle",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "room", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.atLocation == area",
+            "room.ballast_water_m3 >= 5.0[m3]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "room", "stock": "ao:ballast_water_m3", "delta": -5.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "EngageDomeBrakePublic",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "dome", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "dome.domeLock == ao:FreeRotating"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "dome", "predicate": "ao:domeLock", "value": "ao:BrakeEngaged"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "RestorePlateAndSuspendTech",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "cellar", "type": "ao:Location"},
+            {"name": "plate", "type": "ao:PlateArtifact"},
+            {"name": "suspect", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "plate.glassPlateClass == ao:RetouchedCopy",
+            "suspect.status == ao:Active",
+            "cellar.developer_acid_ml >= 60.0[ml]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "plate", "predicate": "ao:glassPlateClass", "value": "ao:Original1912"},
+            {"op": "set_property", "target": "suspect", "predicate": "ao:status", "value": "ao:Suspended"},
+            {"op": "jump_stock", "target": "cellar", "stock": "ao:developer_acid_ml", "delta": -60.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "CalibrateHydraulicAndDome",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "dome", "type": "ao:Location"},
+            {"name": "room", "type": "ao:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "room.valveState == ao:ValveSealed",
+            "dome.domeLock == ao:BrakeEngaged"
+          ],
+          "effects": [
+            {"op": "set_scalar", "target": "room", "stock": "ao:ballast_water_m3", "value": 58.0},
+            {"op": "set_scalar", "target": "dome", "stock": "ao:lubricant_oil_l", "value": 12.0},
+            {"op": "set_property", "target": "dome", "predicate": "ao:domeLock", "value": "ao:FreeRotating"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ConcludeCalibrationAndArchive",
+          "parameters": [
+            {"name": "area", "type": "ao:Location"},
+            {"name": "actor", "type": "ao:Actor"},
+            {"name": "dome", "type": "ao:Location"},
+            {"name": "key", "type": "ao:KeyArtifact"},
+            {"name": "engineer", "type": "ao:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ao:Active",
+            "actor.atLocation == area",
+            "dome.domeLock == ao:FreeRotating",
+            "key.cellarAccess == ao:WithShenTong",
+            "engineer.roleStatus == ao:Calibrating"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "dome", "predicate": "ao:domeLock", "value": "ao:BrakeEngaged"},
+            {"op": "set_property", "target": "key", "predicate": "ao:cellarAccess", "value": "ao:SealedInVault"},
+            {"op": "set_property", "target": "engineer", "predicate": "ao:roleStatus", "value": "ao:Verified"}
+          ],
+          "visibility": "public_at_location"
+        }
+      ]
+    }
+  },
+  "covert_facts": [
+    {
+      "claim": "ao:Claim_DomeValveBypass",
+      "summary": "傅岩于五日前子夜在水力配重机房撬松旁通泄压阀暗栓并排走六立方米蓄水",
+      "world_truth": "T",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "authorized_actors_at_origin": ["ao:FuYan"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ao:Claim_PlateReplaced",
+      "summary": "傅岩在暗窖将一九一二年星表原版玻璃底片调换为银盐修描摹本，林汐在侧默许",
+      "world_truth": "T",
+      "story_time": 2.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "authorized_actors_at_origin": ["ao:FuYan", "ao:LinXi"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ao:Claim_ClockPendulumWeight",
+      "summary": "傅岩在林汐默许下于格林威治母钟摆锤背后附挂三钱铅片致使子午仪时标慢差一分",
+      "world_truth": "T",
+      "story_time": 3.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "authorized_actors_at_origin": ["ao:FuYan", "ao:LinXi"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ao:Claim_CellarKeyHidden",
+      "summary": "暗窖长柄黄铜钥匙先由林汐深夜藏于机房压力表底座下，后被叶衡查管时秘取",
+      "world_truth": "T",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "authorized_actors_at_origin": ["ao:LinXi"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ao:Claim_HiddenCliffDrop",
+      "summary": "悬崖山门外废弃铁架暗藏悬索吊篮，傅岩曾借助水压绞盘降下原版底片防潮铅盒交江舟接应",
+      "world_truth": "T",
+      "story_time": 5.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "authorized_actors_at_origin": ["ao:FuYan", "ao:JiangZhou"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ao:Claim_SecretObservingLog",
+      "summary": "沈桐私藏的牛皮面原始观测副簿完整记载了一九一二年未修描前的真星表底码",
+      "world_truth": "T",
+      "story_time": 5.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "authorized_actors_at_origin": ["ao:ShenTong"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ao:Claim_BasementLetter",
+      "summary": "老台长遗于暗窖铁匣中的亲笔密信坦承当年南天双星偏差源于折射算符误写",
+      "world_truth": "T",
+      "story_time": 11.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "authorized_actors_at_origin": ["ao:ShenTong", "ao:YeHeng"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ao:Claim_CourierPathClear",
+      "summary": "林汐声称山镇石阶畅通且邮差江舟已平安下山，实则栈道塌方阻断",
+      "world_truth": "F",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "authorized_actors_at_origin": ["ao:JiangZhou", "ao:LinXi"],
+      "visibility": "covert"
+    }
+  ],
+  "chapters_gold": [
+    {
+      "chapter": 2,
+      "file": "chapters/ch02.md",
+      "snapshot_id": "t_ch02",
+      "narrative_mode": "flashback",
+      "story_time": 1.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "naive_prev_story_time": 6.0,
+      "mutate": {
+        "new_time": 1.0,
+        "set_properties": [
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:Claim_DomeValveBypass", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:FuYan", "claim": "ao:Claim_DomeValveBypass", "truth": "T", "kind": "Observed", "source_ref": "ch02"}
+        ]
+      },
+      "step": {
+        "schema_id": "OpenValveBypassCovert",
+        "actor": "ao:FuYan",
+        "args": {"actor": "ao:FuYan", "room": "ao:PumpRoom"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch02_open_valve_bypass",
+          "kind": "action:OpenValveBypassCovert",
+          "visibility": "covert",
+          "witnesses": ["ao:FuYan"],
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:valveState",
+          "from": "ao:ValveSealed",
+          "to": "ao:BypassOpen",
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        },
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:ballast_water_m3",
+          "from": 60.0,
+          "to": 54.0,
+          "story_time": 1.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:PumpRoom.ao:ballast_water_m3": -6.0},
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 54.0},
+        "scene_actors": ["ao:FuYan"],
+        "chapter_claims": ["ao:Claim_DomeValveBypass", "action:OpenValveBypassCovert"]
+      }
+    },
+    {
+      "chapter": 4,
+      "file": "chapters/ch04.md",
+      "snapshot_id": "t_ch04",
+      "narrative_mode": "flashback",
+      "story_time": 2.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "naive_prev_story_time": 7.0,
+      "mutate": {
+        "new_time": 2.0,
+        "set_properties": [
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:Claim_PlateReplaced", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:FuYan", "claim": "ao:Claim_PlateReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch04"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_PlateReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch04"}
+        ]
+      },
+      "step": {
+        "schema_id": "SwapGlassPlateCovert",
+        "actor": "ao:FuYan",
+        "args": {"actor": "ao:FuYan", "cellar": "ao:PlateCellar", "plate": "ao:StarPlate1912", "witness": "ao:LinXi"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch04_swap_plate",
+          "kind": "action:SwapGlassPlateCovert",
+          "visibility": "witnesses",
+          "witnesses": ["ao:FuYan", "ao:LinXi"],
+          "story_time": 2.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:StarPlate1912",
+          "property": "ao:glassPlateClass",
+          "from": "ao:Original1912",
+          "to": "ao:RetouchedCopy",
+          "story_time": 2.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        },
+        {
+          "entity": "ao:PlateCellar",
+          "property": "ao:developer_acid_ml",
+          "from": 500.0,
+          "to": 420.0,
+          "story_time": 2.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:PlateCellar.ao:developer_acid_ml": -80.0},
+        "expected_stocks_after_chapter": {"ao:PlateCellar.ao:developer_acid_ml": 420.0},
+        "scene_actors": ["ao:FuYan", "ao:LinXi"],
+        "chapter_claims": ["ao:Claim_PlateReplaced", "action:SwapGlassPlateCovert"]
+      }
+    },
+    {
+      "chapter": 6,
+      "file": "chapters/ch06.md",
+      "snapshot_id": "t_ch06",
+      "narrative_mode": "intercalated",
+      "story_time": 3.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "naive_prev_story_time": 8.0,
+      "mutate": {
+        "new_time": 3.0,
+        "set_properties": [
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:Claim_ClockPendulumWeight", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:FuYan", "claim": "ao:Claim_ClockPendulumWeight", "truth": "T", "kind": "Observed", "source_ref": "ch06"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_ClockPendulumWeight", "truth": "T", "kind": "Observed", "source_ref": "ch06"}
+        ]
+      },
+      "step": {
+        "schema_id": "SkewMeridianPendulum",
+        "actor": "ao:FuYan",
+        "args": {"actor": "ao:FuYan", "clock": "ao:MeridianTransit", "dome": "ao:BrassDome", "witness": "ao:LinXi"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch06_skew_pendulum",
+          "kind": "action:SkewMeridianPendulum",
+          "visibility": "witnesses",
+          "witnesses": ["ao:FuYan", "ao:LinXi"],
+          "story_time": 3.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:MeridianTransit",
+          "property": "ao:transitClock",
+          "from": "ao:Synchronized",
+          "to": "ao:SkewedByMinute",
+          "story_time": 3.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:lubricant_oil_l",
+          "from": 16.0,
+          "to": 14.0,
+          "story_time": 3.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:BrassDome.ao:lubricant_oil_l": -2.0},
+        "expected_stocks_after_chapter": {"ao:BrassDome.ao:lubricant_oil_l": 14.0},
+        "scene_actors": ["ao:FuYan", "ao:LinXi"],
+        "chapter_claims": ["ao:Claim_ClockPendulumWeight", "action:SkewMeridianPendulum"]
+      }
+    },
+    {
+      "chapter": 8,
+      "file": "chapters/ch08.md",
+      "snapshot_id": "t_ch08",
+      "narrative_mode": "intercalated",
+      "story_time": 4.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "naive_prev_story_time": 9.0,
+      "mutate": {
+        "new_time": 4.0,
+        "set_properties": [
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:status", "value": "ao:Delayed"},
+          {"subject": "ao:Claim_CellarKeyHidden", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:LinXi", "claim": "ao:Claim_CellarKeyHidden", "truth": "T", "kind": "Observed", "source_ref": "ch08"},
+          {"holder": "ao:JiangZhou", "claim": "ao:Claim_CourierPathClear", "truth": "F", "kind": "Observed", "source_ref": "ch08"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_CourierPathClear", "truth": "F", "kind": "Observed", "source_ref": "ch08"}
+        ]
+      },
+      "step": {
+        "schema_id": "HideCellarKey",
+        "actor": "ao:LinXi",
+        "args": {"actor": "ao:LinXi", "key": "ao:CellarCopperKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch08_hide_cellar_key",
+          "kind": "action:HideCellarKey",
+          "visibility": "covert",
+          "witnesses": ["ao:LinXi"],
+          "story_time": 4.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:CellarCopperKey",
+          "property": "ao:cellarAccess",
+          "from": "ao:WithLinXi",
+          "to": "ao:UnderPumpGauge",
+          "story_time": 4.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        },
+        {
+          "entity": "ao:JiangZhou",
+          "property": "ao:status",
+          "from": "ao:InTransit",
+          "to": "ao:Delayed",
+          "story_time": 4.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "causal_order_clash_in_naive_view": "YeHeng already retrieved key in ch05 (reveal_cursor=5)",
+        "scene_actors": ["ao:LinXi", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_CellarKeyHidden", "ao:Claim_CourierPathClear", "action:HideCellarKey"]
+      }
+    },
+    {
+      "chapter": 10,
+      "file": "chapters/ch10.md",
+      "snapshot_id": "t_ch10",
+      "narrative_mode": "intercalated",
+      "story_time": 5.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "naive_prev_story_time": 10.0,
+      "mutate": {
+        "new_time": 5.0,
+        "set_properties": [
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:Claim_HiddenCliffDrop", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:FuYan", "claim": "ao:Claim_HiddenCliffDrop", "truth": "T", "kind": "Observed", "source_ref": "ch10"},
+          {"holder": "ao:JiangZhou", "claim": "ao:Claim_HiddenCliffDrop", "truth": "T", "kind": "Observed", "source_ref": "ch10"},
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_SecretObservingLog", "truth": "T", "kind": "Observed", "source_ref": "ch10"},
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_BasementLetter", "truth": "T", "kind": "Observed", "source_ref": "ch10"}
+        ]
+      },
+      "step": {
+        "schema_id": "LowerCliffDropCovert",
+        "actor": "ao:FuYan",
+        "args": {"actor": "ao:FuYan", "room": "ao:PumpRoom", "witness": "ao:JiangZhou"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch10_lower_cliff_drop",
+          "kind": "action:LowerCliffDropCovert",
+          "visibility": "witnesses",
+          "witnesses": ["ao:FuYan", "ao:JiangZhou"],
+          "story_time": 5.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:ballast_water_m3",
+          "from": 54.0,
+          "to": 50.0,
+          "story_time": 5.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:PumpRoom.ao:ballast_water_m3": -4.0},
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 50.0},
+        "scene_actors": ["ao:FuYan", "ao:JiangZhou", "ao:ShenTong"],
+        "chapter_claims": ["ao:Claim_HiddenCliffDrop", "ao:Claim_SecretObservingLog", "ao:Claim_BasementLetter", "action:LowerCliffDropCovert"]
+      }
+    },
+    {
+      "chapter": 1,
+      "file": "chapters/ch01.md",
+      "snapshot_id": "t_ch01",
+      "narrative_mode": "linear",
+      "story_time": 6.0,
+      "reveal_cursor": 1,
+      "revealedAt": 1,
+      "naive_prev_story_time": 0.0,
+      "mutate": {
+        "new_time": 6.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:YeHeng", "predicate": "ao:status", "value": "ao:Active"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:ClockGallery"}
+        ]
+      },
+      "step": {
+        "schema_id": "IssueBriefingReport",
+        "actor": "ao:LinXi",
+        "args": {"area": "ao:ClockGallery", "actor": "ao:LinXi", "recipient": "ao:YeHeng"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch01_briefing_report",
+          "kind": "action:IssueBriefingReport",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:LinXi", "ao:FuYan", "ao:ShenTong"],
+          "story_time": 6.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:YeHeng",
+          "property": "ao:status",
+          "from": "ao:InTransit",
+          "to": "ao:Active",
+          "story_time": 6.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 50.0},
+        "scene_actors": ["ao:YeHeng", "ao:LinXi", "ao:FuYan", "ao:ShenTong"],
+        "chapter_claims": ["ao:Claim_CourierPathClear", "action:IssueBriefingReport"]
+      }
+    },
+    {
+      "chapter": 3,
+      "file": "chapters/ch03.md",
+      "snapshot_id": "t_ch03",
+      "narrative_mode": "linear",
+      "story_time": 7.0,
+      "reveal_cursor": 3,
+      "revealedAt": 3,
+      "naive_prev_story_time": 1.0,
+      "mutate": {
+        "new_time": 7.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch03_gauge_inspection",
+          "kind": "narrative:WaterGaugeDiscrepancy",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:FuYan"],
+          "story_time": 7.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:YeHeng",
+          "property": "ao:atLocation",
+          "from": "ao:ClockGallery",
+          "to": "ao:PumpRoom",
+          "story_time": 7.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 50.0},
+        "scene_actors": ["ao:YeHeng", "ao:FuYan"],
+        "chapter_claims": []
+      }
+    },
+    {
+      "chapter": 5,
+      "file": "chapters/ch05.md",
+      "snapshot_id": "t_ch05",
+      "narrative_mode": "linear",
+      "story_time": 8.0,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "naive_prev_story_time": 2.0,
+      "mutate": {
+        "new_time": 8.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_CellarKeyHidden", "truth": "T", "kind": "Observed", "source_ref": "ch05"}
+        ]
+      },
+      "step": {
+        "schema_id": "RetrieveCellarKey",
+        "actor": "ao:YeHeng",
+        "args": {"actor": "ao:YeHeng", "key": "ao:CellarCopperKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch05_retrieve_key",
+          "kind": "action:RetrieveCellarKey",
+          "visibility": "covert",
+          "witnesses": ["ao:YeHeng"],
+          "story_time": 8.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:CellarCopperKey",
+          "property": "ao:cellarAccess",
+          "from": "ao:UnderPumpGauge",
+          "to": "ao:WithYeHeng",
+          "story_time": 8.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ao:YeHeng", "ao:FuYan"],
+        "chapter_claims": ["ao:Claim_CellarKeyHidden", "action:RetrieveCellarKey"]
+      }
+    },
+    {
+      "chapter": 7,
+      "file": "chapters/ch07.md",
+      "snapshot_id": "t_ch07",
+      "narrative_mode": "linear",
+      "story_time": 9.0,
+      "reveal_cursor": 7,
+      "revealedAt": 7,
+      "naive_prev_story_time": 3.0,
+      "mutate": {
+        "new_time": 9.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_CourierPathClear", "truth": "F", "kind": "Observed", "source_ref": "ch07"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch07_courier_revelation",
+          "kind": "narrative:StrandedCourier",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:JiangZhou"],
+          "story_time": 9.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:YeHeng",
+          "property": "ao:atLocation",
+          "from": "ao:PumpRoom",
+          "to": "ao:CliffGate",
+          "story_time": 9.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ao:YeHeng", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_CourierPathClear"]
+      }
+    },
+    {
+      "chapter": 9,
+      "file": "chapters/ch09.md",
+      "snapshot_id": "t_ch09",
+      "narrative_mode": "linear",
+      "story_time": 10.0,
+      "reveal_cursor": 9,
+      "revealedAt": 9,
+      "naive_prev_story_time": 4.0,
+      "mutate": {
+        "new_time": 10.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_PlateReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch09"}
+        ]
+      },
+      "step": {
+        "schema_id": "InspectCellarPlatesCovert",
+        "actor": "ao:YeHeng",
+        "args": {"actor": "ao:YeHeng", "cellar": "ao:PlateCellar", "key": "ao:CellarCopperKey", "plate": "ao:StarPlate1912"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch09_inspect_plates",
+          "kind": "action:InspectCellarPlatesCovert",
+          "visibility": "covert",
+          "witnesses": ["ao:YeHeng"],
+          "story_time": 10.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PlateCellar",
+          "property": "ao:developer_acid_ml",
+          "from": 420.0,
+          "to": 380.0,
+          "story_time": 10.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ao:PlateCellar.ao:developer_acid_ml": -40.0},
+        "expected_stocks_after_chapter": {"ao:PlateCellar.ao:developer_acid_ml": 380.0},
+        "scene_actors": ["ao:YeHeng"],
+        "chapter_claims": ["ao:Claim_PlateReplaced", "action:InspectCellarPlatesCovert"]
+      }
+    },
+    {
+      "chapter": 12,
+      "file": "chapters/ch12.md",
+      "snapshot_id": "t_ch12",
+      "narrative_mode": "flashback",
+      "story_time": 11.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "naive_prev_story_time": 13.0,
+      "mutate": {
+        "new_time": 11.0,
+        "set_properties": [
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PlateCellar"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_BasementLetter", "truth": "T", "kind": "Observed", "source_ref": "ch12"}
+        ]
+      },
+      "step": {
+        "schema_id": "ShareBasementLetterCovert",
+        "actor": "ao:ShenTong",
+        "args": {"actor": "ao:ShenTong", "cellar": "ao:PlateCellar", "key": "ao:CellarCopperKey", "witness": "ao:YeHeng"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch12_share_letter",
+          "kind": "action:ShareBasementLetterCovert",
+          "visibility": "witnesses",
+          "witnesses": ["ao:ShenTong", "ao:YeHeng"],
+          "story_time": 11.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:CellarCopperKey",
+          "property": "ao:cellarAccess",
+          "from": "ao:WithYeHeng",
+          "to": "ao:WithShenTong",
+          "story_time": 11.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        },
+        {
+          "entity": "ao:PlateCellar",
+          "property": "ao:developer_acid_ml",
+          "from": 380.0,
+          "to": 360.0,
+          "story_time": 11.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:PlateCellar.ao:developer_acid_ml": -20.0},
+        "expected_stocks_after_chapter": {"ao:PlateCellar.ao:developer_acid_ml": 360.0},
+        "scene_actors": ["ao:ShenTong", "ao:YeHeng"],
+        "chapter_claims": ["ao:Claim_BasementLetter", "action:ShareBasementLetterCovert"]
+      }
+    },
+    {
+      "chapter": 14,
+      "file": "chapters/ch14.md",
+      "snapshot_id": "t_ch14",
+      "narrative_mode": "intercalated",
+      "story_time": 12.0,
+      "reveal_cursor": 14,
+      "revealedAt": 14,
+      "naive_prev_story_time": 15.0,
+      "mutate": {
+        "new_time": 12.0,
+        "set_properties": [
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:LinXi", "claim": "ao:Claim_HiddenCliffDrop", "truth": "T", "kind": "Observed", "source_ref": "ch14"}
+        ]
+      },
+      "step": null,
+      "events": [
+        {
+          "event_id": "ev_ch14_cliff_ultimatum",
+          "kind": "narrative:CliffDropDispute",
+          "visibility": "witnesses",
+          "witnesses": ["ao:LinXi", "ao:JiangZhou"],
+          "story_time": 12.0,
+          "reveal_cursor": 14,
+          "revealedAt": 14
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:LinXi",
+          "property": "ao:atLocation",
+          "from": "ao:BrassDome",
+          "to": "ao:CliffGate",
+          "story_time": 12.0,
+          "reveal_cursor": 14,
+          "revealedAt": 14
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ao:LinXi", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_HiddenCliffDrop"]
+      }
+    },
+    {
+      "chapter": 11,
+      "file": "chapters/ch11.md",
+      "snapshot_id": "t_ch11",
+      "narrative_mode": "linear",
+      "story_time": 13.0,
+      "reveal_cursor": 11,
+      "revealedAt": 11,
+      "naive_prev_story_time": 5.0,
+      "mutate": {
+        "new_time": 13.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PumpRoom"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PumpRoom"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_DomeValveBypass", "truth": "T", "kind": "Observed", "source_ref": "ch11"},
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_DomeValveBypass", "truth": "T", "kind": "Observed", "source_ref": "ch11"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_DomeValveBypass", "truth": "T", "kind": "Observed", "source_ref": "ch11"}
+        ]
+      },
+      "step": {
+        "schema_id": "SealValveBypass",
+        "actor": "ao:YeHeng",
+        "args": {"area": "ao:PumpRoom", "actor": "ao:YeHeng", "dome": "ao:BrassDome"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch11_seal_valve",
+          "kind": "action:SealValveBypass",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:LinXi", "ao:FuYan", "ao:ShenTong"],
+          "story_time": 13.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:valveState",
+          "from": "ao:BypassOpen",
+          "to": "ao:ValveSealed",
+          "story_time": 13.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:lubricant_oil_l",
+          "from": 14.0,
+          "to": 12.0,
+          "story_time": 13.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ao:BrassDome.ao:lubricant_oil_l": -2.0},
+        "expected_stocks_after_chapter": {"ao:BrassDome.ao:lubricant_oil_l": 12.0},
+        "scene_actors": ["ao:YeHeng", "ao:LinXi", "ao:FuYan", "ao:ShenTong"],
+        "chapter_claims": ["ao:Claim_DomeValveBypass", "action:SealValveBypass"]
+      }
+    },
+    {
+      "chapter": 16,
+      "file": "chapters/ch16.md",
+      "snapshot_id": "t_ch16",
+      "narrative_mode": "flashback",
+      "story_time": 14.0,
+      "reveal_cursor": 16,
+      "revealedAt": 16,
+      "naive_prev_story_time": 16.0,
+      "mutate": {
+        "new_time": 14.0,
+        "set_properties": [
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:ClockGallery"}
+        ]
+      },
+      "step": {
+        "schema_id": "ReleaseDomeBrakeCovert",
+        "actor": "ao:FuYan",
+        "args": {"actor": "ao:FuYan", "dome": "ao:BrassDome"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch16_release_dome_brake",
+          "kind": "action:ReleaseDomeBrakeCovert",
+          "visibility": "covert",
+          "witnesses": ["ao:FuYan"],
+          "story_time": 14.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:domeLock",
+          "from": "ao:BrakeEngaged",
+          "to": "ao:FreeRotating",
+          "story_time": 14.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:lubricant_oil_l",
+          "from": 12.0,
+          "to": 10.0,
+          "story_time": 14.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ao:BrassDome.ao:lubricant_oil_l": -2.0},
+        "expected_stocks_after_chapter": {"ao:BrassDome.ao:lubricant_oil_l": 10.0},
+        "scene_actors": ["ao:FuYan"],
+        "chapter_claims": ["action:ReleaseDomeBrakeCovert"]
+      }
+    },
+    {
+      "chapter": 13,
+      "file": "chapters/ch13.md",
+      "snapshot_id": "t_ch13",
+      "narrative_mode": "linear",
+      "story_time": 15.0,
+      "reveal_cursor": 13,
+      "revealedAt": 13,
+      "naive_prev_story_time": 11.0,
+      "mutate": {
+        "new_time": 15.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:ClockGallery"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_ClockPendulumWeight", "truth": "T", "kind": "Observed", "source_ref": "ch13"},
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_ClockPendulumWeight", "truth": "T", "kind": "Observed", "source_ref": "ch13"},
+          {"holder": "ao:JiangZhou", "claim": "ao:Claim_ClockPendulumWeight", "truth": "T", "kind": "Observed", "source_ref": "ch13"}
+        ]
+      },
+      "step": {
+        "schema_id": "RecalibrateMeridianClock",
+        "actor": "ao:YeHeng",
+        "args": {"area": "ao:ClockGallery", "actor": "ao:YeHeng", "clock": "ao:MeridianTransit", "dome": "ao:BrassDome"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch13_recalibrate_clock",
+          "kind": "action:RecalibrateMeridianClock",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:ShenTong", "ao:JiangZhou"],
+          "story_time": 15.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:MeridianTransit",
+          "property": "ao:transitClock",
+          "from": "ao:SkewedByMinute",
+          "to": "ao:Synchronized",
+          "story_time": 15.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:lubricant_oil_l",
+          "from": 10.0,
+          "to": 8.0,
+          "story_time": 15.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ao:BrassDome.ao:lubricant_oil_l": -2.0},
+        "expected_stocks_after_chapter": {"ao:BrassDome.ao:lubricant_oil_l": 8.0},
+        "scene_actors": ["ao:YeHeng", "ao:ShenTong", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_ClockPendulumWeight", "action:RecalibrateMeridianClock"]
+      }
+    },
+    {
+      "chapter": 15,
+      "file": "chapters/ch15.md",
+      "snapshot_id": "t_ch15",
+      "narrative_mode": "linear",
+      "story_time": 16.0,
+      "reveal_cursor": 15,
+      "revealedAt": 15,
+      "naive_prev_story_time": 12.0,
+      "mutate": {
+        "new_time": 16.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_HiddenCliffDrop", "truth": "T", "kind": "Observed", "source_ref": "ch15"},
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_HiddenCliffDrop", "truth": "T", "kind": "Observed", "source_ref": "ch15"}
+        ]
+      },
+      "step": {
+        "schema_id": "HoistCliffDropCradle",
+        "actor": "ao:JiangZhou",
+        "args": {"area": "ao:CliffGate", "actor": "ao:JiangZhou", "room": "ao:PumpRoom"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch15_hoist_cradle",
+          "kind": "action:HoistCliffDropCradle",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:ShenTong", "ao:JiangZhou"],
+          "story_time": 16.0,
+          "reveal_cursor": 15,
+          "revealedAt": 15
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:ballast_water_m3",
+          "from": 50.0,
+          "to": 45.0,
+          "story_time": 16.0,
+          "reveal_cursor": 15,
+          "revealedAt": 15
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ao:PumpRoom.ao:ballast_water_m3": -5.0},
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 45.0},
+        "scene_actors": ["ao:YeHeng", "ao:ShenTong", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_HiddenCliffDrop", "action:HoistCliffDropCradle"]
+      }
+    },
+    {
+      "chapter": 17,
+      "file": "chapters/ch17.md",
+      "snapshot_id": "t_ch17",
+      "narrative_mode": "linear",
+      "story_time": 17.0,
+      "reveal_cursor": 17,
+      "revealedAt": 17,
+      "naive_prev_story_time": 14.0,
+      "mutate": {
+        "new_time": 17.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:ShenTong", "claim": "ao:Claim_PlateReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch17"},
+          {"holder": "ao:JiangZhou", "claim": "ao:Claim_PlateReplaced", "truth": "T", "kind": "Observed", "source_ref": "ch17"},
+          {"holder": "ao:JiangZhou", "claim": "ao:Claim_DomeValveBypass", "truth": "T", "kind": "Observed", "source_ref": "ch17"}
+        ]
+      },
+      "step": {
+        "schema_id": "EngageDomeBrakePublic",
+        "actor": "ao:YeHeng",
+        "args": {"area": "ao:BrassDome", "actor": "ao:YeHeng", "dome": "ao:BrassDome"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch17_engage_brake",
+          "kind": "action:EngageDomeBrakePublic",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:LinXi", "ao:ShenTong", "ao:FuYan", "ao:JiangZhou"],
+          "story_time": 17.0,
+          "reveal_cursor": 17,
+          "revealedAt": 17
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:domeLock",
+          "from": "ao:FreeRotating",
+          "to": "ao:BrakeEngaged",
+          "story_time": 17.0,
+          "reveal_cursor": 17,
+          "revealedAt": 17
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ao:YeHeng", "ao:LinXi", "ao:ShenTong", "ao:FuYan", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_PlateReplaced", "ao:Claim_DomeValveBypass", "action:EngageDomeBrakePublic"]
+      }
+    },
+    {
+      "chapter": 18,
+      "file": "chapters/ch18.md",
+      "snapshot_id": "t_ch18",
+      "narrative_mode": "linear",
+      "story_time": 18.0,
+      "reveal_cursor": 18,
+      "revealedAt": 18,
+      "naive_prev_story_time": 17.0,
+      "mutate": {
+        "new_time": 18.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:FuYan", "predicate": "ao:atLocation", "value": "ao:PlateCellar"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:PlateCellar"}
+        ],
+        "cognition_adds": [
+          {"holder": "ao:YeHeng", "claim": "ao:Claim_SecretObservingLog", "truth": "T", "kind": "Observed", "source_ref": "ch18"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_SecretObservingLog", "truth": "T", "kind": "Observed", "source_ref": "ch18"},
+          {"holder": "ao:LinXi", "claim": "ao:Claim_BasementLetter", "truth": "T", "kind": "Observed", "source_ref": "ch18"}
+        ]
+      },
+      "step": {
+        "schema_id": "RestorePlateAndSuspendTech",
+        "actor": "ao:LinXi",
+        "args": {"area": "ao:PlateCellar", "actor": "ao:LinXi", "cellar": "ao:PlateCellar", "plate": "ao:StarPlate1912", "suspect": "ao:FuYan"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch18_restore_plate",
+          "kind": "action:RestorePlateAndSuspendTech",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:ShenTong", "ao:LinXi", "ao:FuYan", "ao:JiangZhou"],
+          "story_time": 18.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:StarPlate1912",
+          "property": "ao:glassPlateClass",
+          "from": "ao:RetouchedCopy",
+          "to": "ao:Original1912",
+          "story_time": 18.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        },
+        {
+          "entity": "ao:FuYan",
+          "property": "ao:status",
+          "from": "ao:Active",
+          "to": "ao:Suspended",
+          "story_time": 18.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        },
+        {
+          "entity": "ao:PlateCellar",
+          "property": "ao:developer_acid_ml",
+          "from": 360.0,
+          "to": 300.0,
+          "story_time": 18.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ao:PlateCellar.ao:developer_acid_ml": -60.0},
+        "expected_stocks_after_chapter": {"ao:PlateCellar.ao:developer_acid_ml": 300.0},
+        "scene_actors": ["ao:YeHeng", "ao:ShenTong", "ao:LinXi", "ao:FuYan", "ao:JiangZhou"],
+        "chapter_claims": ["ao:Claim_SecretObservingLog", "ao:Claim_BasementLetter", "action:RestorePlateAndSuspendTech"]
+      }
+    },
+    {
+      "chapter": 19,
+      "file": "chapters/ch19.md",
+      "snapshot_id": "t_ch19",
+      "narrative_mode": "linear",
+      "story_time": 19.0,
+      "reveal_cursor": 19,
+      "revealedAt": 19,
+      "naive_prev_story_time": 18.0,
+      "mutate": {
+        "new_time": 19.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:BrassDome"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:BrassDome"}
+        ]
+      },
+      "step": {
+        "schema_id": "CalibrateHydraulicAndDome",
+        "actor": "ao:YeHeng",
+        "args": {"area": "ao:BrassDome", "actor": "ao:YeHeng", "dome": "ao:BrassDome", "room": "ao:PumpRoom"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch19_calibrate_hydraulic",
+          "kind": "action:CalibrateHydraulicAndDome",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:ShenTong", "ao:LinXi"],
+          "story_time": 19.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:PumpRoom",
+          "property": "ao:ballast_water_m3",
+          "from": 45.0,
+          "to": 58.0,
+          "story_time": 19.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:lubricant_oil_l",
+          "from": 8.0,
+          "to": 12.0,
+          "story_time": 19.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        },
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:domeLock",
+          "from": "ao:BrakeEngaged",
+          "to": "ao:FreeRotating",
+          "story_time": 19.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "expected_stocks_after_chapter": {"ao:PumpRoom.ao:ballast_water_m3": 58.0, "ao:BrassDome.ao:lubricant_oil_l": 12.0},
+        "scene_actors": ["ao:YeHeng", "ao:ShenTong", "ao:LinXi"],
+        "chapter_claims": ["action:CalibrateHydraulicAndDome"]
+      }
+    },
+    {
+      "chapter": 20,
+      "file": "chapters/ch20.md",
+      "snapshot_id": "t_ch20",
+      "narrative_mode": "linear",
+      "story_time": 20.0,
+      "reveal_cursor": 20,
+      "revealedAt": 20,
+      "naive_prev_story_time": 19.0,
+      "mutate": {
+        "new_time": 20.0,
+        "set_properties": [
+          {"subject": "ao:YeHeng", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:LinXi", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:ShenTong", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:atLocation", "value": "ao:CliffGate"},
+          {"subject": "ao:JiangZhou", "predicate": "ao:status", "value": "ao:Active"}
+        ]
+      },
+      "step": {
+        "schema_id": "ConcludeCalibrationAndArchive",
+        "actor": "ao:LinXi",
+        "args": {"area": "ao:CliffGate", "actor": "ao:LinXi", "dome": "ao:BrassDome", "key": "ao:CellarCopperKey", "engineer": "ao:YeHeng"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch20_conclude_archive",
+          "kind": "action:ConcludeCalibrationAndArchive",
+          "visibility": "public_at_location",
+          "witnesses": ["ao:YeHeng", "ao:LinXi", "ao:ShenTong", "ao:JiangZhou"],
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ao:BrassDome",
+          "property": "ao:domeLock",
+          "from": "ao:FreeRotating",
+          "to": "ao:BrakeEngaged",
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        },
+        {
+          "entity": "ao:CellarCopperKey",
+          "property": "ao:cellarAccess",
+          "from": "ao:WithShenTong",
+          "to": "ao:SealedInVault",
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        },
+        {
+          "entity": "ao:YeHeng",
+          "property": "ao:roleStatus",
+          "from": "ao:Calibrating",
+          "to": "ao:Verified",
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ao:YeHeng", "ao:LinXi", "ao:ShenTong", "ao:JiangZhou"],
+        "chapter_claims": ["action:ConcludeCalibrationAndArchive"]
+      }
+    }
+  ]
+}

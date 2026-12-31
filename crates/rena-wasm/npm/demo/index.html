@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rena SDK web 验收页（批 AM / ADR-AM1）</title>
+<style>
+  /* 批 AM（ADR-AM1）：零外部依赖（CDN 禁用）——样式全部内联 */
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .status {
+    padding: 8px 12px; border-radius: 6px; margin: 12px 0;
+    border: 1px solid currentColor;
+  }
+  .ok   { color: #1a7f37; }
+  .err  { color: #cf222e; white-space: pre-wrap; word-break: break-all; }
+  textarea {
+    width: 100%; min-height: 96px; font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px; padding: 8px; border-radius: 6px;
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  button {
+    padding: 6px 16px; font-size: 14px; cursor: pointer; border-radius: 6px;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid #8888; padding: 4px 10px; text-align: left; word-break: break-all; }
+  th { background: #8882; }
+  pre {
+    background: #8881; padding: 10px; border-radius: 6px; overflow-x: auto;
+    font-size: 12px; font-family: ui-monospace, Consolas, monospace;
+  }
+  .muted { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>rena 嵌入式 SDK —— 浏览器 web 目标验收页（批 AM / ADR-AM1）</h1>
+  <p class="muted">
+    单请求单数据集无状态形态：动态 import 生成的 web 胶水
+    <code>../pkg/rena_wasm_web.js</code>（wasm-bindgen <code>--target web</code> 产物），
+    页内装载 Turtle → 执行 SPARQL SELECT → 渲染表格与 JSON 双视图。
+    零外部依赖（无 CDN）。本页不入 npm 包（files 白名单排除），随仓分发。
+  </p>
+
+  <div id="boot" class="status">引擎装载中……（init() 拉取同目录 rena_wasm_bg.wasm）</div>
+
+  <h2>数据（Turtle）</h2>
+  <textarea id="data" spellcheck="false">@prefix : <http://ex.org/> .
+:alice :knows :bob , :carol ; :name "Alice" ; :age 30 .
+:bob   :knows :carol ; :name "Bob" .
+:carol :name "Carol" .</textarea>
+
+  <h2>查询（SELECT → json 出口）</h2>
+  <textarea id="query" spellcheck="false">PREFIX : <http://ex.org/>
+SELECT ?s ?o WHERE { ?s :knows ?o }</textarea>
+
+  <div class="row">
+    <button id="run">执行查询</button>
+    <button id="fail">fail-closed 演示（坏查询）</button>
+    <button id="failfmt">fail-closed 演示（非法出口格式）</button>
+  </div>
+
+  <h2>结果表格</h2>
+  <div id="table"></div>
+
+  <h2>JSON 原文（sparql-results+json，pretty）</h2>
+  <pre id="json">（待执行）</pre>
+
+  <h2>错误面板（fail-closed 展示分支）</h2>
+  <pre id="error" class="err">（无错误）</pre>
+
+  <p class="muted">
+    打开方式：本地 http（推荐，如 <code>npx serve crates/rena-wasm/npm</code> 或
+    <code>python -m http.server</code> 后访问 <code>/demo/</code>）。
+    直接双击 file:// 打开时，浏览器对 ES module 的 CORS 限制会拦截动态 import——
+    该场景会落入上方错误面板并给出指引（属预期行为，非引擎缺陷）。
+  </p>
+</main>
+
+<script type="module">
+// 批 AM（ADR-AM1）：ES module 动态 import 生成的 web 胶水。
+// --target web 与 nodejs 产物差异：web 胶水为 ESM（default export = init），
+// init() 以 import.meta.url 为基 fetch 同目录 rena_wasm_bg.wasm（无 initSync/
+// require('fs')——那是 nodejs 目标形态）；wasm 就绪后方可调用导出函数。
+const $ = (id) => document.getElementById(id);
+const showErr = (msg) => { $('error').textContent = msg; };
+const clearErr = () => { $('error').textContent = '（无错误）'; };
+
+let mod = null;
+
+function renderJson(out) {
+  $('json').textContent = out;
+  // SELECT → 表格渲染（head.vars 列序 + results.bindings 行）
+  const v = JSON.parse(out);
+  const vars = v.head.vars;
+  const rows = v.results.bindings;
+  let html = '<table><thead><tr>' + vars.map((c) => `<th>?${c}</th>`).join('') + '</tr></thead><tbody>';
+  for (const row of rows) {
+    html += '<tr>' + vars.map((c) => {
+      const b = row[c];
+      const t = b ? b.type : '';
+      const val = b ? b.value : '';
+      return `<td><span class="muted">${t}</span> ${val}</td>`;
+    }).join('') + '</tr>';
+  }
+  html += '</tbody></table>';
+  $('table').innerHTML = html || '<p class="muted">（零结果行）</p>';
+}
+
+function runQuery() {
+  if (!mod) { showErr('引擎未就绪（见顶部装载状态）'); return; }
+  try {
+    const out = mod.query($('data').value, $('query').value, 'json');
+    renderJson(out);
+    clearErr();
+  } catch (e) {
+    // 批 AJ 注记：thrown 值为 string 非 Error 对象（JsValue::from_str 语义）
+    showErr('引擎 fail-closed（查询未执行成功，不静默错答）：\n' + String(e));
+  }
+}
+
+function runFailClosed(queryText) {
+  if (!mod) { showErr('引擎未就绪（见顶部装载状态）'); return; }
+  try {
+    mod.query($('data').value, queryText, 'json');
+    showErr('意外：坏输入未报错（不应到达此处）');
+  } catch (e) {
+    showErr('引擎 fail-closed（预期分支）：\n' + String(e));
+  }
+}
+
+// 引擎装载：动态 import + init()。装载失败（如 file:// 下 ES module 被 CORS
+// 拦截 / pkg 未构建）也走错误面板——页面自身零外部依赖，不因引擎缺席白屏。
+try {
+  mod = await import('../pkg/rena_wasm_web.js');
+  await mod.default(); // init()：fetch + 实例化 rena_wasm_bg.wasm
+  $('boot').className = 'status ok';
+  $('boot').textContent = '引擎就绪：' + mod.version();
+  $('run').addEventListener('click', runQuery);
+  $('fail').addEventListener('click', () =>
+    runFailClosed('SELECT ?x WHERE { 故意坏掉的查询'));
+  $('failfmt').addEventListener('click', () => { mod.query(
+    $('data').value, $('query').value, 'yaml'); runQuery(); });
+  // 批 AM 验收口径：打开页面即自动跑一条 SELECT（表格 + JSON 双视图立现）
+  runQuery();
+} catch (e) {
+  $('boot').className = 'status err';
+  $('boot').textContent = '引擎装载失败：' + String(e);
+  showErr(
+    '引擎装载失败：' + String(e) + '\n\n' +
+    '排查指引：\n' +
+    '1) 确认已构建 npm/pkg（bash scripts/ag-wasm-smoke.sh all 会组装\n' +
+    '   pkg/rena_wasm_web.js 与 pkg/rena_wasm_bg.wasm）。\n' +
+    '2) 若经 file:// 双击打开：浏览器拦截 ES module 动态 import（CORS null\n' +
+    '   origin），请改经本地 http 服务打开本页（如 npx serve / python -m\n' +
+    '   http.server）。这是浏览器安全模型，非 rena 引擎缺陷。');
+}
+</script>
+</body>
+</html>

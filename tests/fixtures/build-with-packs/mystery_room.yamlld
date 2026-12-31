@@ -1,0 +1,14 @@
+"@context":
+  rmeta: https://rena.xingdongweitu.com/meta#
+  rdfs:  http://www.w3.org/2000/01/rdf-schema#
+  xsd:   http://www.w3.org/2001/XMLSchema#
+  m:     https://example.org/ns/mystery-room#
+  subClassOf:    { "@id": rdfs:subClassOf,    "@type": "@id" }
+  subPropertyOf: { "@id": rdfs:subPropertyOf, "@type": "@id" }
+  domain:        { "@id": rdfs:domain,        "@type": "@id" }
+  validFrom:     { "@id": rmeta:validFrom,    "@type": xsd:nonNegativeInteger }
+"@graph":
+  - { "@id": m:Investigator, subClassOf: rmeta:Perspective }
+  - { "@id": m:inChamber, subPropertyOf: rmeta:coPresence, domain: m:Investigator }
+  - { "@id": m:inGuild, subPropertyOf: rmeta:membership, domain: m:Investigator }
+  - { "@id": m:EvidenceSignal, subPropertyOf: rmeta:signal }

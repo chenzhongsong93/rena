@@ -1,0 +1,18 @@
+[package]
+name = "rena-action"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+rena-sparql = { path = "../rena-sparql" }
+rena-shacl = { path = "../rena-shacl" }
+# 批 AN（ADR-AN3）：执行管线直接消费 Dataset/WriteTx trait（begin_write/
+# insert/remove/commit）与 TenantId——核心 crate，方向 = 行为层 → 核心，
+# 红线 10 不破；不加 rena-owl（v2 声明式子集走 Update 模板直通，深查 §6.3-3
+# 过渡裁决）。rena-storage 本就是 rena-shacl 传递依赖，此处升直接依赖仅为
+# 具名 trait 类型（AGENTS.md 依赖表 rena-action 行补注归共享文档收口轮）。
+rena-storage = { path = "../rena-storage" }
+thiserror = "2"
+tracing = "0.1"

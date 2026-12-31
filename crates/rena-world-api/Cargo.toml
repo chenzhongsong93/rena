@@ -1,0 +1,26 @@
+[package]
+name = "rena-world-api"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+description = "ON-HDS L6 组合根与统一门面：租户来源 ACL 钩子、WorldEngine 与 M2 基准验证"
+
+[dependencies]
+rena-plugin-spi = { path = "../rena-plugin-spi" }
+rena-world-spi = { path = "../rena-world-spi" }
+rena-world-kernel = { path = "../rena-world-kernel" }
+rena-world-store-mem = { path = "../rena-world-store-mem" }
+rena-world-store-rdf = { path = "../rena-world-store-rdf" }
+rena-dynamics-ode = { path = "../rena-dynamics-ode" }
+rena-world-epistemic = { path = "../rena-world-epistemic" }
+rena-world-planner = { path = "../rena-world-planner" }
+rena-world-policy = { path = "../rena-world-policy" }
+rena-world-compiler = { path = "../rena-world-compiler" }
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+rena-sparql = { path = "../rena-sparql" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+hmac = "0.12"
+getrandom = "0.4"

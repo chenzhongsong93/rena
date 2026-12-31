@@ -1,0 +1,9 @@
+@prefix ps: <https://rena.dev/psych#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ps:LinMo a ps:Agent ;
+    ps:suspicion "0.35"^^xsd:double ;
+    ps:concealment "0.30"^^xsd:double ;
+    ps:trust "0.45"^^xsd:double ;
+    ps:relationPhase ps:Guarded .

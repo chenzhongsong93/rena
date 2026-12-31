@@ -1,0 +1,76 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix jb: <https://rena.dev/jubensha/> .
+@prefix cog: <urn:rena:cognition:> .
+
+jb:atLocation rdfs:subPropertyOf rmeta:coPresence .
+jb:belongsTo rdfs:subPropertyOf rmeta:membership .
+jb:Actor rdfs:subClassOf rmeta:Perspective .
+
+jb:MainHall a jb:Location, jb:CommonArea .
+jb:Study a jb:Location, jb:PrivateRoom .
+jb:ClockRoom a jb:Location, jb:LockedCrimeScene .
+jb:Detective a jb:Actor, jb:Investigator ;
+    jb:atLocation jb:MainHall ;
+    jb:status jb:Active .
+jb:Butler a jb:Actor, jb:Killer ;
+    jb:atLocation jb:MainHall ;
+    jb:status jb:Active .
+jb:Doctor a jb:Actor, jb:Witness ;
+    jb:atLocation jb:Study ;
+    jb:status jb:Active .
+jb:Heiress a jb:Actor, jb:Guest ;
+    jb:atLocation jb:MainHall ;
+    jb:status jb:Active .
+jb:HallToStudy a jb:Door ;
+    jb:fromLocation jb:MainHall ;
+    jb:toLocation jb:Study ;
+    jb:bidirectional jb:True ;
+    jb:lockState jb:Unlocked .
+jb:HallToClock a jb:Door ;
+    jb:fromLocation jb:MainHall ;
+    jb:toLocation jb:ClockRoom ;
+    jb:bidirectional jb:True ;
+    jb:lockState jb:Locked ;
+    jb:requiredKey jb:ClockKey .
+jb:ClockKey a jb:Item ;
+    jb:owner jb:NoOwner ;
+    jb:atLocation jb:Study ;
+    jb:unlocksDoor jb:HallToClock .
+jb:ButlerAlibiFalse a jb:Clue, cog:Claim, jb:Testimony ;
+    jb:clueKind "Testimony" ;
+    cog:worldTruth "T" ;
+    jb:atLocation jb:ClockRoom ;
+    jb:discoverableTruth "T" .
+jb:PoisonVialInStudy a jb:Clue, cog:Claim ;
+    jb:clueKind "Clue" ;
+    cog:worldTruth "T" ;
+    jb:atLocation jb:Study ;
+    jb:discoverableTruth "T" .
+jb:MidnightBellStopped a jb:Clue, cog:Claim, jb:Secret ;
+    jb:clueKind "Secret" ;
+    cog:worldTruth "T" ;
+    jb:atLocation jb:ClockRoom ;
+    jb:discoverableTruth "T" .
+jb:Ep_1_Butler a cog:Assertion ;
+    cog:holder jb:Butler ;
+    cog:kind "Belief" ;
+    cog:claim jb:ButlerAlibiFalse ;
+    cog:truth "T" .
+jb:Ep_2_Doctor a cog:Assertion ;
+    cog:holder jb:Doctor ;
+    cog:kind "Observed" ;
+    cog:claim jb:PoisonVialInStudy ;
+    cog:truth "T" .
+jb:Ep_3_Butler a cog:Assertion ;
+    cog:holder jb:Butler ;
+    cog:kind "Belief" ;
+    cog:claim jb:PoisonVialInStudy ;
+    cog:truth "T" .
+jb:Ep_4_Heiress a cog:Assertion ;
+    cog:holder jb:Heiress ;
+    cog:kind "Belief" ;
+    cog:claim jb:MidnightBellStopped ;
+    cog:truth "T" .

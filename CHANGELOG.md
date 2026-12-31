@@ -1,0 +1,94 @@
+# Changelog
+
+All notable changes to the open-source `rena` project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Planned
+- Complete storage/backup decoupling so single-node builds and `RNBK` v2 backups require zero distributed-consensus dependencies.
+- Remove deprecated `causal/v1` compatibility endpoints in `v0.13.0` (superseded by `lo/v1`).
+- Reduce long-literal disk footprint and optimize selective string-heavy analytical queries (e.g., BSBM `BI2`, `E5`).
+
+## [0.12.0] - 2026-12-29
+
+### Added
+- **Living Ontology L2 evolution kernel**: Unified `lo/v1` and world-engine execution paths via `rena-lo-evolve`, adding `/solvers` and `/evolve` with super-dense discrete/continuous hybrid clocks, RK4/RK45 integration, and CAS idempotency.
+- **Mandatory Marking row-level security**: Non-transitive marking enforcement across HTTP, MCP, and Fuseki-compatible endpoints (`/admin/markings`, `--auth-markings`, `X-Rena-Principal-Markings`) with default-deny and oracle-free `404` responses.
+- **Bottleneck diagnostics & read-only explorer protocol**: Added deterministic MUS / dominator-cut diagnostics (`/bottleneck`) and sandboxed external simulation interface (`/explorer:simulate`).
+- **Persistent sparse ledger & schema epochs**: Added `rena-lo-ledger` with `/ledger*` residual reconciliation and non-retroactive `SchemaEpoch N+1` evolution (`/proposals/epoch*`).
+- **Cold block cache tuning**: Upgraded `ColdBlockCache` to a 2-bit priority CLOCK eviction policy with bounded two-hit admission, improving cold-cache WatDiv/BSBM 100M latency and throughput.
+
+### Changed
+- **Domain-neutral Living Ontology vocabulary (Breaking)**: Streamlined `rmeta.ttl` v2 to 36 core meta-terms and 4 meta-shapes (`dormancyWindow` renamed to `stalenessWindow`). Domain-specific narrative extensions were decoupled from the core engine.
+- **Deprecated `causal/v1` endpoints**: Added RFC 8594 `Deprecation: true` and `Sunset: v0.13.0` headers on `/v1/api/causal/v1/*`.
+- **Streamlined MCP surface**: Consolidated Living Ontology MCP tools to 14 domain-neutral `lo_*` operations.
+
+### Removed
+- **Breaking**: Removed `POST /lo/retcon` (now returns `404`) and the `lo_retcon` MCP tool. Use `/lo/commit` with `reclassify_assertions_to_belief` or standard SPARQL 1.2 reifiers with `rmeta:validUntil`.
+- **Breaking**: Removed 8 domain-coupled `rmeta:*` terms (returning `422` when submitted).
+
+### Fixed
+- Fixed cross-filesystem `EXDEV` handling in `bulk-load v8` when `--temp-dir` resides on a separate mount.
+- Eliminated `policy_cache` contention on non-LO datasets.
+
+## [0.11.0] - 2026-12-25
+
+### Added
+- **Living Ontology L1 foundation**: Introduced `rena-lo-spi`, `rena-lo-ops`, `rena-lo-engine`, `rena-lo-verify`, and `rena-plugin-lo` with `/lo/*` REST APIs, MCP tooling, sparse ensemble ledgers, and online verification.
+- **Tiered `fmt v8` storage & vectorized engine**: Added 64-bit order-preserving inline `TermId` encoding, lazy decoding, unified CBO sketches (MCV/histograms), 1024-row SIMD morsel execution, WAL group commit, cold/hot page tiering, and `--memory-budget-mb` budget control.
+- **Offline `bulk-load v8`**: Added bounded-memory parallel bulk loading with streaming hash deduplication and `--temp-dir` support.
+- **Single-`v1` dataset gateway routes**: Standardized `/v1/datasets/{dataset}/{group}/*` shortcut routes projected in OpenAPI 3.1.
+- **Performance global allocators**: Enabled `tikv-jemallocator` on Linux/Unix and `mimalloc` on Windows by default in the `rena` binary (opt out via `--no-default-features`).
+
+### Changed
+- Storage upgraded to `fmt v8`. Existing `v4`/`v5`/`v6`/`v7` data directories require offline read-only migration via `rena migrate --from <old> --to <new>` while writes are stopped.
+
+### Fixed
+- Fixed HTTP/1.1 keep-alive short-body handling and mixed-layout directory migration.
+- Fixed CBO DP planning for `:ledger` patterns, named-graph vector filtering, and statistics cache throttling.
+- Fixed WatDiv `WD_C2` bushy-plan degeneration and memory accounting.
+
+## [0.10.6] - 2026-12-10
+
+### Added
+- Open-predicate raw `TermId` probes and direct-mapped predicate caching for lower-allocation graph scans.
+- 64-way cache-line-aligned `NodeStore` and decode memo sharding for high-concurrency read scaling.
+
+### Changed
+- Switched page reads to lock-free `page_count` atomics and positional file reads (`read_exact_at`) to move CRC verification outside critical sections.
+
+### Fixed
+- Improved `VALUES + UNION + LIMIT` planning with iterative bound-variable propagation, streaming early-stop, and hash-join/inverted-`MINUS` paths.
+
+## [0.10.5] - 2026-12-10
+
+### Added
+- Rule reordering optimizations for SPARQL 1.2 RL and performance baseline regression checks.
+
+### Fixed
+- Fixed HNSW overwrite visibility to eliminate stale reads after vector updates.
+- Enforced fail-closed static principal discovery checks.
+
+## [0.10.4] - 2026-11-28
+
+### Added
+- Dynamic OpenAPI 3.1.0 specification at `GET /v1/openapi.json`.
+- `rena init` command for bootstrapping starter datasets.
+- Native RK4/RK45 hybrid dynamics engine and offline pure-Python XMILE 1.0 bridge (`tools/rena-sd`).
+- Expanded plugin gateway (`rena-plugin/1`), Streamable HTTP `/mcp` integration, and interactive `/ui` workbench.
+
+### Changed
+- Standardized W3C RDF 1.2, SPARQL 1.2, SHACL 1.2, and SPARQL 1.2 RL conformance baselines.
+
+### Removed
+- Retired the external Python PySD runtime and legacy `/dataset/{ds}/sd/*` routes in favor of native Rust ODE integration.
+
+[Unreleased]: https://github.com/xdwt-ai/rena/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/xdwt-ai/rena/releases/tag/v0.12.0
+[0.11.0]: https://github.com/xdwt-ai/rena/releases/tag/v0.11.0
+[0.10.6]: https://github.com/xdwt-ai/rena/releases/tag/v0.10.6
+[0.10.5]: https://github.com/xdwt-ai/rena/releases/tag/v0.10.5
+[0.10.4]: https://github.com/xdwt-ai/rena/releases/tag/v0.10.4

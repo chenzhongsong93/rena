@@ -1,0 +1,309 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "escape_submarine_v1",
+  "dimensions": {
+    "base": [
+      "min",
+      "pct"
+    ],
+    "conversions": [],
+    "property_units": {
+      "oxygen_pct": "pct"
+    }
+  },
+  "clock": {
+    "time_unit": "min",
+    "integration_dt": 0.25,
+    "horizon_days": 10.0
+  },
+  "flow_templates": [
+    {
+      "id": "TimerFlow_OxygenTimer",
+      "description": "Auto-compiled flow for timer OxygenTimer",
+      "match": {
+        "entity_type": "esc:Timer_OxygenTimer",
+        "var": "timer",
+        "required_status": null,
+        "bindings": {}
+      },
+      "active_when": null,
+      "rate_expression": "if_else(step(timer.armed - 0.5) >= 0.5, 20.0[pct/min], 0.0[pct/min])",
+      "rate_unit": "pct/min",
+      "outflow": {
+        "target": "timer",
+        "stock": "esc:oxygen_pct"
+      },
+      "inflow": null
+    }
+  ],
+  "threshold_rules": [
+    {
+      "id": "TimerThreshold_OxygenTimer",
+      "match_type": "esc:Timer_OxygenTimer",
+      "condition": "timer.oxygen_pct <= 0.0[pct]",
+      "direction": "down_inclusive",
+      "emit_event": "oxygen_depleted",
+      "graph_effects": []
+    }
+  ],
+  "action_schemas": [
+    {
+      "id": "MoveThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "door",
+          "type": "esc:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == esc:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "esc:atLocation",
+          "value": "door.toLocation"
+        }
+      ]
+    },
+    {
+      "id": "MoveBackThroughDoor",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "door",
+          "type": "esc:Door"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.toLocation",
+        "door.bidirectional == esc:True",
+        "door.lockState == esc:Unlocked"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "actor",
+          "predicate": "esc:atLocation",
+          "value": "door.fromLocation"
+        }
+      ]
+    },
+    {
+      "id": "PickUpItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "item",
+          "type": "esc:Item"
+        }
+      ],
+      "preconditions": [
+        "item.atLocation == actor.atLocation",
+        "item.owner == esc:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "esc:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "item",
+          "predicate": "esc:atLocation",
+          "value": "esc:Carried"
+        }
+      ]
+    },
+    {
+      "id": "CombineItems",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "item_a",
+          "type": "esc:Item"
+        },
+        {
+          "name": "item_b",
+          "type": "esc:Item"
+        },
+        {
+          "name": "result",
+          "type": "esc:Item"
+        }
+      ],
+      "preconditions": [
+        "item_a.owner == actor",
+        "item_b.owner == actor",
+        "item_a.combinesWith == item_b",
+        "item_a.combinesInto == result",
+        "result.owner == esc:NoOwner"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "esc:owner",
+          "value": "actor"
+        },
+        {
+          "op": "set_property",
+          "target": "result",
+          "predicate": "esc:atLocation",
+          "value": "esc:Carried"
+        },
+        {
+          "op": "set_property",
+          "target": "item_a",
+          "predicate": "esc:owner",
+          "value": "esc:Consumed"
+        },
+        {
+          "op": "set_property",
+          "target": "item_b",
+          "predicate": "esc:owner",
+          "value": "esc:Consumed"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithItem",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "door",
+          "type": "esc:Door"
+        },
+        {
+          "name": "item",
+          "type": "esc:Item"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == esc:Locked",
+        "door.requiredKey == item",
+        "item.owner == actor"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "esc:lockState",
+          "value": "esc:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "UnlockDoorWithClaim",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "door",
+          "type": "esc:Door"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        }
+      ],
+      "preconditions": [
+        "actor.atLocation == door.fromLocation",
+        "door.lockState == esc:Locked",
+        "door.requiredClaim == claim",
+        "actor_holds_claim(actor, claim) == T"
+      ],
+      "effects": [
+        {
+          "op": "set_property",
+          "target": "door",
+          "predicate": "esc:lockState",
+          "value": "esc:Unlocked"
+        }
+      ]
+    },
+    {
+      "id": "InspectClue",
+      "parameters": [
+        {
+          "name": "actor",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "clue",
+          "type": "esc:Clue"
+        }
+      ],
+      "preconditions": [
+        "clue.atLocation == actor.atLocation",
+        "actor_holds_claim(actor, clue) != C"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "actor",
+          "claim": "clue",
+          "truth": "clue.discoverableTruth",
+          "source": "clue"
+        }
+      ]
+    },
+    {
+      "id": "ShareClaim",
+      "parameters": [
+        {
+          "name": "sender",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "recipient",
+          "type": "esc:Actor"
+        },
+        {
+          "name": "claim",
+          "type": "cog:Claim"
+        },
+        {
+          "name": "truth",
+          "type": "Truth4"
+        }
+      ],
+      "preconditions": [
+        "sender != recipient",
+        "actor_holds_claim(sender, claim) == truth"
+      ],
+      "effects": [
+        {
+          "op": "record_report",
+          "holder": "recipient",
+          "claim": "claim",
+          "truth": "truth",
+          "source": "sender"
+        }
+      ]
+    }
+  ]
+}

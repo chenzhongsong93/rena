@@ -1,0 +1,96 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "datacenter-thermal-v1",
+  "dimensions": {
+    "base": ["degC", "kilowatt", "hour"],
+    "conversions": [],
+    "property_units": {
+      "temperature": "degC",
+      "heat_load": "kilowatt",
+      "thermal_coeff": "degC/(kilowatt*hour)",
+      "cooling_rate": "degC/hour"
+    }
+  },
+  "clock": {
+    "time_unit": "hour",
+    "integration_dt": 0.1,
+    "horizon_days": 6.0
+  },
+  "flow_templates": [
+    {
+      "id": "RackHeating",
+      "description": "Compute load generates thermal rise proportional to thermal coefficient",
+      "match": {
+        "entity_type": "dc:Rack",
+        "bindings": {}
+      },
+      "rate_expression": "rack.heat_load * rack.thermal_coeff",
+      "rate_unit": "degC/hour",
+      "outflow": null,
+      "inflow": { "target": "rack", "stock": "temperature" }
+    },
+    {
+      "id": "ActiveLoopCooling",
+      "description": "Active cooling loop removes heat from its bound rack",
+      "match": {
+        "entity_type": "dc:Loop",
+        "required_status": "dc:Active",
+        "bindings": { "rack": "?loop -> dc:cools" }
+      },
+      "rate_expression": "loop.cooling_rate",
+      "rate_unit": "degC/hour",
+      "outflow": { "target": "rack", "stock": "temperature" },
+      "inflow": null
+    }
+  ],
+  "threshold_rules": [
+    {
+      "id": "RackThermalShutdown",
+      "match_type": "dc:Rack",
+      "condition": "rack.temperature >= 85.0[degC]",
+      "direction": "up_inclusive",
+      "emit_event": "ThermalShutdown",
+      "graph_effects": [
+        { "op": "set_property", "target": "rack", "predicate": "status", "value": "dc:Shutdown" }
+      ]
+    }
+  ],
+  "action_schemas": [
+    {
+      "id": "FaultLoop",
+      "parameters": [
+        { "name": "actor", "type": "dc:Operator" },
+        { "name": "loop", "type": "dc:Loop" }
+      ],
+      "preconditions": ["loop.status == dc:Active"],
+      "effects": [
+        { "op": "set_property", "target": "loop", "predicate": "status", "value": "dc:Failed" }
+      ]
+    },
+    {
+      "id": "ActivateBackupLoop",
+      "parameters": [
+        { "name": "actor", "type": "dc:Operator" },
+        { "name": "loop", "type": "dc:Loop" }
+      ],
+      "preconditions": [
+        "loop.status == dc:Standby",
+        "loop.backup_ready >= 1.0"
+      ],
+      "effects": [
+        { "op": "set_property", "target": "loop", "predicate": "status", "value": "dc:Active" }
+      ]
+    },
+    {
+      "id": "ShedComputeLoad",
+      "parameters": [
+        { "name": "actor", "type": "dc:Operator" },
+        { "name": "rack", "type": "dc:Rack" }
+      ],
+      "preconditions": ["rack.heat_load >= 10.0[kilowatt]"],
+      "effects": [
+        { "op": "jump_stock", "target": "rack", "stock": "heat_load", "delta": -8.0 }
+      ]
+    }
+  ]
+}

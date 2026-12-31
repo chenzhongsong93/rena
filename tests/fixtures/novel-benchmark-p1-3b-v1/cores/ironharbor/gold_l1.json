@@ -1,0 +1,2185 @@
+{
+  "schema_version": "rena-gold-l1/1",
+  "benchmark_id": "ironharbor",
+  "title": "铁港雾契",
+  "base_ns": "http://example.org/ironharbor#",
+  "prefix": "ih",
+  "initial_world": {
+    "story_time": 0.0,
+    "reveal_cursor": 0,
+    "revealedAt": 0,
+    "turtle": "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n@prefix cog: <urn:rena:cognition:> .\n@prefix ih: <http://example.org/ironharbor#> .\n\nih:DrydockBerth a ih:Location ; ih:berthLockState ih:BerthOpen .\nih:BondedWarehouse a ih:Location ; ih:bonded_tungsten_kg \"420.0\"^^xsd:double .\nih:FogLighthouse a ih:Location ; ih:beaconLensState ih:SignalActive ; ih:whale_oil_liters \"60.0\"^^xsd:double .\nih:CustomsOffice a ih:Location .\nih:BargePier a ih:Location ; ih:coal_bunker_tons \"85.0\"^^xsd:double .\n\nih:ChenMo a ih:Actor ; ih:atLocation ih:CustomsOffice ; ih:status ih:OnDuty ; ih:roleStatus ih:Auditing .\nih:SuQian a ih:Actor ; ih:atLocation ih:FogLighthouse ; ih:status ih:OnDuty .\nih:LuFang a ih:Actor ; ih:atLocation ih:BondedWarehouse ; ih:status ih:OnDuty .\nih:HanYu a ih:Actor ; ih:atLocation ih:DrydockBerth ; ih:status ih:OnDuty .\nih:QiaoNing a ih:Actor ; ih:atLocation ih:CustomsOffice ; ih:status ih:OnDuty .\nih:TangZe a ih:Actor ; ih:atLocation ih:BargePier ; ih:status ih:OnDuty .\n\nih:ExportManifest a ih:ManifestArtifact ; ih:atLocation ih:CustomsOffice ; ih:manifestState ih:Drafted .\nih:WarehouseMasterKey a ih:KeyArtifact ; ih:atLocation ih:BondedWarehouse ; ih:masterKeyLoc ih:BrassCabinet .\nih:TungstenCrateA a ih:CargoArtifact ; ih:atLocation ih:BondedWarehouse ; ih:crateSealState ih:Crimped .\nih:HarborTelegraphCable a ih:CableArtifact ; ih:atLocation ih:FogLighthouse ; ih:cableAlarmState ih:IntactLine .\nih:BondedLedger a ih:LedgerArtifact ; ih:atLocation ih:BondedWarehouse ; ih:ledgerAuditState ih:BoundLedger .\n\nih:Claim_DoubleManifest a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_LighthouseCutout a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_TungstenSwap a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_NightBargeRoute a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_KeyDuplicate a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_BribeReceipt a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"T\" .\nih:Claim_BunkerDrain a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_CableCutLog a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_SampleClean a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\nih:Claim_StormDelayAlibi a cog:Claim ; cog:visibility \"private\" ; cog:worldTruth \"F\" .\n\n<urn:rena:sys:delay:shadow_clock> a cog:Claim ; cog:visibility \"public\" ; ih:note \"internal delay gauge\" .\n",
+    "mechanisms": {
+      "contract": "rena-world-mechanisms/1",
+      "benchmark_id": "ironharbor",
+      "dimensions": {
+        "base": ["kg", "ton", "liter", "day"],
+        "conversions": [],
+        "property_units": {
+          "ih:bonded_tungsten_kg": "kg",
+          "ih:coal_bunker_tons": "ton",
+          "ih:whale_oil_liters": "liter"
+        }
+      },
+      "clock": {
+        "time_unit": "day",
+        "integration_dt": 0.1,
+        "horizon_days": 30.0
+      },
+      "flow_templates": [],
+      "threshold_rules": [],
+      "anchors": [
+        {
+          "id": "Anchor_TungstenShortage",
+          "kind": "question",
+          "focus_entities": ["ih:BondedWarehouse", "ih:TungstenCrateA", "ih:LuFang"],
+          "target_stock": "ih:bonded_tungsten_kg",
+          "activation_condition": null,
+          "weight": 1.0
+        },
+        {
+          "id": "Anchor_BunkerDrain",
+          "kind": "attractor",
+          "focus_entities": ["ih:BargePier", "ih:TangZe"],
+          "target_stock": "ih:coal_bunker_tons",
+          "activation_condition": null,
+          "weight": 0.9
+        },
+        {
+          "id": "Anchor_LighthouseOil",
+          "kind": "attractor",
+          "focus_entities": ["ih:FogLighthouse", "ih:SuQian", "ih:HanYu"],
+          "target_stock": "ih:whale_oil_liters",
+          "activation_condition": null,
+          "weight": 0.85
+        },
+        {
+          "id": "Anchor_BribeReceiptSeed",
+          "kind": "dormant_seed",
+          "focus_entities": ["ih:Claim_BribeReceipt", "ih:QiaoNing", "ih:ChenMo"],
+          "target_stock": null,
+          "activation_condition": "story_time >= 22.0",
+          "weight": 0.8
+        }
+      ],
+      "action_schemas": [
+        {
+          "id": "MoldDuplicateKey",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "key", "type": "ih:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BargePier",
+            "key.masterKeyLoc == ih:BrassCabinet"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ih:masterKeyLoc", "value": "ih:WithTangZe"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "StampDoubleManifest",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "manifest", "type": "ih:ManifestArtifact"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:CustomsOffice",
+            "manifest.manifestState == ih:Drafted"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "manifest", "predicate": "ih:manifestState", "value": "ih:Stamped"}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "HandOffDuplicateKey",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "key", "type": "ih:KeyArtifact"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BargePier",
+            "key.masterKeyLoc == ih:WithTangZe"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ih:masterKeyLoc", "value": "ih:WithLuFang"}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "DrainCoalBunker",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "pier", "type": "ih:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BargePier",
+            "pier.coal_bunker_tons >= 20.0[ton]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "pier", "stock": "ih:coal_bunker_tons", "delta": -16.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SwapTungstenCargo",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "warehouse", "type": "ih:Location"},
+            {"name": "crate", "type": "ih:CargoArtifact"},
+            {"name": "key", "type": "ih:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "key.masterKeyLoc == ih:WithLuFang",
+            "crate.crateSealState == ih:Crimped",
+            "warehouse.bonded_tungsten_kg >= 110.0[kg]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "crate", "predicate": "ih:crateSealState", "value": "ih:Swapped"},
+            {"op": "jump_stock", "target": "warehouse", "stock": "ih:bonded_tungsten_kg", "delta": -110.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "AlterExportManifest",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "manifest", "type": "ih:ManifestArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:CustomsOffice",
+            "manifest.manifestState == ih:Stamped"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "manifest", "predicate": "ih:manifestState", "value": "ih:Altered"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SealDrydockBerth",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "berth", "type": "ih:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:DrydockBerth",
+            "berth.berthLockState == ih:BerthOpen"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "berth", "predicate": "ih:berthLockState", "value": "ih:BerthSealed"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ShutterBeaconCovert",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "tower", "type": "ih:Location"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "tower.beaconLensState == ih:SignalActive",
+            "tower.whale_oil_liters >= 6.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "tower", "predicate": "ih:beaconLensState", "value": "ih:Shuttered"},
+            {"op": "jump_stock", "target": "tower", "stock": "ih:whale_oil_liters", "delta": -6.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "RestoreBeaconSignal",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "tower", "type": "ih:Location"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "tower.beaconLensState == ih:Shuttered"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "tower", "predicate": "ih:beaconLensState", "value": "ih:SignalActive"}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "FileAssayAndAlibiReport",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "recipient", "type": "ih:Actor"},
+            {"name": "pilot", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:CustomsOffice",
+            "pilot.status == ih:OnDuty"
+          ],
+          "effects": [
+            {"op": "record_report", "holder": "recipient", "claim": "ih:Claim_SampleClean", "truth": "T", "source": "actor"},
+            {"op": "set_property", "target": "pilot", "predicate": "ih:status", "value": "ih:OffAnchor"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "RunNightBargeChannel",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "key", "type": "ih:KeyArtifact"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OffAnchor",
+            "actor.atLocation == ih:DrydockBerth",
+            "key.masterKeyLoc == ih:WithLuFang"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ih:masterKeyLoc", "value": "ih:PilotLaunch"}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "LogCableCutIncident",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "cable", "type": "ih:CableArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "cable.cableAlarmState == ih:IntactLine"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "cable", "predicate": "ih:cableAlarmState", "value": "ih:SeveredLine"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "FuelSmuggleTug",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "pier", "type": "ih:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BargePier",
+            "pier.coal_bunker_tons >= 9.0[ton]"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "pier", "stock": "ih:coal_bunker_tons", "delta": -9.0}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "ScrapeBondedLedger",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "ledger", "type": "ih:LedgerArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "ledger.ledgerAuditState == ih:BoundLedger"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "ledger", "predicate": "ih:ledgerAuditState", "value": "ih:ScrapedLedger"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "InterceptPilotReturn",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "pilot", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:DrydockBerth",
+            "pilot.status == ih:OffAnchor"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "pilot", "predicate": "ih:status", "value": "ih:OnDuty"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "RetrieveLaunchKey",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "key", "type": "ih:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:DrydockBerth",
+            "key.masterKeyLoc == ih:PilotLaunch"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ih:masterKeyLoc", "value": "ih:WithChenMo"}
+          ],
+          "visibility": "covert"
+        },
+        {
+          "id": "SeizeFirstOreBatch",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "warehouse", "type": "ih:Location"},
+            {"name": "key", "type": "ih:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "key.masterKeyLoc == ih:WithChenMo"
+          ],
+          "effects": [
+            {"op": "jump_stock", "target": "warehouse", "stock": "ih:bonded_tungsten_kg", "delta": 60.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ImpoundDrydockBerth",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "berth", "type": "ih:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:DrydockBerth",
+            "berth.berthLockState == ih:BerthSealed"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "berth", "predicate": "ih:berthLockState", "value": "ih:BerthImpounded"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "SpliceTelegraphCable",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "cable", "type": "ih:CableArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "cable.cableAlarmState == ih:SeveredLine"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "cable", "predicate": "ih:cableAlarmState", "value": "ih:SplicedLine"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "SetAmberDecoyMask",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "tower", "type": "ih:Location"},
+            {"name": "witness", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "tower.beaconLensState == ih:SignalActive",
+            "tower.whale_oil_liters >= 14.0[liter]"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "tower", "predicate": "ih:beaconLensState", "value": "ih:MaskedAmber"},
+            {"op": "jump_stock", "target": "tower", "stock": "ih:whale_oil_liters", "delta": -14.0}
+          ],
+          "visibility": {"witnesses": ["?actor", "?witness"]}
+        },
+        {
+          "id": "RecoverBallastOre",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "warehouse", "type": "ih:Location"},
+            {"name": "crate", "type": "ih:CargoArtifact"},
+            {"name": "key", "type": "ih:KeyArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "crate.crateSealState == ih:Swapped",
+            "key.masterKeyLoc == ih:WithChenMo"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "crate", "predicate": "ih:crateSealState", "value": "ih:Impounded"},
+            {"op": "jump_stock", "target": "warehouse", "stock": "ih:bonded_tungsten_kg", "delta": 50.0}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "SuspendWarehouseChief",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "suspect", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "suspect.status == ih:OnDuty"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "suspect", "predicate": "ih:status", "value": "ih:Suspended"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "SettleCoalBunkerStock",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "pier", "type": "ih:Location"},
+            {"name": "suspect", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BargePier",
+            "suspect.status == ih:OnDuty"
+          ],
+          "effects": [
+            {"op": "set_scalar", "target": "pier", "stock": "ih:coal_bunker_tons", "value": 48.0},
+            {"op": "set_property", "target": "suspect", "predicate": "ih:status", "value": "ih:Suspended"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ArrestPilotAtLighthouse",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "tower", "type": "ih:Location"},
+            {"name": "suspect", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:FogLighthouse",
+            "tower.beaconLensState == ih:MaskedAmber",
+            "tower.whale_oil_liters >= 8.0[liter]",
+            "suspect.status == ih:OnDuty"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "tower", "predicate": "ih:beaconLensState", "value": "ih:SignalActive"},
+            {"op": "jump_stock", "target": "tower", "stock": "ih:whale_oil_liters", "delta": -8.0},
+            {"op": "set_property", "target": "suspect", "predicate": "ih:status", "value": "ih:Arrested"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "CountercheckCustomsManifest",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "manifest", "type": "ih:ManifestArtifact"},
+            {"name": "suspect", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:CustomsOffice",
+            "manifest.manifestState == ih:Altered",
+            "suspect.status == ih:OnDuty"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "manifest", "predicate": "ih:manifestState", "value": "ih:Counterchecked"},
+            {"op": "set_property", "target": "suspect", "predicate": "ih:status", "value": "ih:Suspended"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "VaultKeyAndArrestMastermind",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "key", "type": "ih:KeyArtifact"},
+            {"name": "suspect", "type": "ih:Actor"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:CustomsOffice",
+            "key.masterKeyLoc == ih:WithChenMo",
+            "suspect.status == ih:Suspended"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "key", "predicate": "ih:masterKeyLoc", "value": "ih:CustomsVault"},
+            {"op": "set_property", "target": "suspect", "predicate": "ih:status", "value": "ih:Arrested"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ClearDrydockBerth",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "berth", "type": "ih:Location"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:DrydockBerth",
+            "berth.berthLockState == ih:BerthImpounded"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "berth", "predicate": "ih:berthLockState", "value": "ih:BerthCleared"}
+          ],
+          "visibility": "public_at_location"
+        },
+        {
+          "id": "ArchiveCaseAndExonerate",
+          "parameters": [
+            {"name": "actor", "type": "ih:Actor"},
+            {"name": "ledger", "type": "ih:LedgerArtifact"}
+          ],
+          "preconditions": [
+            "actor.status == ih:OnDuty",
+            "actor.atLocation == ih:BondedWarehouse",
+            "ledger.ledgerAuditState == ih:ScrapedLedger",
+            "actor.roleStatus == ih:Auditing"
+          ],
+          "effects": [
+            {"op": "set_property", "target": "ledger", "predicate": "ih:ledgerAuditState", "value": "ih:ArchivedEvidence"},
+            {"op": "set_property", "target": "actor", "predicate": "ih:roleStatus", "value": "ih:Exonerated"}
+          ],
+          "visibility": "public_at_location"
+        }
+      ]
+    }
+  },
+  "covert_facts": [
+    {
+      "claim": "ih:Claim_KeyDuplicate",
+      "summary": "唐泽在煤驳栈桥用油泥翻模私配丙仓铜柜主钥并交给陆放",
+      "world_truth": "T",
+      "story_time": 1.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "authorized_actors_at_origin": ["ih:TangZe"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_DoubleManifest",
+      "summary": "陆放与乔宁在关署签押房合谋加印两套出口报关单",
+      "world_truth": "T",
+      "story_time": 2.0,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "authorized_actors_at_origin": ["ih:LuFang", "ih:QiaoNing"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ih:Claim_BunkerDrain",
+      "summary": "唐泽在煤驳栈桥暗开卸煤槽私放十六吨精煤给走私接应拖轮",
+      "world_truth": "T",
+      "story_time": 4.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "authorized_actors_at_origin": ["ih:TangZe"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_TungstenSwap",
+      "summary": "陆放私开丙仓用黑铁渣掉包一百一十公斤精选钨砂",
+      "world_truth": "T",
+      "story_time": 5.0,
+      "reveal_cursor": 9,
+      "revealedAt": 9,
+      "authorized_actors_at_origin": ["ih:LuFang"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_LighthouseCutout",
+      "summary": "苏浅与韩域于浓雾夜私自遮闭迷雾灯塔主镜十五分钟掩护驳船",
+      "world_truth": "T",
+      "story_time": 8.0,
+      "reveal_cursor": 3,
+      "revealedAt": 3,
+      "authorized_actors_at_origin": ["ih:SuQian", "ih:HanYu"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ih:Claim_SampleClean",
+      "summary": "丙仓钨砂抽检成色纯正毫无掺假（乔宁伪造的掩护假报告）",
+      "world_truth": "F",
+      "story_time": 10.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "authorized_actors_at_origin": ["ih:QiaoNing", "ih:LuFang"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_StormDelayAlibi",
+      "summary": "韩域引水艇因浓雾搁浅外礁未能靠坞（虚假不在场证明）",
+      "world_truth": "F",
+      "story_time": 10.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "authorized_actors_at_origin": ["ih:HanYu"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_NightBargeRoute",
+      "summary": "韩域与唐泽借煤驳走三号干坞北侧废弃航道偷运百一十公斤钨砂",
+      "world_truth": "T",
+      "story_time": 11.0,
+      "reveal_cursor": 13,
+      "revealedAt": 13,
+      "authorized_actors_at_origin": ["ih:HanYu", "ih:TangZe"],
+      "visibility": "witnesses"
+    },
+    {
+      "claim": "ih:Claim_CableCutLog",
+      "summary": "苏浅在电台值班副簿记录海底信号线被人以钢剪切断",
+      "world_truth": "T",
+      "story_time": 12.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "authorized_actors_at_origin": ["ih:SuQian"],
+      "visibility": "covert"
+    },
+    {
+      "claim": "ih:Claim_BribeReceipt",
+      "summary": "乔宁将陆放分润的三成银票存根密藏于关署签押房樟木夹层",
+      "world_truth": "T",
+      "story_time": 22.0,
+      "reveal_cursor": 23,
+      "revealedAt": 23,
+      "authorized_actors_at_origin": ["ih:QiaoNing", "ih:LuFang"],
+      "visibility": "covert"
+    }
+  ],
+  "chapters_gold": [
+    {
+      "chapter": 6,
+      "file": "chapters/ch06.md",
+      "snapshot_id": "t_1",
+      "narrative_mode": "flashback",
+      "story_time": 1.0,
+      "reveal_cursor": 6,
+      "revealedAt": 6,
+      "naive_prev_story_time": 2.0,
+      "mutate": {
+        "new_time": 1.0,
+        "set_properties": [
+          {"subject": "ih:Claim_KeyDuplicate", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:TangZe", "claim": "ih:Claim_KeyDuplicate", "truth": "T", "kind": "Observed", "source_ref": "ch06"}
+        ]
+      },
+      "step": {
+        "schema_id": "MoldDuplicateKey",
+        "actor": "ih:TangZe",
+        "args": {"actor": "ih:TangZe", "key": "ih:WarehouseMasterKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch06_mold_key",
+          "kind": "action:MoldDuplicateKey",
+          "visibility": "covert",
+          "witnesses": ["ih:TangZe"],
+          "story_time": 1.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:WarehouseMasterKey",
+          "property": "ih:masterKeyLoc",
+          "from": "ih:BrassCabinet",
+          "to": "ih:WithTangZe",
+          "story_time": 1.0,
+          "reveal_cursor": 6,
+          "revealedAt": 6
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "expected_stocks_after_chapter": {"ih:BargePier.ih:coal_bunker_tons": 85.0},
+        "scene_actors": ["ih:TangZe"],
+        "chapter_claims": ["ih:Claim_KeyDuplicate", "action:MoldDuplicateKey"]
+      }
+    },
+    {
+      "chapter": 5,
+      "file": "chapters/ch05.md",
+      "snapshot_id": "t_2",
+      "narrative_mode": "flashback",
+      "story_time": 2.0,
+      "reveal_cursor": 5,
+      "revealedAt": 5,
+      "naive_prev_story_time": 4.0,
+      "mutate": {
+        "new_time": 2.0,
+        "set_properties": [
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:CustomsOffice"},
+          {"subject": "ih:Claim_DoubleManifest", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:LuFang", "claim": "ih:Claim_DoubleManifest", "truth": "T", "kind": "Observed", "source_ref": "ch05"},
+          {"holder": "ih:QiaoNing", "claim": "ih:Claim_DoubleManifest", "truth": "T", "kind": "Observed", "source_ref": "ch05"},
+          {"holder": "ih:QiaoNing", "claim": "ih:Claim_BribeReceipt", "truth": "T", "kind": "Observed", "source_ref": "ch05"},
+          {"holder": "ih:LuFang", "claim": "ih:Claim_BribeReceipt", "truth": "T", "kind": "Observed", "source_ref": "ch05"}
+        ]
+      },
+      "step": {
+        "schema_id": "StampDoubleManifest",
+        "actor": "ih:LuFang",
+        "args": {"actor": "ih:LuFang", "manifest": "ih:ExportManifest", "witness": "ih:QiaoNing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch05_stamp_manifest",
+          "kind": "action:StampDoubleManifest",
+          "visibility": "witnesses",
+          "witnesses": ["ih:LuFang", "ih:QiaoNing"],
+          "story_time": 2.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:ExportManifest",
+          "property": "ih:manifestState",
+          "from": "ih:Drafted",
+          "to": "ih:Stamped",
+          "story_time": 2.0,
+          "reveal_cursor": 5,
+          "revealedAt": 5
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:LuFang", "ih:QiaoNing"],
+        "chapter_claims": ["ih:Claim_DoubleManifest", "ih:Claim_BribeReceipt", "action:StampDoubleManifest"]
+      }
+    },
+    {
+      "chapter": 10,
+      "file": "chapters/ch10.md",
+      "snapshot_id": "t_3",
+      "narrative_mode": "flashback",
+      "story_time": 3.0,
+      "reveal_cursor": 10,
+      "revealedAt": 10,
+      "naive_prev_story_time": 5.0,
+      "mutate": {
+        "new_time": 3.0,
+        "set_properties": [
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:BargePier"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:LuFang", "claim": "ih:Claim_KeyDuplicate", "truth": "T", "kind": "Observed", "source_ref": "ch10"}
+        ]
+      },
+      "step": {
+        "schema_id": "HandOffDuplicateKey",
+        "actor": "ih:TangZe",
+        "args": {"actor": "ih:TangZe", "key": "ih:WarehouseMasterKey", "witness": "ih:LuFang"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch10_handoff_key",
+          "kind": "action:HandOffDuplicateKey",
+          "visibility": "witnesses",
+          "witnesses": ["ih:TangZe", "ih:LuFang"],
+          "story_time": 3.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:WarehouseMasterKey",
+          "property": "ih:masterKeyLoc",
+          "from": "ih:WithTangZe",
+          "to": "ih:WithLuFang",
+          "story_time": 3.0,
+          "reveal_cursor": 10,
+          "revealedAt": 10
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:TangZe", "ih:LuFang"],
+        "chapter_claims": ["ih:Claim_KeyDuplicate", "action:HandOffDuplicateKey"]
+      }
+    },
+    {
+      "chapter": 4,
+      "file": "chapters/ch04.md",
+      "snapshot_id": "t_4",
+      "narrative_mode": "flashback",
+      "story_time": 4.0,
+      "reveal_cursor": 4,
+      "revealedAt": 4,
+      "naive_prev_story_time": 8.0,
+      "mutate": {
+        "new_time": 4.0,
+        "set_properties": [
+          {"subject": "ih:Claim_BunkerDrain", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:TangZe", "claim": "ih:Claim_BunkerDrain", "truth": "T", "kind": "Observed", "source_ref": "ch04"}
+        ]
+      },
+      "step": {
+        "schema_id": "DrainCoalBunker",
+        "actor": "ih:TangZe",
+        "args": {"actor": "ih:TangZe", "pier": "ih:BargePier"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch04_drain_coal",
+          "kind": "action:DrainCoalBunker",
+          "visibility": "covert",
+          "witnesses": ["ih:TangZe"],
+          "story_time": 4.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BargePier",
+          "property": "ih:coal_bunker_tons",
+          "from": 85.0,
+          "to": 69.0,
+          "story_time": 4.0,
+          "reveal_cursor": 4,
+          "revealedAt": 4
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ih:BargePier.ih:coal_bunker_tons": -16.0},
+        "expected_stocks_after_chapter": {"ih:BargePier.ih:coal_bunker_tons": 69.0},
+        "scene_actors": ["ih:TangZe"],
+        "chapter_claims": ["ih:Claim_BunkerDrain", "action:DrainCoalBunker"]
+      }
+    },
+    {
+      "chapter": 9,
+      "file": "chapters/ch09.md",
+      "snapshot_id": "t_5",
+      "narrative_mode": "flashback",
+      "story_time": 5.0,
+      "reveal_cursor": 9,
+      "revealedAt": 9,
+      "naive_prev_story_time": 6.0,
+      "mutate": {
+        "new_time": 5.0,
+        "set_properties": [
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:BondedWarehouse"},
+          {"subject": "ih:Claim_TungstenSwap", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:LuFang", "claim": "ih:Claim_TungstenSwap", "truth": "T", "kind": "Observed", "source_ref": "ch09"},
+          {"holder": "ih:LuFang", "claim": "ih:Claim_SampleClean", "truth": "F", "kind": "Observed", "source_ref": "ch09"}
+        ]
+      },
+      "step": {
+        "schema_id": "SwapTungstenCargo",
+        "actor": "ih:LuFang",
+        "args": {"actor": "ih:LuFang", "warehouse": "ih:BondedWarehouse", "crate": "ih:TungstenCrateA", "key": "ih:WarehouseMasterKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch09_swap_tungsten",
+          "kind": "action:SwapTungstenCargo",
+          "visibility": "covert",
+          "witnesses": ["ih:LuFang"],
+          "story_time": 5.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:TungstenCrateA",
+          "property": "ih:crateSealState",
+          "from": "ih:Crimped",
+          "to": "ih:Swapped",
+          "story_time": 5.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        },
+        {
+          "entity": "ih:BondedWarehouse",
+          "property": "ih:bonded_tungsten_kg",
+          "from": 420.0,
+          "to": 310.0,
+          "story_time": 5.0,
+          "reveal_cursor": 9,
+          "revealedAt": 9
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": -110.0},
+        "expected_stocks_after_chapter": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": 310.0},
+        "scene_actors": ["ih:LuFang"],
+        "chapter_claims": ["ih:Claim_TungstenSwap", "action:SwapTungstenCargo"]
+      }
+    },
+    {
+      "chapter": 8,
+      "file": "chapters/ch08.md",
+      "snapshot_id": "t_6",
+      "narrative_mode": "intercalated",
+      "story_time": 6.0,
+      "reveal_cursor": 8,
+      "revealedAt": 8,
+      "naive_prev_story_time": 13.0,
+      "mutate": {
+        "new_time": 6.0,
+        "set_properties": [],
+        "cognition_adds": [
+          {"holder": "ih:QiaoNing", "claim": "ih:Claim_SampleClean", "truth": "F", "kind": "Observed", "source_ref": "ch08"}
+        ]
+      },
+      "step": {
+        "schema_id": "AlterExportManifest",
+        "actor": "ih:QiaoNing",
+        "args": {"actor": "ih:QiaoNing", "manifest": "ih:ExportManifest"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch08_alter_manifest",
+          "kind": "action:AlterExportManifest",
+          "visibility": "covert",
+          "witnesses": ["ih:QiaoNing"],
+          "story_time": 6.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:ExportManifest",
+          "property": "ih:manifestState",
+          "from": "ih:Stamped",
+          "to": "ih:Altered",
+          "story_time": 6.0,
+          "reveal_cursor": 8,
+          "revealedAt": 8
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:QiaoNing"],
+        "chapter_claims": ["action:AlterExportManifest"]
+      }
+    },
+    {
+      "chapter": 1,
+      "file": "chapters/ch01.md",
+      "snapshot_id": "t_7",
+      "narrative_mode": "linear",
+      "story_time": 7.0,
+      "reveal_cursor": 1,
+      "revealedAt": 1,
+      "naive_prev_story_time": 0.0,
+      "mutate": {
+        "new_time": 7.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"},
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "SealDrydockBerth",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "berth": "ih:DrydockBerth"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch01_seal_berth",
+          "kind": "action:SealDrydockBerth",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:LuFang", "ih:HanYu"],
+          "story_time": 7.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:DrydockBerth",
+          "property": "ih:berthLockState",
+          "from": "ih:BerthOpen",
+          "to": "ih:BerthSealed",
+          "story_time": 7.0,
+          "reveal_cursor": 1,
+          "revealedAt": 1
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:LuFang", "ih:HanYu"],
+        "chapter_claims": ["action:SealDrydockBerth"]
+      }
+    },
+    {
+      "chapter": 3,
+      "file": "chapters/ch03.md",
+      "snapshot_id": "t_8",
+      "narrative_mode": "flashback",
+      "story_time": 8.0,
+      "reveal_cursor": 3,
+      "revealedAt": 3,
+      "naive_prev_story_time": 10.0,
+      "mutate": {
+        "new_time": 8.0,
+        "set_properties": [
+          {"subject": "ih:HanYu", "predicate": "ih:atLocation", "value": "ih:FogLighthouse"},
+          {"subject": "ih:Claim_LighthouseCutout", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:SuQian", "claim": "ih:Claim_LighthouseCutout", "truth": "T", "kind": "Observed", "source_ref": "ch03"},
+          {"holder": "ih:HanYu", "claim": "ih:Claim_LighthouseCutout", "truth": "T", "kind": "Observed", "source_ref": "ch03"}
+        ]
+      },
+      "step": {
+        "schema_id": "ShutterBeaconCovert",
+        "actor": "ih:SuQian",
+        "args": {"actor": "ih:SuQian", "tower": "ih:FogLighthouse", "witness": "ih:HanYu"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch03_shutter_beacon",
+          "kind": "action:ShutterBeaconCovert",
+          "visibility": "witnesses",
+          "witnesses": ["ih:SuQian", "ih:HanYu"],
+          "story_time": 8.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:beaconLensState",
+          "from": "ih:SignalActive",
+          "to": "ih:Shuttered",
+          "story_time": 8.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        },
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:whale_oil_liters",
+          "from": 60.0,
+          "to": 54.0,
+          "story_time": 8.0,
+          "reveal_cursor": 3,
+          "revealedAt": 3
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "stock_deltas": {"ih:FogLighthouse.ih:whale_oil_liters": -6.0},
+        "expected_stocks_after_chapter": {"ih:FogLighthouse.ih:whale_oil_liters": 54.0},
+        "scene_actors": ["ih:SuQian", "ih:HanYu"],
+        "chapter_claims": ["ih:Claim_LighthouseCutout", "action:ShutterBeaconCovert"]
+      }
+    },
+    {
+      "chapter": 14,
+      "file": "chapters/ch14.md",
+      "snapshot_id": "t_9",
+      "narrative_mode": "intercalated",
+      "story_time": 9.0,
+      "reveal_cursor": 14,
+      "revealedAt": 14,
+      "naive_prev_story_time": 11.0,
+      "mutate": {
+        "new_time": 9.0,
+        "set_properties": [],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "RestoreBeaconSignal",
+        "actor": "ih:SuQian",
+        "args": {"actor": "ih:SuQian", "tower": "ih:FogLighthouse", "witness": "ih:HanYu"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch14_restore_beacon",
+          "kind": "action:RestoreBeaconSignal",
+          "visibility": "witnesses",
+          "witnesses": ["ih:SuQian", "ih:HanYu"],
+          "story_time": 9.0,
+          "reveal_cursor": 14,
+          "revealedAt": 14
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:beaconLensState",
+          "from": "ih:Shuttered",
+          "to": "ih:SignalActive",
+          "story_time": 9.0,
+          "reveal_cursor": 14,
+          "revealedAt": 14
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:SuQian", "ih:HanYu"],
+        "chapter_claims": ["action:RestoreBeaconSignal"]
+      }
+    },
+    {
+      "chapter": 2,
+      "file": "chapters/ch02.md",
+      "snapshot_id": "t_10",
+      "narrative_mode": "linear",
+      "story_time": 10.0,
+      "reveal_cursor": 2,
+      "revealedAt": 2,
+      "naive_prev_story_time": 7.0,
+      "mutate": {
+        "new_time": 10.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:CustomsOffice"},
+          {"subject": "ih:HanYu", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"},
+          {"subject": "ih:TangZe", "predicate": "ih:atLocation", "value": "ih:CustomsOffice"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:HanYu", "claim": "ih:Claim_StormDelayAlibi", "truth": "F", "kind": "Observed", "source_ref": "ch02"},
+          {"holder": "ih:TangZe", "claim": "ih:Claim_StormDelayAlibi", "truth": "T", "kind": "Report", "source_ref": "ih:HanYu"}
+        ]
+      },
+      "step": {
+        "schema_id": "FileAssayAndAlibiReport",
+        "actor": "ih:QiaoNing",
+        "args": {"actor": "ih:QiaoNing", "recipient": "ih:ChenMo", "pilot": "ih:HanYu"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch02_assay_report",
+          "kind": "action:FileAssayAndAlibiReport",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:QiaoNing", "ih:ChenMo", "ih:TangZe"],
+          "story_time": 10.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:HanYu",
+          "property": "ih:status",
+          "from": "ih:OnDuty",
+          "to": "ih:OffAnchor",
+          "story_time": 10.0,
+          "reveal_cursor": 2,
+          "revealedAt": 2
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:QiaoNing", "ih:TangZe"],
+        "chapter_claims": ["ih:Claim_SampleClean", "ih:Claim_StormDelayAlibi", "action:FileAssayAndAlibiReport"]
+      }
+    },
+    {
+      "chapter": 13,
+      "file": "chapters/ch13.md",
+      "snapshot_id": "t_11",
+      "narrative_mode": "flashback",
+      "story_time": 11.0,
+      "reveal_cursor": 13,
+      "revealedAt": 13,
+      "naive_prev_story_time": 12.0,
+      "mutate": {
+        "new_time": 11.0,
+        "set_properties": [
+          {"subject": "ih:TangZe", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"},
+          {"subject": "ih:Claim_NightBargeRoute", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:HanYu", "claim": "ih:Claim_NightBargeRoute", "truth": "T", "kind": "Observed", "source_ref": "ch13"},
+          {"holder": "ih:TangZe", "claim": "ih:Claim_NightBargeRoute", "truth": "T", "kind": "Observed", "source_ref": "ch13"}
+        ]
+      },
+      "step": {
+        "schema_id": "RunNightBargeChannel",
+        "actor": "ih:HanYu",
+        "args": {"actor": "ih:HanYu", "key": "ih:WarehouseMasterKey", "witness": "ih:TangZe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch13_night_barge",
+          "kind": "action:RunNightBargeChannel",
+          "visibility": "witnesses",
+          "witnesses": ["ih:HanYu", "ih:TangZe"],
+          "story_time": 11.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:WarehouseMasterKey",
+          "property": "ih:masterKeyLoc",
+          "from": "ih:WithLuFang",
+          "to": "ih:PilotLaunch",
+          "story_time": 11.0,
+          "reveal_cursor": 13,
+          "revealedAt": 13
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:HanYu", "ih:TangZe"],
+        "chapter_claims": ["ih:Claim_NightBargeRoute", "action:RunNightBargeChannel"]
+      }
+    },
+    {
+      "chapter": 12,
+      "file": "chapters/ch12.md",
+      "snapshot_id": "t_12",
+      "narrative_mode": "intercalated",
+      "story_time": 12.0,
+      "reveal_cursor": 12,
+      "revealedAt": 12,
+      "naive_prev_story_time": 14.0,
+      "mutate": {
+        "new_time": 12.0,
+        "set_properties": [
+          {"subject": "ih:Claim_CableCutLog", "predicate": "cog:worldTruth", "value": "T", "literal": true}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:SuQian", "claim": "ih:Claim_CableCutLog", "truth": "T", "kind": "Observed", "source_ref": "ch12"}
+        ]
+      },
+      "step": {
+        "schema_id": "LogCableCutIncident",
+        "actor": "ih:SuQian",
+        "args": {"actor": "ih:SuQian", "cable": "ih:HarborTelegraphCable"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch12_cable_cut",
+          "kind": "action:LogCableCutIncident",
+          "visibility": "covert",
+          "witnesses": ["ih:SuQian"],
+          "story_time": 12.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:HarborTelegraphCable",
+          "property": "ih:cableAlarmState",
+          "from": "ih:IntactLine",
+          "to": "ih:SeveredLine",
+          "story_time": 12.0,
+          "reveal_cursor": 12,
+          "revealedAt": 12
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:SuQian"],
+        "chapter_claims": ["ih:Claim_CableCutLog", "action:LogCableCutIncident"]
+      }
+    },
+    {
+      "chapter": 7,
+      "file": "chapters/ch07.md",
+      "snapshot_id": "t_13",
+      "narrative_mode": "linear",
+      "story_time": 13.0,
+      "reveal_cursor": 7,
+      "revealedAt": 7,
+      "naive_prev_story_time": 1.0,
+      "mutate": {
+        "new_time": 13.0,
+        "set_properties": [
+          {"subject": "ih:TangZe", "predicate": "ih:atLocation", "value": "ih:BargePier"},
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:BargePier"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "FuelSmuggleTug",
+        "actor": "ih:TangZe",
+        "args": {"actor": "ih:TangZe", "pier": "ih:BargePier"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch07_fuel_tug",
+          "kind": "action:FuelSmuggleTug",
+          "visibility": "covert",
+          "witnesses": ["ih:TangZe"],
+          "story_time": 13.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BargePier",
+          "property": "ih:coal_bunker_tons",
+          "from": 69.0,
+          "to": 60.0,
+          "story_time": 13.0,
+          "reveal_cursor": 7,
+          "revealedAt": 7
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:BargePier.ih:coal_bunker_tons": -9.0},
+        "expected_stocks_after_chapter": {"ih:BargePier.ih:coal_bunker_tons": 60.0},
+        "scene_actors": ["ih:TangZe", "ih:ChenMo"],
+        "chapter_claims": ["action:FuelSmuggleTug"]
+      }
+    },
+    {
+      "chapter": 11,
+      "file": "chapters/ch11.md",
+      "snapshot_id": "t_14",
+      "narrative_mode": "linear",
+      "story_time": 14.0,
+      "reveal_cursor": 11,
+      "revealedAt": 11,
+      "naive_prev_story_time": 3.0,
+      "mutate": {
+        "new_time": 14.0,
+        "set_properties": [
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:BondedWarehouse"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "ScrapeBondedLedger",
+        "actor": "ih:LuFang",
+        "args": {"actor": "ih:LuFang", "ledger": "ih:BondedLedger"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch11_scrape_ledger",
+          "kind": "action:ScrapeBondedLedger",
+          "visibility": "covert",
+          "witnesses": ["ih:LuFang"],
+          "story_time": 14.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BondedLedger",
+          "property": "ih:ledgerAuditState",
+          "from": "ih:BoundLedger",
+          "to": "ih:ScrapedLedger",
+          "story_time": 14.0,
+          "reveal_cursor": 11,
+          "revealedAt": 11
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:LuFang"],
+        "chapter_claims": ["action:ScrapeBondedLedger"]
+      }
+    },
+    {
+      "chapter": 15,
+      "file": "chapters/ch15.md",
+      "snapshot_id": "t_15",
+      "narrative_mode": "linear",
+      "story_time": 15.0,
+      "reveal_cursor": 15,
+      "revealedAt": 15,
+      "naive_prev_story_time": 9.0,
+      "mutate": {
+        "new_time": 15.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_StormDelayAlibi", "truth": "F", "kind": "Observed", "source_ref": "ch15"}
+        ]
+      },
+      "step": {
+        "schema_id": "InterceptPilotReturn",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "pilot": "ih:HanYu"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch15_intercept_pilot",
+          "kind": "action:InterceptPilotReturn",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:HanYu"],
+          "story_time": 15.0,
+          "reveal_cursor": 15,
+          "revealedAt": 15
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:HanYu",
+          "property": "ih:status",
+          "from": "ih:OffAnchor",
+          "to": "ih:OnDuty",
+          "story_time": 15.0,
+          "reveal_cursor": 15,
+          "revealedAt": 15
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:HanYu"],
+        "chapter_claims": ["ih:Claim_StormDelayAlibi", "action:InterceptPilotReturn"]
+      }
+    },
+    {
+      "chapter": 16,
+      "file": "chapters/ch16.md",
+      "snapshot_id": "t_16",
+      "narrative_mode": "linear",
+      "story_time": 16.0,
+      "reveal_cursor": 16,
+      "revealedAt": 16,
+      "naive_prev_story_time": 15.0,
+      "mutate": {
+        "new_time": 16.0,
+        "set_properties": [],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "RetrieveLaunchKey",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "key": "ih:WarehouseMasterKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch16_retrieve_key",
+          "kind": "action:RetrieveLaunchKey",
+          "visibility": "covert",
+          "witnesses": ["ih:ChenMo"],
+          "story_time": 16.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:WarehouseMasterKey",
+          "property": "ih:masterKeyLoc",
+          "from": "ih:PilotLaunch",
+          "to": "ih:WithChenMo",
+          "story_time": 16.0,
+          "reveal_cursor": 16,
+          "revealedAt": 16
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo"],
+        "chapter_claims": ["action:RetrieveLaunchKey"]
+      }
+    },
+    {
+      "chapter": 17,
+      "file": "chapters/ch17.md",
+      "snapshot_id": "t_17",
+      "narrative_mode": "linear",
+      "story_time": 17.0,
+      "reveal_cursor": 17,
+      "revealedAt": 17,
+      "naive_prev_story_time": 16.0,
+      "mutate": {
+        "new_time": 17.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:BondedWarehouse"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_TungstenSwap", "truth": "T", "kind": "Observed", "source_ref": "ch17"}
+        ]
+      },
+      "step": {
+        "schema_id": "SeizeFirstOreBatch",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "warehouse": "ih:BondedWarehouse", "key": "ih:WarehouseMasterKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch17_seize_ore_1",
+          "kind": "action:SeizeFirstOreBatch",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:LuFang"],
+          "story_time": 17.0,
+          "reveal_cursor": 17,
+          "revealedAt": 17
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BondedWarehouse",
+          "property": "ih:bonded_tungsten_kg",
+          "from": 310.0,
+          "to": 370.0,
+          "story_time": 17.0,
+          "reveal_cursor": 17,
+          "revealedAt": 17
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": 60.0},
+        "expected_stocks_after_chapter": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": 370.0},
+        "scene_actors": ["ih:ChenMo", "ih:LuFang"],
+        "chapter_claims": ["ih:Claim_TungstenSwap", "action:SeizeFirstOreBatch"]
+      }
+    },
+    {
+      "chapter": 19,
+      "file": "chapters/ch19.md",
+      "snapshot_id": "t_18",
+      "narrative_mode": "flashback",
+      "story_time": 18.0,
+      "reveal_cursor": 19,
+      "revealedAt": 19,
+      "naive_prev_story_time": 19.0,
+      "mutate": {
+        "new_time": 18.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "ImpoundDrydockBerth",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "berth": "ih:DrydockBerth"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch19_impound_berth",
+          "kind": "action:ImpoundDrydockBerth",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:HanYu"],
+          "story_time": 18.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:DrydockBerth",
+          "property": "ih:berthLockState",
+          "from": "ih:BerthSealed",
+          "to": "ih:BerthImpounded",
+          "story_time": 18.0,
+          "reveal_cursor": 19,
+          "revealedAt": 19
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:ChenMo", "ih:HanYu"],
+        "chapter_claims": ["action:ImpoundDrydockBerth"]
+      }
+    },
+    {
+      "chapter": 18,
+      "file": "chapters/ch18.md",
+      "snapshot_id": "t_19",
+      "narrative_mode": "linear",
+      "story_time": 19.0,
+      "reveal_cursor": 18,
+      "revealedAt": 18,
+      "naive_prev_story_time": 17.0,
+      "mutate": {
+        "new_time": 19.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:FogLighthouse"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_CableCutLog", "truth": "T", "kind": "Observed", "source_ref": "ch18"}
+        ]
+      },
+      "step": {
+        "schema_id": "SpliceTelegraphCable",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "cable": "ih:HarborTelegraphCable"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch18_splice_cable",
+          "kind": "action:SpliceTelegraphCable",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:SuQian"],
+          "story_time": 19.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:HarborTelegraphCable",
+          "property": "ih:cableAlarmState",
+          "from": "ih:SeveredLine",
+          "to": "ih:SplicedLine",
+          "story_time": 19.0,
+          "reveal_cursor": 18,
+          "revealedAt": 18
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:SuQian"],
+        "chapter_claims": ["ih:Claim_CableCutLog", "action:SpliceTelegraphCable"]
+      }
+    },
+    {
+      "chapter": 20,
+      "file": "chapters/ch20.md",
+      "snapshot_id": "t_20",
+      "narrative_mode": "linear",
+      "story_time": 20.0,
+      "reveal_cursor": 20,
+      "revealedAt": 20,
+      "naive_prev_story_time": 18.0,
+      "mutate": {
+        "new_time": 20.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:FogLighthouse"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "SetAmberDecoyMask",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "tower": "ih:FogLighthouse", "witness": "ih:SuQian"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch20_amber_mask",
+          "kind": "action:SetAmberDecoyMask",
+          "visibility": "witnesses",
+          "witnesses": ["ih:ChenMo", "ih:SuQian"],
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:beaconLensState",
+          "from": "ih:SignalActive",
+          "to": "ih:MaskedAmber",
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        },
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:whale_oil_liters",
+          "from": 54.0,
+          "to": 40.0,
+          "story_time": 20.0,
+          "reveal_cursor": 20,
+          "revealedAt": 20
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:FogLighthouse.ih:whale_oil_liters": -14.0},
+        "expected_stocks_after_chapter": {"ih:FogLighthouse.ih:whale_oil_liters": 40.0},
+        "scene_actors": ["ih:ChenMo", "ih:SuQian"],
+        "chapter_claims": ["action:SetAmberDecoyMask"]
+      }
+    },
+    {
+      "chapter": 21,
+      "file": "chapters/ch21.md",
+      "snapshot_id": "t_21",
+      "narrative_mode": "linear",
+      "story_time": 21.0,
+      "reveal_cursor": 21,
+      "revealedAt": 21,
+      "naive_prev_story_time": 20.0,
+      "mutate": {
+        "new_time": 21.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:BondedWarehouse"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_NightBargeRoute", "truth": "T", "kind": "Observed", "source_ref": "ch21"}
+        ]
+      },
+      "step": {
+        "schema_id": "RecoverBallastOre",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "warehouse": "ih:BondedWarehouse", "crate": "ih:TungstenCrateA", "key": "ih:WarehouseMasterKey"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch21_recover_ore_2",
+          "kind": "action:RecoverBallastOre",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:LuFang"],
+          "story_time": 21.0,
+          "reveal_cursor": 21,
+          "revealedAt": 21
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:TungstenCrateA",
+          "property": "ih:crateSealState",
+          "from": "ih:Swapped",
+          "to": "ih:Impounded",
+          "story_time": 21.0,
+          "reveal_cursor": 21,
+          "revealedAt": 21
+        },
+        {
+          "entity": "ih:BondedWarehouse",
+          "property": "ih:bonded_tungsten_kg",
+          "from": 370.0,
+          "to": 420.0,
+          "story_time": 21.0,
+          "reveal_cursor": 21,
+          "revealedAt": 21
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": 50.0},
+        "expected_stocks_after_chapter": {"ih:BondedWarehouse.ih:bonded_tungsten_kg": 420.0},
+        "scene_actors": ["ih:ChenMo", "ih:LuFang"],
+        "chapter_claims": ["ih:Claim_NightBargeRoute", "action:RecoverBallastOre"]
+      }
+    },
+    {
+      "chapter": 23,
+      "file": "chapters/ch23.md",
+      "snapshot_id": "t_22",
+      "narrative_mode": "intercalated",
+      "story_time": 22.0,
+      "reveal_cursor": 23,
+      "revealedAt": 23,
+      "naive_prev_story_time": 23.0,
+      "mutate": {
+        "new_time": 22.0,
+        "set_properties": [],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_KeyDuplicate", "truth": "T", "kind": "Observed", "source_ref": "ch23"},
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_BribeReceipt", "truth": "T", "kind": "Observed", "source_ref": "ch23"}
+        ]
+      },
+      "step": {
+        "schema_id": "SuspendWarehouseChief",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "suspect": "ih:LuFang"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch23_suspend_lufang",
+          "kind": "action:SuspendWarehouseChief",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:LuFang"],
+          "story_time": 22.0,
+          "reveal_cursor": 23,
+          "revealedAt": 23
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:LuFang",
+          "property": "ih:status",
+          "from": "ih:OnDuty",
+          "to": "ih:Suspended",
+          "story_time": 22.0,
+          "reveal_cursor": 23,
+          "revealedAt": 23
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": true,
+        "scene_actors": ["ih:ChenMo", "ih:LuFang"],
+        "chapter_claims": ["ih:Claim_KeyDuplicate", "ih:Claim_BribeReceipt", "action:SuspendWarehouseChief"]
+      }
+    },
+    {
+      "chapter": 22,
+      "file": "chapters/ch22.md",
+      "snapshot_id": "t_23",
+      "narrative_mode": "linear",
+      "story_time": 23.0,
+      "reveal_cursor": 22,
+      "revealedAt": 22,
+      "naive_prev_story_time": 21.0,
+      "mutate": {
+        "new_time": 23.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:BargePier"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_BunkerDrain", "truth": "T", "kind": "Observed", "source_ref": "ch22"}
+        ]
+      },
+      "step": {
+        "schema_id": "SettleCoalBunkerStock",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "pier": "ih:BargePier", "suspect": "ih:TangZe"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch22_settle_coal",
+          "kind": "action:SettleCoalBunkerStock",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:TangZe"],
+          "story_time": 23.0,
+          "reveal_cursor": 22,
+          "revealedAt": 22
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BargePier",
+          "property": "ih:coal_bunker_tons",
+          "from": 60.0,
+          "to": 48.0,
+          "story_time": 23.0,
+          "reveal_cursor": 22,
+          "revealedAt": 22
+        },
+        {
+          "entity": "ih:TangZe",
+          "property": "ih:status",
+          "from": "ih:OnDuty",
+          "to": "ih:Suspended",
+          "story_time": 23.0,
+          "reveal_cursor": 22,
+          "revealedAt": 22
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:BargePier.ih:coal_bunker_tons": -12.0},
+        "expected_stocks_after_chapter": {"ih:BargePier.ih:coal_bunker_tons": 48.0},
+        "scene_actors": ["ih:ChenMo", "ih:TangZe"],
+        "chapter_claims": ["ih:Claim_BunkerDrain", "action:SettleCoalBunkerStock"]
+      }
+    },
+    {
+      "chapter": 24,
+      "file": "chapters/ch24.md",
+      "snapshot_id": "t_24",
+      "narrative_mode": "linear",
+      "story_time": 24.0,
+      "reveal_cursor": 24,
+      "revealedAt": 24,
+      "naive_prev_story_time": 22.0,
+      "mutate": {
+        "new_time": 24.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:FogLighthouse"},
+          {"subject": "ih:HanYu", "predicate": "ih:atLocation", "value": "ih:FogLighthouse"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_LighthouseCutout", "truth": "T", "kind": "Observed", "source_ref": "ch24"}
+        ]
+      },
+      "step": {
+        "schema_id": "ArrestPilotAtLighthouse",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "tower": "ih:FogLighthouse", "suspect": "ih:HanYu"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch24_arrest_pilot",
+          "kind": "action:ArrestPilotAtLighthouse",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:SuQian", "ih:HanYu"],
+          "story_time": 24.0,
+          "reveal_cursor": 24,
+          "revealedAt": 24
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:beaconLensState",
+          "from": "ih:MaskedAmber",
+          "to": "ih:SignalActive",
+          "story_time": 24.0,
+          "reveal_cursor": 24,
+          "revealedAt": 24
+        },
+        {
+          "entity": "ih:FogLighthouse",
+          "property": "ih:whale_oil_liters",
+          "from": 40.0,
+          "to": 32.0,
+          "story_time": 24.0,
+          "reveal_cursor": 24,
+          "revealedAt": 24
+        },
+        {
+          "entity": "ih:HanYu",
+          "property": "ih:status",
+          "from": "ih:OnDuty",
+          "to": "ih:Arrested",
+          "story_time": 24.0,
+          "reveal_cursor": 24,
+          "revealedAt": 24
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "stock_deltas": {"ih:FogLighthouse.ih:whale_oil_liters": -8.0},
+        "expected_stocks_after_chapter": {"ih:FogLighthouse.ih:whale_oil_liters": 32.0},
+        "scene_actors": ["ih:ChenMo", "ih:SuQian", "ih:HanYu"],
+        "chapter_claims": ["ih:Claim_LighthouseCutout", "action:ArrestPilotAtLighthouse"]
+      }
+    },
+    {
+      "chapter": 25,
+      "file": "chapters/ch25.md",
+      "snapshot_id": "t_25",
+      "narrative_mode": "linear",
+      "story_time": 25.0,
+      "reveal_cursor": 25,
+      "revealedAt": 25,
+      "naive_prev_story_time": 24.0,
+      "mutate": {
+        "new_time": 25.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:CustomsOffice"}
+        ],
+        "cognition_adds": [
+          {"holder": "ih:ChenMo", "claim": "ih:Claim_DoubleManifest", "truth": "T", "kind": "Observed", "source_ref": "ch25"}
+        ]
+      },
+      "step": {
+        "schema_id": "CountercheckCustomsManifest",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "manifest": "ih:ExportManifest", "suspect": "ih:QiaoNing"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch25_countercheck",
+          "kind": "action:CountercheckCustomsManifest",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:QiaoNing"],
+          "story_time": 25.0,
+          "reveal_cursor": 25,
+          "revealedAt": 25
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:ExportManifest",
+          "property": "ih:manifestState",
+          "from": "ih:Altered",
+          "to": "ih:Counterchecked",
+          "story_time": 25.0,
+          "reveal_cursor": 25,
+          "revealedAt": 25
+        },
+        {
+          "entity": "ih:QiaoNing",
+          "property": "ih:status",
+          "from": "ih:OnDuty",
+          "to": "ih:Suspended",
+          "story_time": 25.0,
+          "reveal_cursor": 25,
+          "revealedAt": 25
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:QiaoNing"],
+        "chapter_claims": ["ih:Claim_DoubleManifest", "action:CountercheckCustomsManifest"]
+      }
+    },
+    {
+      "chapter": 26,
+      "file": "chapters/ch26.md",
+      "snapshot_id": "t_26",
+      "narrative_mode": "linear",
+      "story_time": 26.0,
+      "reveal_cursor": 26,
+      "revealedAt": 26,
+      "naive_prev_story_time": 25.0,
+      "mutate": {
+        "new_time": 26.0,
+        "set_properties": [
+          {"subject": "ih:LuFang", "predicate": "ih:atLocation", "value": "ih:CustomsOffice"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "VaultKeyAndArrestMastermind",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "key": "ih:WarehouseMasterKey", "suspect": "ih:LuFang"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch26_arrest_lufang",
+          "kind": "action:VaultKeyAndArrestMastermind",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:LuFang", "ih:QiaoNing"],
+          "story_time": 26.0,
+          "reveal_cursor": 26,
+          "revealedAt": 26
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:WarehouseMasterKey",
+          "property": "ih:masterKeyLoc",
+          "from": "ih:WithChenMo",
+          "to": "ih:CustomsVault",
+          "story_time": 26.0,
+          "reveal_cursor": 26,
+          "revealedAt": 26
+        },
+        {
+          "entity": "ih:LuFang",
+          "property": "ih:status",
+          "from": "ih:Suspended",
+          "to": "ih:Arrested",
+          "story_time": 26.0,
+          "reveal_cursor": 26,
+          "revealedAt": 26
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:LuFang", "ih:QiaoNing"],
+        "chapter_claims": ["action:VaultKeyAndArrestMastermind"]
+      }
+    },
+    {
+      "chapter": 27,
+      "file": "chapters/ch27.md",
+      "snapshot_id": "t_27",
+      "narrative_mode": "linear",
+      "story_time": 27.0,
+      "reveal_cursor": 27,
+      "revealedAt": 27,
+      "naive_prev_story_time": 26.0,
+      "mutate": {
+        "new_time": 27.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"},
+          {"subject": "ih:SuQian", "predicate": "ih:atLocation", "value": "ih:DrydockBerth"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "ClearDrydockBerth",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "berth": "ih:DrydockBerth"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch27_clear_berth",
+          "kind": "action:ClearDrydockBerth",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo", "ih:SuQian"],
+          "story_time": 27.0,
+          "reveal_cursor": 27,
+          "revealedAt": 27
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:DrydockBerth",
+          "property": "ih:berthLockState",
+          "from": "ih:BerthImpounded",
+          "to": "ih:BerthCleared",
+          "story_time": 27.0,
+          "reveal_cursor": 27,
+          "revealedAt": 27
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo", "ih:SuQian"],
+        "chapter_claims": ["action:ClearDrydockBerth"]
+      }
+    },
+    {
+      "chapter": 28,
+      "file": "chapters/ch28.md",
+      "snapshot_id": "t_28",
+      "narrative_mode": "linear",
+      "story_time": 28.0,
+      "reveal_cursor": 28,
+      "revealedAt": 28,
+      "naive_prev_story_time": 27.0,
+      "mutate": {
+        "new_time": 28.0,
+        "set_properties": [
+          {"subject": "ih:ChenMo", "predicate": "ih:atLocation", "value": "ih:BondedWarehouse"}
+        ],
+        "cognition_adds": []
+      },
+      "step": {
+        "schema_id": "ArchiveCaseAndExonerate",
+        "actor": "ih:ChenMo",
+        "args": {"actor": "ih:ChenMo", "ledger": "ih:BondedLedger"}
+      },
+      "events": [
+        {
+          "event_id": "ev_ch28_archive_case",
+          "kind": "action:ArchiveCaseAndExonerate",
+          "visibility": "public_at_location",
+          "witnesses": ["ih:ChenMo"],
+          "story_time": 28.0,
+          "reveal_cursor": 28,
+          "revealedAt": 28
+        }
+      ],
+      "state_transitions": [
+        {
+          "entity": "ih:BondedLedger",
+          "property": "ih:ledgerAuditState",
+          "from": "ih:ScrapedLedger",
+          "to": "ih:ArchivedEvidence",
+          "story_time": 28.0,
+          "reveal_cursor": 28,
+          "revealedAt": 28
+        },
+        {
+          "entity": "ih:ChenMo",
+          "property": "ih:roleStatus",
+          "from": "ih:Auditing",
+          "to": "ih:Exonerated",
+          "story_time": 28.0,
+          "reveal_cursor": 28,
+          "revealedAt": 28
+        }
+      ],
+      "naive_off_observations": {
+        "temporal_regression": false,
+        "scene_actors": ["ih:ChenMo"],
+        "chapter_claims": ["action:ArchiveCaseAndExonerate"]
+      }
+    }
+  ]
+}

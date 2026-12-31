@@ -1,0 +1,130 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix gd: <urn:rena:benchmark:guandu:> .
+@prefix cog: <urn:rena:cognition:> .
+
+# === W3C 1.2 Living Ontology Exposure Meta-Bindings ===
+gd:belongsTo rdfs:subPropertyOf rmeta:membership .
+gd:stationedAt rdfs:subPropertyOf rmeta:coPresence .
+gd:Commander rdfs:subClassOf gd:Actor .
+gd:Advisor rdfs:subClassOf gd:Actor .
+gd:General rdfs:subClassOf gd:Actor .
+gd:Actor rdfs:subClassOf rmeta:Perspective .
+
+# === Factions & Military Camps ===
+gd:CaoFaction a gd:Faction ;
+    rdfs:label "Cao Cao Forces"@en .
+
+gd:YuanFaction a gd:Faction ;
+    rdfs:label "Yuan Shao Forces"@en .
+
+gd:CaoGuanduCamp a gd:MilitaryCamp ;
+    gd:belongsTo gd:CaoFaction ;
+    gd:grainStock "45000.0"^^xsd:double ;
+    gd:grainUnit "grain_dan" ;
+    gd:troops "20000.0"^^xsd:double ;
+    gd:morale "72.0"^^xsd:double ;
+    gd:moraleState gd:Steady .
+
+gd:YuanYangwuCamp a gd:MilitaryCamp ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:grainStock "18000.0"^^xsd:double ;
+    gd:grainUnit "grain_dan" ;
+    gd:troops "100000.0"^^xsd:double ;
+    gd:morale "78.0"^^xsd:double ;
+    gd:moraleState gd:Steady .
+
+gd:WuchaoDepot a gd:SupplyDepot ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:grainStock "180000.0"^^xsd:double ;
+    gd:grainUnit "grain_dan" ;
+    gd:garrison "10000.0"^^xsd:double ;
+    gd:alertness "25.0"^^xsd:double .
+
+gd:YuanNorthReserve a gd:SupplyDepot ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:grainStock "300000.0"^^xsd:double ;
+    gd:grainUnit "grain_dan" ;
+    gd:garrison "15000.0"^^xsd:double ;
+    gd:alertness "40.0"^^xsd:double .
+
+# === Dynamic Supply Route Topology ===
+gd:Route_WuchaoToYangwu a gd:SupplyRoute ;
+    gd:from gd:WuchaoDepot ;
+    gd:to gd:YuanYangwuCamp ;
+    gd:status gd:Open ;
+    gd:capacity "3000.0"^^xsd:double ;
+    gd:lossRate "0.0"^^xsd:double ;
+    gd:transitDays "1.0"^^xsd:double .
+
+gd:Route_NorthReserveToWuchao a gd:SupplyRoute ;
+    gd:from gd:YuanNorthReserve ;
+    gd:to gd:WuchaoDepot ;
+    gd:status gd:Open ;
+    gd:capacity "8000.0"^^xsd:double ;
+    gd:lossRate "0.0"^^xsd:double ;
+    gd:transitDays "2.0"^^xsd:double .
+
+gd:Route_SouthBypass a gd:SupplyRoute ;
+    gd:from gd:CaoGuanduCamp ;
+    gd:to gd:WuchaoDepot ;
+    gd:status gd:HiddenTrail ;
+    gd:capacity "4000.0"^^xsd:double ;
+    gd:lossRate "0.05"^^xsd:double ;
+    gd:transitDays "1.5"^^xsd:double .
+
+# === Actors ===
+gd:CaoCao a gd:Commander ;
+    gd:belongsTo gd:CaoFaction ;
+    gd:stationedAt gd:CaoGuanduCamp .
+
+gd:YuanShao a gd:Commander ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:stationedAt gd:YuanYangwuCamp .
+
+gd:XuYou a gd:Advisor ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:stationedAt gd:YuanYangwuCamp .
+
+gd:ZhangHe a gd:General ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:stationedAt gd:YuanYangwuCamp .
+
+gd:JuShou a gd:Advisor ;
+    gd:belongsTo gd:YuanFaction ;
+    gd:stationedAt gd:YuanYangwuCamp .
+
+# === Initial Epistemic Assertions (Per-Actor Knowledge / Belief / Truth4) ===
+gd:Claim_WuchaoWeaklyGuarded a cog:Claim ;
+    cog:about gd:WuchaoDepot ;
+    cog:worldTruth "T" .
+
+gd:Claim_WuchaoSafe a cog:Claim ;
+    cog:about gd:WuchaoDepot ;
+    cog:worldTruth "F" .
+
+gd:Ep_YuanShao_Safe a cog:Assertion ;
+    cog:holder gd:YuanShao ;
+    cog:kind "Belief" ;
+    cog:claim gd:Claim_WuchaoSafe ;
+    cog:truth "T" .
+
+gd:Ep_XuYou_Weak a cog:Assertion ;
+    cog:holder gd:XuYou ;
+    cog:kind "Knowledge" ;
+    cog:claim gd:Claim_WuchaoWeaklyGuarded ;
+    cog:truth "T" .
+
+gd:Ep_CaoCao_WuchaoUnknown a cog:Assertion ;
+    cog:holder gd:CaoCao ;
+    cog:kind "Knowledge" ;
+    cog:claim gd:Claim_WuchaoWeaklyGuarded ;
+    cog:truth "U" .
+
+gd:Ep_ZhangHe_Suspects a cog:Assertion ;
+    cog:holder gd:ZhangHe ;
+    cog:kind "Belief" ;
+    cog:claim gd:Claim_WuchaoWeaklyGuarded ;
+    cog:truth "U" .

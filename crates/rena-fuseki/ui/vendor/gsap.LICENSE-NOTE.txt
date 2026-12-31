@@ -1,0 +1,8 @@
+GSAP 3.13.0（GreenSock Animation Platform，dist/gsap.min.js 官方 minified build）
+来源: https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js
+下载日期: 2026-09-01（钉版，入库后全离线）
+license: Standard "no charge" license（https://gsap.com/standard-license）——
+         npm package.json license 字段逐字值：
+         "Standard 'no charge' license: https://gsap.com/standard-license."
+         该许可免费覆盖商业/非商业使用（2025 年 Webflow 收购后 GSAP 全线含
+         原 Club 插件免费）；npm 包内无独立 LICENSE 文件，本注记即留档。

@@ -1,0 +1,79 @@
+[package]
+name = "rena-fuseki"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+rena-shacl = { path = "../rena-shacl" }
+# SRL 生产桥消费面（批 S2 T6）：SrlFnEvaluator trait 实现——核心 crate 间依赖
+# （红线 10 不涉：行为层隔离方向相反）
+rena-owl = { path = "../rena-owl" }
+rena-sparql = { path = "../rena-sparql" }
+# 批 BV（ADR-BV5）：备份端点消费 rena-storage backup 面（RNBK 封套已与 raft 解耦，
+# 零 raft/protobuf/slog 依赖即可支持单机在线备份与 PITR 恢复）
+rena-storage = { path = "../rena-storage" }
+# 批 AO（ADR-AO1/AO3）：action 端点挂载（ActionRegistry/ActionExecutor/
+# ActionError 状态码映射）+ bulk-insert 端点（rena-oag bulk_insert 单源）。
+# 依赖方向 fuseki → action/oag = 端点装配层消费行为层（深查 01 §7 论证 3
+# 明示「rena-fuseki 挂载 rena-action 的 handler」；核心查询/存储路径零改动，
+# None = 禁用零行为变化；AGENTS.md 依赖表回刷归共享文档收口轮，台账在册）
+rena-action = { path = "../rena-action" }
+rena-oag = { path = "../rena-oag" }
+# 批 AR（ADR-AR2/AR4）：neurosym 挂载面（GET /$/neurosym/models 管理端点 +
+# NeurosymRegistry → ScoreResolver 生产适配 + 批 AQ 承诺的 Prometheus 上报
+# 接线）——批 AQ「HTTP provider 批再升正式依赖」兑现（原 dev-dep 测试装配
+# 升正式依赖；None = 禁用零行为变化）
+rena-neurosym = { path = "../rena-neurosym" }
+# 批 BX2（ADR-BX2-1/BX2-6）：MCP 端点 rmcp 官方 SDK 适配——手搓 JSON-RPC 面
+# 作废（批 BX mcp_http.rs 删除）。default-features=false 弃 macros（动态工具面
+# 手写 ServerHandler impl）；server + transport-streamable-http-server（自带
+# -session）为最小集；client 面特性不启用不拉 reqwest。依赖卫生：protoc 零
+# 需要，无 aws-lc 新增
+rmcp = { version = "3.12.0", default-features = false, features = ["server", "transport-streamable-http-server"] }
+# ws 特性 = 批 BX（ADR-BX2）：axum::extract::ws（WebSocketUpgrade——
+# /dataset/{ds}/agent/stream streaming 端点）
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"
+# CH: typed operational records and framed content/idempotency digests.
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10.9"
+# CH: bind preview confirmations to a registration across process restarts.
+getrandom = "=0.2.17"
+tracing = "0.1"
+# cors 特性 = 批 AF（ADR-AF3）CorsLayer（浏览器客户端直连面）
+tower-http = { version = "0.6", features = ["trace", "cors"] }
+metrics = "0.24"
+# default-features=false（评审 spec M-1 依赖卫生）：rena 只用 build_recorder +
+# render，默认特性 http-listener/push-gateway 会拉入 aws-lc-rs/rustls C 构建链
+metrics-exporter-prometheus = { version = "0.17", default-features = false }
+
+# 批 CE（P3 #11 回拉①）：webhook 出站投递——reqwest blocking + std 线程
+# 垫片（批 AR ADR-AR1 provider_http 先例同形态同特性集；HttpSideEffectSink
+# 装配面，白名单 SSRF 守卫 + 5s 超时 + 1 重试）
+reqwest = { version = "0.12", features = ["json", "blocking"] }
+oxiri = "0.2"
+# #153（RENA-DATASET-09）：有界流式分块（bytes/futures-core 复用 Cargo.lock 既有版本）与
+# RFC 9110 Accept-Encoding 实时流式压缩（flate2 纯 Rust rust_backend + zstd 0.13，不进入 rena-wasm）
+bytes = "1"
+futures-core = "0.3"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+zstd = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+# 批 BX2（INT-220~222）：rmcp 官方 client 全链消费面——client +
+# streamable-http-client-reqwest 特性仅测试构建启用（与上方生产依赖特性并集；
+# rmcp 自带 reqwest 0.13 与本仓 reqwest 0.12 双版本共存，dev-only）
+rmcp = { version = "3.12.0", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+# 批 BX（INT-224/225）：WS 测试客户端——与 axum ws feature 传递依赖同版
+#（0.29.0——防双版本；futures-util 为 StreamExt 消费面，同锁文件版）
+tokio-tungstenite = "0.29"
+futures-util = "0.3"
+# 批 BI（日志规范 LOG-001~008 断言，RENA-ARCH-002）：tracing 事件捕获
+#（with_default + 自定 MakeWriter——无 tracing-test 新依赖）+ tower oneshot
+#（不起 TCP 直驱 Router；事件线程局部性是捕获前提）
+tracing-subscriber = "0.3"
+tower = { version = "0.5", features = ["util"] }

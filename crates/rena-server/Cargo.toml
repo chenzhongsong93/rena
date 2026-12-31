@@ -1,0 +1,50 @@
+[package]
+name = "rena-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# 单机/默认构建零 raft/protobuf/slog 依赖；遗留 raft 0.7.0 集群经 `legacy-raft` feature 显式开启
+rena-storage = { path = "../rena-storage" }
+rena-fuseki = { path = "../rena-fuseki" }
+# 批 BU（ADR-BU1/BU6）：遗留 eraftpb 类型（opt-in `legacy-raft`，默认关闭）
+# 传输 sender 线程 WARN 埋点（基础设施库门面先例——批 BI）
+tracing = "0.1"
+serde_json = "1"
+# 批 BU（ADR-BU6）：生产 HTTP 传输（blocking client 在独立 sender 线程——
+# 批 AR std 线程垫片同模式，驱动/网关线程零 blocking 冲突）
+reqwest = { version = "0.12", features = ["blocking"], default-features = false }
+axum = "0.8"
+# 批 AI（ADR-AI1）凭证哈希：argon2id PHC 串校验（RustCrypto，纯 Rust）——
+# default-features=false 只留 alloc+password-hash（verify 路径 + PHC 解析；
+# rand/rand_core 不入：哨兵盐固定编码，无随机源需求）
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+# 批 BY（ADR-BY4）：Kafka 流适配器——rskafka 纯 Rust 零 C 链（选型取证
+# spec §0：rdkafka C 链否决 / kafka-rust 停维否决）。default-features=false
+# 关压缩编解码四件套（flate2/lz4/snap/zstd——压缩批消费归需求驱动，
+# e2e producer 走 compression=none）；SASL/TLS Kafka 认证面 = spec §5 登记不做
+rskafka = { version = "0.6.0", optional = true, default-features = false }
+# 批 BY：KafkaStreamSource 异步垫片专用 current_thread runtime（std 线程
+# 垫片先例 = 批 AR rena-neurosym / 批 BU 传输 sender）。rt+time 最小集——
+# rskafka 自身 tokio 依赖已带 net/io-util/sync，feature 合一后 enable_all
+# 全驱动可用
+tokio = { version = "1", features = ["rt", "time"], optional = true }
+
+[features]
+# 批 BY（ADR-BY4）：Kafka 适配器（默认关——可选依赖不进默认构建的依赖卫生先例）
+kafka = ["dep:rskafka", "dep:tokio"]
+# 遗留 raft 0.7.0 集群实现（默认关——让默认 OSS 构建零 raft/protobuf/slog）
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+rena-rdf = { path = "../rena-rdf" }
+tempfile = "3"
+reqwest = { version = "0.12", features = ["json"] }
+serde_json = "1"
+rena-storage = { path = "../rena-storage" }
+# 集成测试生成弱参数 PHC 夹具（与生产同版本，特性面不变）
+argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(feature, values(\"legacy-raft\"))"] }

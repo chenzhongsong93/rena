@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rena-sd"
+version = "0.6.0b0"
+description = "Offline scalar-1 RDF validator and XMILE 1.0 format bridge for rena (zero PySD runtime dependency)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+rena-sd = "rena_sd.cli:main"
+
+[tool.setuptools]
+packages = ["rena_sd"]
+
+[tool.setuptools.data-files]
+"share/rena-sd/profiles" = ["profiles/scalar-1.ttl"]
+
+[tool.mypy]
+ignore_missing_imports = true

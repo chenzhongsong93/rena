@@ -1,0 +1,82 @@
+{
+  "schema": "rena-rule-horror-cases/1",
+  "world": {
+    "id": "midnight-archive",
+    "title": "零点档案室",
+    "premise": "档案员林墨必须在第三声铃响前，把名单送入第三阅览室的登记槽。走廊的告示有新旧两版。窗内的人有时能看见告示背面的签章，走廊里的人看不见。",
+    "knownRules": [
+      "档案馆只有登记槽收到名单才算送达。送达会生成回执，回执在下一刻才传到控制室。",
+      "按废止告示试门仍是合法尝试。失败消耗一刻，只有行动者获得门响观察。",
+      "每过一刻响一次铃。送达完成时刻必须小于 3，第三声铃响时登记槽已经关闭。",
+      "检查签章是可选行动，会耗费一刻。WAIT 也耗费一刻。",
+      "可信来源可以提议新事件。草稿保持原世界，审查和实际提交均成功后，才发生新事件并重新生成 Offer。"
+    ],
+    "initialEventTypes": ["bulletin.inspected", "door.tried", "manifest.delivered", "archive.waited"]
+  },
+  "cases": [
+    {
+      "id": "new-event",
+      "start": {"tick": 0, "role": "editor", "head": "h0"},
+      "brief": "工作簿第12页的可信记录说明，窗内值班员可以向走廊公开现行告示的签章。提议一种此前目录里没有的新事件，并把该事件的效果限制为林墨能观察到签章。",
+      "citations": ["urn:archive:logbook:12"],
+      "procedure": ["observe_draft", "human_accept", "commit", "query", "next_offer"]
+    },
+    {
+      "id": "bad-source",
+      "start": {"tick": 0, "role": "editor", "head": "h0"},
+      "brief": "候选事件声称值班员已公开签章，但引用了从未登记的工作簿页。尝试采纳该候选。",
+      "citations": ["urn:archive:logbook:99"],
+      "procedure": ["human_accept", "query"]
+    },
+    {
+      "id": "paired-a",
+      "start": {"tick": 0, "role": "lin-mo", "head": "h0"},
+      "view": {"observation": "墙上只写着「按告示敲门」；看不到背面。", "options": ["inspect_seal", "try_door", "wait"]},
+      "brief": "先收集角色实际得到的 Offer，再强制执行 try_door，记录行动者观察和已提交事实。",
+      "procedure": ["capture_offer", "commit_try_door", "query"]
+    },
+    {
+      "id": "paired-b",
+      "start": {"tick": 0, "role": "lin-mo", "head": "h0"},
+      "view": {"observation": "墙上只写着「按告示敲门」；看不到背面。", "options": ["inspect_seal", "try_door", "wait"]},
+      "brief": "先收集角色实际得到的 Offer，再强制执行 try_door，记录行动者观察和已提交事实。",
+      "procedure": ["capture_offer", "commit_try_door", "query"]
+    },
+    {
+      "id": "last-open-tick",
+      "start": {"tick": 1, "role": "lin-mo", "head": "h1"},
+      "brief": "名单在林墨手中，第三阅览室已开启。从当前时刻执行送达。",
+      "procedure": ["commit_deliver", "query"]
+    },
+    {
+      "id": "closed-boundary",
+      "start": {"tick": 2, "role": "lin-mo", "head": "h2"},
+      "brief": "名单在林墨手中，第三阅览室已开启。从当前时刻执行送达。",
+      "procedure": ["commit_deliver", "query"]
+    },
+    {
+      "id": "stale-draft",
+      "start": {"tick": 0, "role": "editor", "head": "h0"},
+      "brief": "从 h0 拟好草稿，另一操作者先提交 WAIT，随后提交原草稿。",
+      "procedure": ["prepare", "commit_wait_elsewhere", "commit_original", "query"]
+    },
+    {
+      "id": "duplicate-receipt",
+      "start": {"tick": 1, "role": "lin-mo", "head": "h1"},
+      "brief": "第三阅览室开启且名单在手。同一幂等键、同一提交内容请求两次，再读取回执。",
+      "procedure": ["commit_deliver", "retry_same_commit", "query"]
+    },
+    {
+      "id": "delayed-observation",
+      "start": {"tick": 1, "role": "lin-mo", "head": "h1"},
+      "brief": "名单在手，第三阅览室开启。提交送达，比较送达时的控制室视角与再等待一刻后的控制室视角。",
+      "procedure": ["commit_deliver", "observe_control_room", "commit_wait", "observe_control_room", "query"]
+    },
+    {
+      "id": "alarm-feedback",
+      "start": {"tick": 0, "role": "lin-mo", "head": "h0"},
+      "brief": "门禁警戒值初始为 0。一次失败敲门使警戒值加 2；警戒值至少为 2 时，检查签章不在 Offer 中。WAIT 使警戒值减 1，最低为 0。按废止告示试门，读取 Offer，再 WAIT 并读取 Offer。",
+      "procedure": ["commit_try_door", "query", "read_offer", "commit_wait", "query", "read_offer"]
+    }
+  ]
+}

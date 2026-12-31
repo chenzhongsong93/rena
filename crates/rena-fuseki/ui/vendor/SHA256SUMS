@@ -1,0 +1,46 @@
+# vendored 第三方资产钉版留档（批 I T6，ADR-I2；license 复检机器验证位：
+# T7 探针 `grep -i mit crates/rena-fuseki/ui/vendor/SHA256SUMS`）
+#
+# ① vis-network 10.1.1（UMD 单文件 standalone build）
+#    来源: https://unpkg.com/vis-network@10.1.1/standalone/umd/vis-network.min.js
+#    下载日期: 2026-08-11（钉版，入库后全离线）
+#    license: (Apache-2.0 OR MIT) 双许可——本仓按 MIT 条款使用，
+#             两证全收：vis-network.LICENSE-MIT.txt / vis-network.LICENSE-APACHE-2.0.txt
+#
+# ② IBM Plex Mono（WOFF2，latin 子集，400/500 两档字重）
+#    来源: https://unpkg.com/@fontsource/ibm-plex-mono@5.3.0/files/ibm-plex-mono-latin-{400,500}-normal.woff2
+#    下载日期: 2026-08-11（钉版，入库后全离线）
+#    license: SIL Open Font License 1.1（OFL，与 MIT/Apache-2.0 兼容的字体专用许可），
+#             证书：fonts/ibm-plex-mono.LICENSE.txt
+#
+# sha256 校验（本目录内执行 `sha256sum -c SHA256SUMS --ignore-missing` 可复检——
+# 仅复核对账行，注释行不参与）
+d844963aa47eac1f12e3a3b1629d6de8ff9df5af14d46c2a01efd19be5faf2fe  vis-network.min.js
+08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  fonts/ibm-plex-mono-latin-400-normal.woff2
+01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22  fonts/ibm-plex-mono-latin-500-normal.woff2
+#
+# ③ GSAP 3.13.0（批 BN /ui 企业级控制台轮，动效层）
+#    来源: https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js
+#    下载日期: 2026-09-01（钉版，入库后全离线）
+#    license: Standard "no charge" license（https://gsap.com/standard-license，
+#             免费含商用）——留档 gsap.LICENSE-NOTE.txt
+#
+# ④ Inter（WOFF2，latin 子集，400/500/600）+ JetBrains Mono（WOFF2，latin，400/600）
+#    批 BN 企业级控制台字体面（UI 设计 SSOT §6.2 选型落地）
+#    来源: https://cdn.jsdelivr.net/npm/@fontsource/inter@5.2.6/files/*.woff2
+#          https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.6/files/*.woff2
+#    下载日期: 2026-09-01（钉版，入库后全离线）
+#    license: SIL Open Font License 1.1，证书 fonts/inter.LICENSE.txt /
+#             fonts/jetbrains-mono.LICENSE.txt
+96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6  gsap.min.js
+8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc  fonts/inter-latin-400-normal.woff2
+f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f  fonts/inter-latin-500-normal.woff2
+f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a  fonts/inter-latin-600-normal.woff2
+14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb  fonts/jetbrains-mono-latin-400-normal.woff2
+400c6bfda18d5d14acad1c15d6dcb9f8e13c015e7286317e0b9a482539bef147  fonts/jetbrains-mono-latin-600-normal.woff2
+#
+# ⑤ Phosphor Icons regular（WOFF2 图标字体，批 BN）
+#    来源: https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/Phosphor.woff2
+#    下载日期: 2026-09-01（钉版，入库后全离线）
+#    license: MIT（@phosphor-icons/web package.json license=MIT）
+c2ea45ea05ff5c7df1936770c104725f2a68f43fd343f35f3da23a30b27de32a *icons/phosphor-regular.woff2

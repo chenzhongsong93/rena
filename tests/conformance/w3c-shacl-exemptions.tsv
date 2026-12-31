@@ -1,0 +1,10 @@
+# test_id	category	reason（≥10 字符；不允许静默豁免）[[类别:xxx]]
+#
+# 豁免台账（批 F T5 / CI门禁规则.md §5）：不可修失败逐条登记，理由 ≥10 字符。
+# 豁免占比停线：非设计裁剪单类别豁免 > 套件 5% 触发 OVER-EXEMPT 阻断；
+# 设计裁剪单类别豁免允许超 5%（路线图范围外，v2 决策项）。
+# reason 末尾内嵌 `[[类别:xxx]]` 标记单类别（xxx 须匹配 crates/rena-shacl/src/w3c/mod.rs
+# DESIGN_CUT_CATEGORIES 清单，与 CI门禁规则.md §5 SHACL Core 子表双处同步）。
+# test_id 格式："{suite}#{subject}"（suite=相对 tests 根目录如 core/property，subject=条目 IRI）。
+#
+# —— T5 首跑后按实际失败用例校准填充（治理流程见 CI门禁规则 §5-§6） ——

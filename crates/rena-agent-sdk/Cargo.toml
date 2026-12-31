@@ -1,0 +1,19 @@
+[package]
+name = "rena-agent-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# 批 BW2（ADR-BW2-1）：Agent 记忆**语义层参考实现**——应用侧可选依赖。
+# 机制面（八图布局/会话快照/权限/两段写）消费 rena-oag 单源；Dataset/Graph
+# trait 面用 rena-storage；Term/Quad 用 rena-rdf。**不加** action/sparql——
+# append/recall 现存实现只走 Dataset/Graph 面（spec ADR-BW2-1 钉版）。
+[dependencies]
+rena-oag = { path = "../rena-oag" }
+rena-storage = { path = "../rena-storage" }
+rena-rdf = { path = "../rena-rdf" }
+
+# tests/sdk_memory.rs AGSDK-008 跨句柄重启用例（DiskDataset + tempdir）——
+# 与 rena-oag dev-deps 同版本钉版
+[dev-dependencies]
+tempfile = "3"

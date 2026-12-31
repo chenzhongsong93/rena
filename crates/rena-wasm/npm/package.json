@@ -1,0 +1,40 @@
+{
+  "name": "@rena/engine",
+  "version": "0.1.0",
+  "description": "rena RDF 引擎嵌入式 SDK（wasm32：RDF 七格式装载 + SPARQL 1.1/1.2 查询，单请求单数据集无状态形态）",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./pkg/rena_wasm.js",
+  "types": "./pkg/rena_wasm.d.ts",
+  "browser": "./pkg/rena_wasm_web.js",
+  "files": [
+    "pkg",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./pkg/rena_wasm.d.ts",
+      "node": "./pkg/rena_wasm.js",
+      "browser": "./pkg/rena_wasm_web.js",
+      "default": "./pkg/rena_wasm.js"
+    },
+    "./web": "./pkg/rena_wasm_web.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "bash ../../scripts/ag-wasm-smoke.sh all",
+    "smoke": "node ../../target/ag-wasm-pkg/wasm-release/smoke.cjs"
+  },
+  "keywords": [
+    "rdf",
+    "sparql",
+    "knowledge-graph",
+    "wasm",
+    "semantic-web"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

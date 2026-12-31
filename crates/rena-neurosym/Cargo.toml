@@ -1,0 +1,27 @@
+[package]
+name = "rena-neurosym"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+# 批 AQ（ADR-AQ2 依赖最小化裁决）：rena-owl 不引入——v2 骨架面（trait +
+# 注册表 + mock）不消费 owl 类型（类型闭包摘要/规则候选流是 v3 项），死依赖
+# 不建；AGENTS.md 依赖表口径差异见台账 batchAQ。rena-storage 保留 = mock
+# 确定性伪随机复用 hnsw::SplitMix64 单源（与 HNSW 建图同源确定性）
+rena-storage = { path = "../rena-storage" }
+thiserror = "2"
+# 批 AQ（ADR-AQ4 观测裁决）：neurosym 不引 metrics crate（Prometheus recorder
+# 在 fuseki 装配侧）——tracing span + stats 返回由调用方上报
+tracing = "0.1"
+# 批 AR（ADR-AR1）：HTTP provider 实化——reqwest blocking（同步 trait 签名
+# 〔ADR-AQ1〕的必然选择；tokio 上下文冲突经 provider 内部 std 线程垫片消解，
+# 见 provider_http.rs 模块注释）+ serde derive（协议 DTO）。serde_json 不直接
+# 引（序列化/反序列化全经 reqwest .json()）
+reqwest = { version = "0.12", features = ["json", "blocking"] }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+# 批 AR（NSY-007~011）：mock server 请求体/响应体 JSON 断言
+serde_json = "1"

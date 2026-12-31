@@ -1,0 +1,21 @@
+# Synthetic resource model: d(mana)/dt = 5 - 0.1 * mana.
+# These are illustrative authored parameters, not calibrated production data.
+@prefix sd: <https://rena.dev/ns/sd#> .
+@prefix ex: <urn:rena:sd:example:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:mana-v1 a sd:Model ;
+    sd:profileVersion "scalar-1" ;
+    sd:expressionLanguage "rena-sd-expr-1" ;
+    sd:timeUnit "hour" ;
+    sd:element ex:mana, ex:regen, ex:use, ex:r, ex:k .
+ex:mana a sd:Stock ; sd:identifier "mana" ; sd:unit "mana_unit" ;
+    sd:initialValue "100"^^xsd:double ; sd:minValue "0"^^xsd:double .
+ex:r a sd:Parameter ; sd:identifier "r" ; sd:unit "mana_unit/hour" ;
+    sd:value "5"^^xsd:double .
+ex:k a sd:Parameter ; sd:identifier "k" ; sd:unit "1/hour" ;
+    sd:value "0.1"^^xsd:double .
+ex:regen a sd:Flow ; sd:identifier "regen" ; sd:unit "mana_unit/hour" ;
+    sd:equation "r" ; sd:dependsOn ex:r ; sd:inflowTo ex:mana .
+ex:use a sd:Flow ; sd:identifier "use" ; sd:unit "mana_unit/hour" ;
+    sd:equation "k * mana" ; sd:dependsOn ex:k, ex:mana ; sd:outflowFrom ex:mana .

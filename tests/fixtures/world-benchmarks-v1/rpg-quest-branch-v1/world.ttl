@@ -1,0 +1,45 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rmeta: <https://rena.xingdongweitu.com/meta#> .
+@prefix rpg: <https://rena.dev/rpg/> .
+@prefix cog: <urn:rena:cognition:> .
+
+rpg:atLocation rdfs:subPropertyOf rmeta:coPresence .
+rpg:belongsTo rdfs:subPropertyOf rmeta:membership .
+rpg:Actor rdfs:subClassOf rmeta:Perspective .
+
+rpg:MarketPlaza a rpg:Location, rpg:Hub .
+rpg:GuildHall a rpg:Location, rpg:FactionHQ .
+rpg:RebelOutpost a rpg:Location, rpg:Outpost .
+rpg:Hero a rpg:Actor, rpg:Protagonist ;
+    rpg:atLocation rpg:MarketPlaza ;
+    rpg:status rpg:Active ;
+    rpg:gold "100.0"^^xsd:double .
+rpg:GuildSteward a rpg:Actor, rpg:GuildOfficer ;
+    rpg:atLocation rpg:GuildHall ;
+    rpg:status rpg:Neutral ;
+    rpg:reputation "50.0"^^xsd:double .
+rpg:RebelCaptain a rpg:Actor, rpg:RebelOfficer ;
+    rpg:atLocation rpg:RebelOutpost ;
+    rpg:status rpg:Neutral ;
+    rpg:reputation "40.0"^^xsd:double .
+rpg:PlazaToGuild a rpg:Door ;
+    rpg:fromLocation rpg:MarketPlaza ;
+    rpg:toLocation rpg:GuildHall ;
+    rpg:bidirectional rpg:True ;
+    rpg:lockState rpg:Unlocked .
+rpg:PlazaToRebel a rpg:Door ;
+    rpg:fromLocation rpg:MarketPlaza ;
+    rpg:toLocation rpg:RebelOutpost ;
+    rpg:bidirectional rpg:True ;
+    rpg:lockState rpg:Unlocked .
+rpg:HeroSponsoredGuild a rpg:Clue, cog:Claim, rpg:Memory ;
+    rpg:clueKind "Memory" ;
+    cog:worldTruth "T" .
+rpg:CharterSecret a rpg:Clue, cog:Claim, rpg:Secret ;
+    cog:visibility "colocated" ;
+    rpg:clueKind "Secret" ;
+    cog:worldTruth "T" ;
+    rpg:atLocation rpg:GuildHall ;
+    rpg:discoverableTruth "T" .

@@ -1,0 +1,34 @@
+# .dockerignore — rena 镜像构建 context 排除（批 BH）
+# target/：本机构建产物（几十 GB + cargo 文件锁——Docker COPY 会撞锁，构建失败实锤）
+target/
+# git 与文档/工具面（镜像只需源码编 rena）
+.git/
+.git
+.gitignore
+docs/
+scripts/
+.superpowers/
+tools/
+pre-receive-remote/
+lefthook.yml
+Makefile
+*.md
+# 临时与本地数据
+*.log
+*.pid
+.env*
+!.env.example
+# 本地索引、验证产物、治理本地资产与语言缓存
+.codegraph/
+.rena-validation/
+.harness/local/
+.artifacts/
+.mypy_cache/
+.ruff_cache/
+.sdd/
+.sdd
+.zcode/
+**/node_modules/
+**/__pycache__/
+crates/rena-wasm/npm/pkg/
+crates/rena-wasm/npm/*.tgz

@@ -1,0 +1,21 @@
+@prefix :      <#> .
+@prefix fuseki: <http://jena.apache.org/fuseki#> .
+@prefix ja:    <http://jena.hpl.hp.com/2005/11/Assembler#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<#service> rdf:type fuseki:Service ;
+    fuseki:name "ds" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "sparql" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "query" ] ;
+    fuseki:endpoint [ fuseki:operation fuseki:gsp-r ; fuseki:name "data" ] ;
+    fuseki:dataset <#dataset> .
+
+<#dataset> rdf:type ja:RDFDataset ;
+    ja:defaultGraph <#infmodel> .
+
+<#infmodel> a ja:InfModel ;
+    ja:baseModel <#basemodel> ;
+    ja:reasoner [ ja:reasonerURL <http://jena.hpl.hp.com/2003/OWLMiniFBRuleReasoner> ] .
+
+<#basemodel> a ja:MemoryModel ;
+    ja:content [ ja:externalContent <file:///jena-fuseki/probe/data.ttl> ] .

@@ -1,0 +1,12 @@
+[package]
+name = "rena-world-policy"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+description = "ON-HDS L5b 纯内存确定性决策策略插件（零网络/零 LLM 出站依赖，ADR-016）"
+
+[dependencies]
+rena-world-spi = { path = "../rena-world-spi" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"

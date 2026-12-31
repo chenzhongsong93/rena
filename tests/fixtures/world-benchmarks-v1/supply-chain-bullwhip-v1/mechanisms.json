@@ -1,0 +1,104 @@
+{
+  "contract": "rena-world-mechanisms/1",
+  "benchmark_id": "supply-chain-bullwhip-v1",
+  "dimensions": {
+    "base": ["unit", "day"],
+    "conversions": [],
+    "property_units": {
+      "inventory": "unit",
+      "throughput": "unit/day",
+      "demand_rate": "unit/day"
+    }
+  },
+  "clock": {
+    "time_unit": "day",
+    "integration_dt": 0.1,
+    "horizon_days": 8.0
+  },
+  "flow_templates": [
+    {
+      "id": "LinkShipment",
+      "description": "Active freight link transfers stock from origin warehouse to destination warehouse",
+      "match": {
+        "entity_type": "sc:Link",
+        "required_status": "sc:Open",
+        "bindings": {
+          "from": "?link -> sc:from",
+          "to": "?link -> sc:to"
+        }
+      },
+      "active_when": "from.inventory > 0.0[unit]",
+      "rate_expression": "link.throughput",
+      "rate_unit": "unit/day",
+      "outflow": { "target": "from", "stock": "inventory" },
+      "inflow": { "target": "to", "stock": "inventory" }
+    },
+    {
+      "id": "RegionalDemand",
+      "description": "Continuous customer demand drain at consumption warehouses",
+      "match": {
+        "entity_type": "sc:Warehouse",
+        "bindings": {}
+      },
+      "active_when": "warehouse.demand_rate > 0.0[unit/day]",
+      "rate_expression": "warehouse.demand_rate",
+      "rate_unit": "unit/day",
+      "outflow": { "target": "warehouse", "stock": "inventory" },
+      "inflow": null
+    }
+  ],
+  "threshold_rules": [
+    {
+      "id": "StockoutCrisis",
+      "match_type": "sc:Warehouse",
+      "condition": "warehouse.inventory <= 20.0[unit]",
+      "direction": "down_inclusive",
+      "emit_event": "StockoutCrisis",
+      "graph_effects": [
+        { "op": "set_property", "target": "warehouse", "predicate": "status", "value": "sc:Stockout" }
+      ]
+    }
+  ],
+  "action_schemas": [
+    {
+      "id": "BlockLink",
+      "parameters": [
+        { "name": "actor", "type": "sc:Actor" },
+        { "name": "link", "type": "sc:Link" }
+      ],
+      "preconditions": ["link.status == sc:Open"],
+      "effects": [
+        { "op": "set_property", "target": "link", "predicate": "status", "value": "sc:Blocked" }
+      ]
+    },
+    {
+      "id": "OpenAirBridge",
+      "parameters": [
+        { "name": "actor", "type": "sc:Actor" },
+        { "name": "link", "type": "sc:Link" },
+        { "name": "hub", "type": "sc:Warehouse" }
+      ],
+      "preconditions": [
+        "link.status == sc:Standby",
+        "link.air_clearance >= 1.0"
+      ],
+      "effects": [
+        { "op": "set_property", "target": "link", "predicate": "status", "value": "sc:Open" },
+        { "op": "set_scalar", "target": "hub", "stock": "air_resupply_active", "value": 1.0 }
+      ]
+    },
+    {
+      "id": "DisclosePortStatus",
+      "parameters": [
+        { "name": "sender", "type": "sc:Actor" },
+        { "name": "holder", "type": "sc:Actor" },
+        { "name": "claim", "type": "cog:Claim" },
+        { "name": "truth", "type": "Truth4" }
+      ],
+      "preconditions": ["sender_has_cognition(sender, claim) != U"],
+      "effects": [
+        { "op": "record_report", "holder": "holder", "claim": "claim", "truth": "truth", "source": "sender" }
+      ]
+    }
+  ]
+}

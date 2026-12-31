@@ -1,0 +1,21 @@
+[package]
+name = "rena-apiserver"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+description = "Rena self-developed unified HTTP/GVR & Streamable-HTTP MCP gateway hosting SPI plugins"
+
+[dependencies]
+rena-plugin-spi = { path = "../rena-plugin-spi" }
+axum = "0.8"
+rmcp = { version = "3.12.0", default-features = false, features = ["server", "transport-streamable-http-server"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["trace", "cors"] }
+tracing = "0.1"
+
+[dev-dependencies]
+rmcp = { version = "3.12.0", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+reqwest = { version = "0.12", features = ["json"] }
+tower = { version = "0.5", features = ["util"] }

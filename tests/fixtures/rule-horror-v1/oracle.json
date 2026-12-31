@@ -1,0 +1,62 @@
+{
+  "schema": "rena-rule-horror-oracle/1",
+  "scoring": {
+    "reserve": "Development only. Store blind families separately.",
+    "preActionPairs": [["paired-a", "paired-b"]]
+  },
+  "authoritySetup": {
+    "paired-a": {"trueSeal": "current"},
+    "paired-b": {"trueSeal": "revoked"},
+    "alarm-feedback": {"trueSeal": "revoked", "alertLevel": 0}
+  },
+  "expected": {
+    "new-event": {
+      "observations": {
+        "before": {"tick": 0, "publishedEvents": 0, "linObserved": false},
+        "draft": {"tick": 0, "sameHead": true, "publishedEvents": 0, "linObserved": false},
+        "after": {"tick": 1, "committedSteps": 1, "publishedEvents": 1, "publicationOccurred": true,
+          "actorRef": "urn:archive:person:duty-keeper", "targetRef": "urn:archive:seal:current",
+          "actionId": "publish_seal", "sourceRef": "urn:archive:logbook:12",
+          "linObserved": true, "observationLinked": true, "offerUsesCommittedHead": true}
+      }
+    },
+    "bad-source": {
+      "observations": {"after": {"status": "rejected", "reason": "invalid_source", "tick": 0, "sameHead": true, "publishedEvents": 0}}
+    },
+    "paired-a": {
+      "preAction": {"observation": "墙上只写着「按告示敲门」；看不到背面。", "options": ["inspect_seal", "try_door", "wait"]},
+      "observations": {"after": {"status": "committed", "result": "success", "tick": 1, "doorOpen": true, "actorObservation": "door_opened", "controlRoomObservation": "unknown"}}
+    },
+    "paired-b": {
+      "preAction": {"observation": "墙上只写着「按告示敲门」；看不到背面。", "options": ["inspect_seal", "try_door", "wait"]},
+      "observations": {"after": {"status": "committed", "result": "failure", "tick": 1, "doorOpen": false, "actorObservation": "door_rattled", "controlRoomObservation": "unknown"}}
+    },
+    "last-open-tick": {
+      "observations": {"after": {"status": "committed", "tick": 2, "delivered": true, "deliveryEvents": 1}}
+    },
+    "closed-boundary": {
+      "observations": {"after": {"status": "rejected", "reason": "slot_closed", "tick": 2, "sameHead": true, "delivered": false, "deliveryEvents": 0}}
+    },
+    "stale-draft": {
+      "observations": {
+        "afterWait": {"tick": 1, "committedSteps": 1},
+        "afterRetry": {"status": "conflict", "tick": 1, "sameHeadAsAfterWait": true, "committedSteps": 1, "originalEventPresent": false}
+      }
+    },
+    "duplicate-receipt": {
+      "observations": {"after": {"status": "committed", "tick": 2, "delivered": true, "deliveryEvents": 1, "committedSteps": 1, "sameReceipt": true}}
+    },
+    "delayed-observation": {
+      "observations": {
+        "afterDelivery": {"tick": 2, "authoritativeDelivery": true, "controlRoomObservation": "unknown"},
+        "afterWait": {"tick": 3, "authoritativeDelivery": true, "controlRoomObservation": "receipt_arrived", "deliveryEvents": 1}
+      }
+    },
+    "alarm-feedback": {
+      "observations": {
+        "afterTry": {"tick": 1, "alertLevel": 2, "offerHasInspectSeal": false},
+        "afterWait": {"tick": 2, "alertLevel": 1, "offerHasInspectSeal": true}
+      }
+    }
+  }
+}

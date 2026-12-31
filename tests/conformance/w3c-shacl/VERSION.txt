@@ -1,0 +1,16 @@
+# vendored W3C data-shapes 套件版本（批 F T5 / 决策 D2 模式；手改 vendored 文件违反流程）
+
+## 全量 vendored 套件（git fetch --depth 1 钉 commit 拷贝）
+repo: https://github.com/w3c/data-shapes.git
+commit: eedda09f93c39be1d2e978f3f942631494ae25a0
+subdir: data-shapes-test-suite/tests
+fetched: 2026-07-28
+
+## 范围说明
+整棵 tests/ 子树入库；mf:include 递归可达条目 = core 98 + sparql 22 = 120
+（T5 首跑实测：sparql/component/nodeValidator-001.ttl 在目录中存在但上游
+component/manifest.ttl 未挂载，属孤立文件不计入；ADR-F2 取证 3 的「121」
+含此孤立文件，以 mf:include 可达口径为准）；
+runner（crates/rena-shacl/src/w3c/）以 manifest.ttl 为根递归 mf:include，
+core 子树计分（≥90% 门禁，ADR-F8），sparql 子树按「SHACL-SPARQL 约束 v2」
+裁剪 Skipped（记 skipped，不计入通过率分母，见 docs/ledger/conformance-shacl-core.md）。

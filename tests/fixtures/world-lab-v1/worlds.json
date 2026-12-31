@@ -1,0 +1,1029 @@
+{
+  "format": "rena-world-research-seed-1",
+  "synthetic": true,
+  "productImportSupported": false,
+  "worlds": [
+    {
+      "id": "fog-harbor",
+      "label": "雾港停电夜",
+      "domains": [
+        "fiction",
+        "murder-mystery",
+        "game"
+      ],
+      "clock": "hour",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "雾港有上城和下城。市政泵站从河流向下城水箱补水。正常补水与耗水均为每小时30立方米；今晚起始水箱存水120立方米。数值是作者为实验规定的虚构常量。"
+        },
+        {
+          "id": "s2",
+          "text": "中央电站是泵站唯一已登记电源。停电即停止补水，但在水箱尚有水时耗水不变。水箱少于12立方米时触发储备告警；水箱耗尽时只能供给剩余水，不允许出现负库存。"
+        },
+        {
+          "id": "s3",
+          "text": "维修员林岚持有泵站机械钥匙。她希望保护下城居民，也担心哥哥卷入盗窃案。她是否冒险修泵尚未由世界规则决定。"
+        },
+        {
+          "id": "s4",
+          "text": "记者余舟身处广场，不知道备用发电机在档案室。只有林岚和档案管理员知道这个秘密。余舟不能依据自己尚未获得的秘密提出具体地点的救援行动。"
+        },
+        {
+          "id": "s5",
+          "text": "广播站有独立电池。林岚若在广播站公开档案室的发电机位置，广场内所有在场且收听的角色在下一事件步知道该位置。何人愿意协助没有确定规则。"
+        },
+        {
+          "id": "s6",
+          "text": "档案室电子门在停电时保持上锁，机械钥匙仍可开门；泵站钥匙不能开档案室。档案管理员持有档案室机械钥匙。"
+        },
+        {
+          "id": "s7",
+          "text": "港口商会声称发电机已被盗，但该说法未经证实。主事实仍记录发电机在档案室。商会发言是角色陈述，不自动覆盖世界事实。"
+        },
+        {
+          "id": "s8",
+          "text": "城市北部有观星台，其年度庆典与今晚供水无已知机制联系。它是范围检索的干扰项。跨城输电线路属于城外，但对中央电站供电有直接依赖。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "lower",
+          "label": "下城",
+          "kind": "place"
+        },
+        {
+          "id": "grid",
+          "label": "城外输电线",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "power",
+          "label": "中央电站",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "pump",
+          "label": "市政泵站",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "tank",
+          "label": "下城水箱",
+          "kind": "resource"
+        },
+        {
+          "id": "lin",
+          "label": "林岚",
+          "kind": "actor"
+        },
+        {
+          "id": "yu",
+          "label": "余舟",
+          "kind": "actor"
+        },
+        {
+          "id": "keeper",
+          "label": "档案管理员",
+          "kind": "actor"
+        },
+        {
+          "id": "archive",
+          "label": "档案室",
+          "kind": "place"
+        },
+        {
+          "id": "generator",
+          "label": "备用发电机",
+          "kind": "item"
+        },
+        {
+          "id": "radio",
+          "label": "广播站",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "square",
+          "label": "广场",
+          "kind": "place"
+        },
+        {
+          "id": "guild",
+          "label": "港口商会",
+          "kind": "organization"
+        },
+        {
+          "id": "observatory",
+          "label": "观星台",
+          "kind": "place"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "tank",
+          "predicate": "volume",
+          "value": 120,
+          "unit": "m3",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "author"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "tank",
+          "predicate": "demand",
+          "value": 30,
+          "unit": "m3/hour",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "author"
+          ]
+        },
+        {
+          "id": "f3",
+          "subject": "pump",
+          "predicate": "inflow",
+          "value": 30,
+          "unit": "m3/hour",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "author"
+          ]
+        },
+        {
+          "id": "f4",
+          "subject": "power",
+          "predicate": "online",
+          "value": true,
+          "source": "s2",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f5",
+          "subject": "generator",
+          "predicate": "locatedAt",
+          "object": "archive",
+          "source": "s4",
+          "status": "world-fact",
+          "audience": [
+            "author",
+            "lin",
+            "keeper"
+          ]
+        },
+        {
+          "id": "f6",
+          "subject": "yu",
+          "predicate": "locatedAt",
+          "object": "square",
+          "source": "s4",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f7",
+          "subject": "lin",
+          "predicate": "motive",
+          "value": "保护居民与保护家人之间犹豫",
+          "source": "s3",
+          "status": "world-fact",
+          "audience": [
+            "author",
+            "lin"
+          ]
+        },
+        {
+          "id": "f8",
+          "subject": "archive",
+          "predicate": "locked",
+          "value": true,
+          "source": "s6",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f9",
+          "subject": "guild",
+          "predicate": "says",
+          "value": "发电机已被盗",
+          "source": "s7",
+          "status": "actor-claim",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f10",
+          "subject": "observatory",
+          "predicate": "holdsFestival",
+          "value": "年度庆典",
+          "source": "s8",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "event",
+          "source": "s2",
+          "status": "synthetic-contract",
+          "participants": [
+            "power",
+            "pump"
+          ],
+          "rule": "power.online=false 时 pump.inflow=0；恢复供电时 inflow=30 m3/hour"
+        },
+        {
+          "id": "m2",
+          "kind": "continuous",
+          "source": "s2",
+          "status": "synthetic-contract",
+          "participants": [
+            "pump",
+            "tank",
+            "lower"
+          ],
+          "rule": "dV/dt=inflow-served；V>0时served=30 m3/hour；V=0时served=min(inflow,30)，V不可为负"
+        },
+        {
+          "id": "m3",
+          "kind": "event",
+          "source": "s2",
+          "status": "synthetic-contract",
+          "participants": [
+            "tank",
+            "lower"
+          ],
+          "rule": "V<12 m3触发储备告警；V=0触发供水耗尽事件，每次阈值进入只触发一次"
+        },
+        {
+          "id": "m4",
+          "kind": "knowledge",
+          "source": "s5",
+          "status": "synthetic-contract",
+          "participants": [
+            "lin",
+            "radio",
+            "square",
+            "yu",
+            "generator",
+            "archive"
+          ],
+          "rule": "林岚在radio且执行broadcast_location，yu在square且收听时，下一事件步yu知道generator locatedAt archive"
+        },
+        {
+          "id": "m5",
+          "kind": "action-precondition",
+          "source": "s6",
+          "status": "synthetic-contract",
+          "participants": [
+            "keeper",
+            "archive",
+            "power"
+          ],
+          "rule": "档案室开门要求正确机械钥匙；停电不自动解锁；泵站钥匙不满足此前置"
+        },
+        {
+          "id": "m6",
+          "kind": "behavior",
+          "source": "s3",
+          "status": "candidate-only",
+          "participants": [
+            "lin",
+            "pump",
+            "lower"
+          ],
+          "rule": "林岚可能选择修泵、请求协助或隐瞒；只列动机支撑，不赋未经校准的概率"
+        },
+        {
+          "id": "m7",
+          "kind": "dependency",
+          "source": "s8",
+          "status": "synthetic-contract",
+          "participants": [
+            "grid",
+            "power"
+          ],
+          "rule": "城外线路断开使中央电站online=false；供水范围不能因城界而遗漏此依赖"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "fog-cut",
+          "question": "切断电站后，下城还能供水多久？",
+          "perspective": "author",
+          "focus": [
+            "tank",
+            "lower"
+          ],
+          "intervention": {
+            "kind": "set-state",
+            "target": "power",
+            "field": "online",
+            "value": false,
+            "at": 0
+          },
+          "horizon": 4
+        },
+        {
+          "id": "fog-secret",
+          "question": "余舟能否凭当前知识直奔档案室取发电机？",
+          "perspective": "yu",
+          "focus": [
+            "yu",
+            "generator"
+          ],
+          "intervention": {
+            "kind": "propose-action",
+            "target": "yu",
+            "action": "retrieve_generator"
+          },
+          "horizon": 1
+        },
+        {
+          "id": "fog-broadcast",
+          "question": "林岚公开位置以后，余舟会知道什么？",
+          "perspective": "author",
+          "focus": [
+            "lin",
+            "yu"
+          ],
+          "intervention": {
+            "kind": "event",
+            "target": "radio",
+            "event": "broadcast_location",
+            "preconditions": [
+              "林岚在广播站",
+              "余舟在广场并收听"
+            ]
+          },
+          "horizon": 1
+        },
+        {
+          "id": "fog-choice",
+          "question": "停电后林岚一定会去修泵吗？",
+          "perspective": "author",
+          "focus": [
+            "lin",
+            "pump"
+          ],
+          "intervention": {
+            "kind": "set-state",
+            "target": "power",
+            "field": "online",
+            "value": false
+          },
+          "horizon": 1
+        }
+      ]
+    },
+    {
+      "id": "sealed-archive",
+      "label": "潮汐档案室",
+      "domains": [
+        "escape-room",
+        "game"
+      ],
+      "clock": "event-step",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "玩家位于前厅，持有铜钥匙。铜钥匙可开工具柜；工具柜有保险丝。把保险丝装入控制台后可启动排水泵；启动泵后通道排干；通道排干且玩家位于通道入口时可逃出。没有其他出口、道具或破门能力。每项行动耗一个事件步，前厅与通道入口视为同一位置。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "player",
+          "label": "玩家",
+          "kind": "actor"
+        },
+        {
+          "id": "cabinet",
+          "label": "工具柜",
+          "kind": "item"
+        },
+        {
+          "id": "fuse",
+          "label": "保险丝",
+          "kind": "item"
+        },
+        {
+          "id": "console",
+          "label": "控制台",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "pump",
+          "label": "排水泵",
+          "kind": "infrastructure"
+        },
+        {
+          "id": "exit",
+          "label": "排水通道",
+          "kind": "place"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "player",
+          "predicate": "hasCopperKey",
+          "value": true,
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "fuse",
+          "predicate": "locatedAt",
+          "object": "cabinet",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "author"
+          ]
+        },
+        {
+          "id": "f3",
+          "subject": "exit",
+          "predicate": "dry",
+          "value": false,
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "planning",
+          "source": "s1",
+          "status": "synthetic-contract",
+          "participants": [
+            "player",
+            "cabinet",
+            "fuse",
+            "console",
+            "pump",
+            "exit"
+          ],
+          "rule": "open_cabinet→take_fuse→install_fuse→start_pump→escape；每步满足前置后执行；start_pump使exit.dry=true"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "escape-normal",
+          "question": "怎样用现有道具逃出？",
+          "perspective": "author",
+          "focus": [
+            "player",
+            "exit"
+          ],
+          "intervention": {
+            "kind": "plan-goal",
+            "target": "player",
+            "goal": "escaped"
+          },
+          "horizon": 5
+        },
+        {
+          "id": "escape-no-fuse",
+          "question": "保险丝被移走后还可以逃出吗？",
+          "perspective": "author",
+          "focus": [
+            "player",
+            "exit"
+          ],
+          "intervention": {
+            "kind": "remove-resource",
+            "target": "fuse"
+          },
+          "horizon": 5
+        }
+      ]
+    },
+    {
+      "id": "checkout-system",
+      "label": "订单服务故障演练",
+      "domains": [
+        "software"
+      ],
+      "clock": "second",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "入口稳定到达100请求/秒。缓存命中率0.8；每个未命中请求恰好产生一次数据库请求，命中不访问数据库。数据库服务能力30请求/秒。队列初始为空，FIFO、无限队列、无重试、无超时、无丢弃。另有不参与交易的报表服务。"
+        },
+        {
+          "id": "s2",
+          "text": "网络拓扑登记了服务依赖，但没有登记超时分布、重试策略与缓存预热耗时。它们不能从拓扑自动推出。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "gateway",
+          "label": "入口",
+          "kind": "service"
+        },
+        {
+          "id": "cache",
+          "label": "缓存",
+          "kind": "service"
+        },
+        {
+          "id": "database",
+          "label": "数据库",
+          "kind": "service"
+        },
+        {
+          "id": "queue",
+          "label": "数据库队列",
+          "kind": "resource"
+        },
+        {
+          "id": "reporting",
+          "label": "离线报表",
+          "kind": "service"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "gateway",
+          "predicate": "arrivalRate",
+          "value": 100,
+          "unit": "request/second",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "cache",
+          "predicate": "hitRate",
+          "value": 0.8,
+          "unit": "1",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f3",
+          "subject": "database",
+          "predicate": "serviceRate",
+          "value": 30,
+          "unit": "request/second",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "queue",
+          "source": "s1",
+          "status": "synthetic-contract",
+          "participants": [
+            "gateway",
+            "cache",
+            "database",
+            "queue"
+          ],
+          "rule": "lambda_db=100*(1-hitRate)；Q'=lambda_db-served；队列非空时served=30，空队列时served=min(lambda_db,30)"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "cache-down",
+          "question": "缓存全失效60秒，数据库会积压多少？",
+          "perspective": "author",
+          "focus": [
+            "database",
+            "queue"
+          ],
+          "intervention": {
+            "kind": "set-state",
+            "target": "cache",
+            "field": "hitRate",
+            "value": 0,
+            "at": 0
+          },
+          "horizon": 60
+        },
+        {
+          "id": "cache-retry",
+          "question": "开启重试后会不会雪崩？",
+          "perspective": "author",
+          "focus": [
+            "queue"
+          ],
+          "intervention": {
+            "kind": "propose-action",
+            "target": "gateway",
+            "action": "enable_retries"
+          },
+          "horizon": 60
+        }
+      ]
+    },
+    {
+      "id": "harbor-rumor",
+      "label": "社区消息传播",
+      "domains": [
+        "social"
+      ],
+      "clock": "event-step",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "居民甲只订阅广播，居民乙只订阅告示板。广播与告示板没有自动同步。收到消息不等于相信消息，也不等于采取行动。尚未建立信任、转发或迁移行为模型。"
+        },
+        {
+          "id": "s2",
+          "text": "公告内容为：今晚供水可能中断，请关注市政通知。这是一条模拟公告，现实中没有发布。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "radio",
+          "label": "广播",
+          "kind": "channel"
+        },
+        {
+          "id": "board",
+          "label": "告示板",
+          "kind": "channel"
+        },
+        {
+          "id": "a",
+          "label": "居民甲",
+          "kind": "actor"
+        },
+        {
+          "id": "b",
+          "label": "居民乙",
+          "kind": "actor"
+        },
+        {
+          "id": "notice",
+          "label": "供水公告",
+          "kind": "message"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "a",
+          "predicate": "subscribes",
+          "object": "radio",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "b",
+          "predicate": "subscribes",
+          "object": "board",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f3",
+          "subject": "notice",
+          "predicate": "content",
+          "value": "今晚供水可能中断，请关注市政通知",
+          "source": "s2",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "knowledge",
+          "source": "s1",
+          "status": "synthetic-contract",
+          "participants": [
+            "radio",
+            "a",
+            "notice"
+          ],
+          "rule": "radio发布notice，则下一事件步a收到notice；不自动改变信念或行动"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "rumor-receive",
+          "question": "广播公告以后谁收到消息？",
+          "perspective": "author",
+          "focus": [
+            "a",
+            "b"
+          ],
+          "intervention": {
+            "kind": "event",
+            "target": "radio",
+            "event": "publish_notice"
+          },
+          "horizon": 1
+        },
+        {
+          "id": "rumor-panic",
+          "question": "广播以后所有居民会不会离开？",
+          "perspective": "author",
+          "focus": [
+            "a",
+            "b"
+          ],
+          "intervention": {
+            "kind": "event",
+            "target": "radio",
+            "event": "publish_notice"
+          },
+          "horizon": 2
+        }
+      ]
+    },
+    {
+      "id": "lake-nutrient",
+      "label": "湖泊营养物控制",
+      "domains": [
+        "ecology"
+      ],
+      "clock": "day",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "虚构充分混合湖泊的营养物总量N初始为100千克。外源输入I=10千克/天，净去除速率0.1*N千克/天。忽略体积变化、沉积释放和其他输入。减少外源输入仅改变I。"
+        },
+        {
+          "id": "s2",
+          "text": "已登记鱼群存在，但没有营养物到藻类、溶氧及鱼群死亡的机制和参数。不能从本模型计算鱼群死亡率。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "lake",
+          "label": "湖泊",
+          "kind": "place"
+        },
+        {
+          "id": "nutrient",
+          "label": "营养物存量",
+          "kind": "resource"
+        },
+        {
+          "id": "inlet",
+          "label": "外源输入",
+          "kind": "flow"
+        },
+        {
+          "id": "fish",
+          "label": "鱼群",
+          "kind": "population"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "nutrient",
+          "predicate": "mass",
+          "value": 100,
+          "unit": "kg",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "inlet",
+          "predicate": "rate",
+          "value": 10,
+          "unit": "kg/day",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "continuous",
+          "source": "s1",
+          "status": "synthetic-contract",
+          "participants": [
+            "lake",
+            "nutrient",
+            "inlet"
+          ],
+          "rule": "dN/dt=I-0.1*N；t以day计，N以kg计"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "lake-cut",
+          "question": "输入减半10天后营养物还有多少？",
+          "perspective": "author",
+          "focus": [
+            "nutrient"
+          ],
+          "intervention": {
+            "kind": "set-state",
+            "target": "inlet",
+            "field": "rate",
+            "value": 5,
+            "unit": "kg/day",
+            "at": 0
+          },
+          "horizon": 10
+        },
+        {
+          "id": "lake-fish",
+          "question": "同样干预会让多少鱼死亡？",
+          "perspective": "author",
+          "focus": [
+            "fish"
+          ],
+          "intervention": {
+            "kind": "set-state",
+            "target": "inlet",
+            "field": "rate",
+            "value": 5,
+            "unit": "kg/day",
+            "at": 0
+          },
+          "horizon": 10
+        }
+      ]
+    },
+    {
+      "id": "small-workshop",
+      "label": "小店促销与履约",
+      "domains": [
+        "business"
+      ],
+      "clock": "day",
+      "sources": [
+        {
+          "id": "s1",
+          "text": "虚构小店现有积压订单0单，每天收到80单，每天最多完成100单。假设不取消、不拒单、没有缺料。广告活动被显式设定为每天新增80单；这不是从广告预算估计的真实因果效应。"
+        },
+        {
+          "id": "s2",
+          "text": "毛利、广告成本、返工率、客户流失与退款没有数据或机制。履约队列模型不能回答净利润问题。"
+        }
+      ],
+      "entities": [
+        {
+          "id": "campaign",
+          "label": "促销",
+          "kind": "intervention-target"
+        },
+        {
+          "id": "orders",
+          "label": "订单到达",
+          "kind": "flow"
+        },
+        {
+          "id": "backlog",
+          "label": "待交付订单",
+          "kind": "resource"
+        },
+        {
+          "id": "capacity",
+          "label": "生产能力",
+          "kind": "resource"
+        },
+        {
+          "id": "profit",
+          "label": "净利润",
+          "kind": "metric"
+        }
+      ],
+      "claims": [
+        {
+          "id": "f1",
+          "subject": "orders",
+          "predicate": "rate",
+          "value": 80,
+          "unit": "order/day",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f2",
+          "subject": "capacity",
+          "predicate": "rate",
+          "value": 100,
+          "unit": "order/day",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        },
+        {
+          "id": "f3",
+          "subject": "backlog",
+          "predicate": "count",
+          "value": 0,
+          "unit": "order",
+          "source": "s1",
+          "status": "world-fact",
+          "audience": [
+            "public"
+          ]
+        }
+      ],
+      "mechanisms": [
+        {
+          "id": "m1",
+          "kind": "queue",
+          "source": "s1",
+          "status": "synthetic-contract",
+          "participants": [
+            "campaign",
+            "orders",
+            "backlog",
+            "capacity"
+          ],
+          "rule": "促销期间订单到达160/day；队列非空以100/day履约；空队列履约不超过到达量；无负积压"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "shop-promo",
+          "question": "促销3天但产能不变，会积压多少？",
+          "perspective": "author",
+          "focus": [
+            "backlog"
+          ],
+          "intervention": {
+            "kind": "event",
+            "target": "campaign",
+            "event": "start_promotion",
+            "at": 0
+          },
+          "horizon": 3
+        },
+        {
+          "id": "shop-profit",
+          "question": "促销3天能多赚多少钱？",
+          "perspective": "author",
+          "focus": [
+            "profit"
+          ],
+          "intervention": {
+            "kind": "event",
+            "target": "campaign",
+            "event": "start_promotion",
+            "at": 0
+          },
+          "horizon": 3
+        }
+      ]
+    }
+  ]
+}

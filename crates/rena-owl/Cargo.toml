@@ -1,0 +1,23 @@
+[package]
+name = "rena-owl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+thiserror = "2"
+# 批 CE（P2 #11，ADR-CE1/CE2）：OWL/XML 解析器——事件流 XML 拉取（rena-rdf
+# format-rdfxml 同版本先例）；feature gate 仿 rena-rdf 批 AM 先例（default 开，
+# 嵌入式 slim 档可关；关闭时 parse_owl_xml 不可用，owlxml 模块整体 cfg 出门）。
+quick-xml = { version = "0.42", features = ["escape-html"], optional = true }
+
+[features]
+default = ["format-owlxml"]
+format-owlxml = ["dep:quick-xml"]
+
+# 批 S2 T2（ADR-S2-2）：SrlFnEvaluator 测试桥——lib 红线（仅 rena-rdf/rena-storage）
+# 不动，dev-dep 先例 = 批 N rena-shacl 双桥同构
+[dev-dependencies]
+rena-sparql = { path = "../rena-sparql" }

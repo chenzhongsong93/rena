@@ -1,0 +1,24 @@
+[package]
+name = "rena-sparql"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rena-rdf = { path = "../rena-rdf" }
+rena-storage = { path = "../rena-storage" }
+thiserror = "2"
+serde_json = "1"
+# 批 J T1（ADR-J2）：REGEX/REPLACE 用 Rust regex 近似 XPath 正则语义——
+# license MIT/Apache-2.0 双许可（红线兼容），Rust regex 无回溯（无 ReDoS）；
+# XPath/XSD 正则语法差异以 W3C 套件实测为准（cargo tree 复核见批 J T1 提交）
+regex = "1"
+# 批 Q2 / ADR-Q2-2（Debt #64）：BigInt 无界塔——lock 既有钉版（xsd-types 传递链
+# 同版），提升为直接依赖；不自研大数（同不自研密码学）
+num-bigint = "=0.4.8"
+num-traits = "=0.2.19"
+# #153（RSRB v1 列式二进制结果帧）：复用 Cargo.lock 既有纯 Rust crc32fast（支持 wasm32，零 C 依赖）
+crc32fast = "1"
+
+[dev-dependencies]
+tempfile = "3"

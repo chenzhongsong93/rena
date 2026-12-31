@@ -1,0 +1,15 @@
+# vendored W3C 套件版本（决策 D2；手改 vendored 文件违反流程）
+
+## 全量 vendored 套件（git fetch --depth 1 钉 commit 拷贝）
+repo: https://github.com/w3c/rdf-tests.git
+commit: 3cbb83bd6d325bcddb1e2496037adb770a9cd769
+repo: https://github.com/w3c/json-ld-api.git
+commit: fd4f7eb41f679fb73a54923143c473c3a1d06093
+repo: https://github.com/w3c/rdfa-tests.git
+commit: 0000000000000000000000000000000000000000
+fetched: 2026-11-28
+
+## RDFa 套件
+w3c/rdfa-tests 仓实测 404（不存在）；tests/conformance/w3c/rdfa/ 为手工最小子集，
+由 rena-rdf RDFa 解析器（批 C T6）覆盖的核心属性构造，不伪造 SHA。
+全量 RDFa 套件待 W3C 发布新仓后由 CI 环境补。

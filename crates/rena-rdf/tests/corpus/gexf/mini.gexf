@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gexf xmlns="http://www.gexf.net/1.2draft" version="1.2">
+  <graph mode="static" defaultedgetype="directed">
+    <attributes class="node">
+      <attribute id="0" title="age" type="integer"/>
+      <attribute id="1" title="score" type="double"/>
+      <attribute id="2" title="active" type="boolean">
+        <default>true</default>
+      </attribute>
+    </attributes>
+    <attributes class="edge">
+      <attribute id="3" title="kind" type="string"/>
+    </attributes>
+    <nodes>
+      <node id="n1" label="Alice">
+        <attvalues>
+          <attvalue for="0" value="30"/>
+          <attvalue for="1" value="0.75"/>
+        </attvalues>
+      </node>
+      <node id="n2" label="Bob"/>
+    </nodes>
+    <edges>
+      <edge id="0" source="n1" target="n2" weight="0.5" label="knows" type="directed">
+        <attvalues>
+          <attvalue for="3" value="friend"/>
+        </attvalues>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

@@ -1,0 +1,42 @@
+# SHACL 1.2 豁免台账（批 R T1 / ADR-R1；披露制，无停线——类别仅作分类统计不参与停线计算）
+#
+# 格式：三列 test_id \t category \t reason（reason ≥10 字符；`#` 开头为注释行）。
+# 豁免 fail-closed：只对失败条目生效（实测通过 → pass 不计豁免）。
+# test_id 形如 "{suite}#{subject}"（如 node-expr/shnex#constant-literal），须命中 manifest。
+#
+# 批 R 首轮登记类别：
+#   SHACL 1.2 node expressions v2-R      —— sht:EvalNodeExpr 求值面（shnex 求值器 T3 /
+#                                           shnex-sparql 委托 T4 / 约束位组件 T2·T5 未落地）
+#   SHACL 1.2 新组件 v2-R                —— core 1.2 新增约束组件（T5 未落地）
+#   SHACL 1.2 SPARQL 约束新形态 v2-R     —— sparql/ 1.2 新增条目（functions/ 自定义表达式
+#                                           函数等，T4/T6 实测裁决）
+# 批 R T2 清偿清零类别：「SHACL 1.2 注解语义 v2-R」5 条（deactivated-003/message-002/
+# severity-003/reifierShape-001/002——ADR-R4 语句级注解索引 + reifierShape 已落地，
+# SHC-072~078 锁）。
+# 批 R T3 清偿：node-expr/shnex# 67 条（ADR-R2 shnex 25 函族原生求值器已落地，
+# SHC-081~105 锁）；残余 node-expr/shnex-sparql# 76 条归 T4（SPARQL 委托，ADR-R3）。
+# 批 R T4 清偿：node-expr/shnex-sparql# 76 条（ADR-R3 修订① shnex-sparql 委托通路——
+# SparqlEvaluator::eval_fn 第三法 + rena-sparql eval_shnex_sparql_fn 单源 + harness
+# decimal 词法对齐，SHC-106~119 锁）；sparql/functions# 3 条实测仍 fail（ADR-R6④）→
+# 改挂「SHACL 1.2 自定义表达式函数 v2-R」类（sh:ListParameterExpressionFunction
+# 自定义表达式函数机制 = T6 裁决面）。
+# 批 R T5 清偿清零类别：「SHACL 1.2 新组件与新形态 v2-R」25 条 + node expressions
+# 约束位 3 条，共 28 条全摘（ADR-R6 新组件族求值 + ADR-R7 conforms 默认集口径——
+# severity-004/005 Debug/Trace、closed-003/004 ByTypes、min/maxListLength、memberShape
+# detail、uniqueMembers、uniqueValuesFor 跨 focus、rootClass、singleLine、someValue、
+# subsetOf、sh:shape 数据图 target、targetClassImplicit ShapeClass、targetWhere、
+# conformance-disallows 比对侧覆写、expression/nodeByExpression 约束位，SHC-120~141 锁）；
+# 残余 16 条归 T6（参数列表多值 8 + SPARQL 约束新形态 5 + 自定义表达式函数 3）。
+# 批 R T6 清偿清零（2026-08-19，豁免全清零 total=309 pass=309 exempted=0 raw=100%）：
+# 「参数列表多值」8 条（ADR-R8 核心七参数 RDF 列表形态——class/datatype/nodeKind
+# 并集 + equals/disjoint/lessThan/lessThanOrEquals sequence path，SHC-142~149 锁）+
+# 「SPARQL 约束新形态」5 条（ADR-R9——sh:sparql 节点级 severity 覆写/图级
+# sh:ShapesGraph declare 前缀收集/validator sh:message {?param} 占位替换/sh:values
+# SPARQL 计算值节点/sh:targetNode [sh:select] SPARQL target，SHC-150~154 锁；$PATH
+# 谓语位代入潜伏 bug 根治 = SPQ-179）+「自定义表达式函数」3 条（ADR-R10——
+# sh:ListParameterExpressionFunction 机制：rena-sparql CustomFnResolver 钩 +
+# rena-shacl fnexpr 函数索引 + 双桥 FnResolver + shnex:arg 臂 + lint⑤ 收窄，
+# SHC-155~157 + SPQ-180 + SHC-071 翻转锁）；同步清偿 Debt #15③④⑤（值空间比较
+# 下沉 rena-rdf value_cmp/dateTime 词法 ill-typed/pattern 编译缓存，ADR-R11，
+# SHC-158~161 锁）+ 批 N 注记④ NamedGraphView GRAPH 穿透（SHC-162 锁）。
+# 豁免台账当前空载——后续批次新发现豁免按上列格式追加。
